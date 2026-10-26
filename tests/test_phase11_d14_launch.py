@@ -12,6 +12,18 @@ from tflt.loopscope.phase11_d14 import CELLS
 
 
 class LaunchTests(unittest.TestCase):
+    def test_short_smoke_uses_every_gpu_and_all_methods_per_node(self):
+        plan = launcher.make_plan('/fresh/smoke', '/fresh/synthetic-pool', 'source', 16, True)
+        self.assertEqual(len(plan['tasks']), 16)
+        self.assertEqual(len(plan['registry']['jobs']), 16)
+        for task in plan['tasks']:
+            self.assertEqual(len(task['jobs']), 1)
+            self.assertEqual(task['jobs'][0]['indices'], [0])
+            self.assertTrue(task['jobs'][0]['synthetic'])
+        for node in range(2):
+            self.assertEqual({j['cell_key'] for t in plan['tasks'][node*8:(node+1)*8]
+                              for j in t['jobs']}, set(CELLS))
+
     def test_sixteen_workers_cover_three_cells_and_unmasked_devices(self):
         plan = launcher.make_plan("/fresh/runs", "/fresh/pool", "source", 16)
         pairs = [(job["cell_key"], i) for job in plan["registry"]["jobs"] for i in job["indices"]]

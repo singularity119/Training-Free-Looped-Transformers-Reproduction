@@ -141,7 +141,8 @@ def main():
                 raise ValueError("synthetic three-arm worker path incomplete")
     with (log_root / "runtime-smoke.writing").open("x") as handle:
         json.dump({"status": "RUNTIME_SMOKE_COMPLETE", "source_commit": info["source_commit"],
-                   "elapsed_seconds": time.monotonic()-started, "workers": 16, "arms_per_worker": 3,
+                   "elapsed_seconds": time.monotonic()-started, "workers": 16, "arms_per_worker": 1,
+                   "methods_per_node": ["native", "current_t_k2_l05", "fixed_t0_k3_l09"],
                    "long_sequence_capacity_status": "NOT_MEASURED", "target_gold_loaded": False}, handle, indent=2)
     (log_root / "runtime-smoke.writing").rename(log_root / "runtime-smoke.json")
     build("formal", False, deadline)

@@ -25,7 +25,9 @@ def build(output):
     paths = ["src/tflt", "scripts/loopscope", "configs/loopscope/phase11_panel.json",
              "configs/loopscope/phase11_d14_lingjing.json",
              "configs/loopscope/phase11_d9_requirements.txt"]
-    if git("status", "--porcelain", "--", *paths).strip():
+    # git archive includes committed files only; unrelated untracked Gate work
+    # must neither enter the package nor block this isolated runtime export.
+    if git("diff", "--name-only", "HEAD", "--", *paths).strip():
         raise ValueError("commit runtime source before export")
     output.mkdir(parents=True, exist_ok=False)
     info = {"source_branch": branch, "source_commit": commit, "source_root": str(ROOT),

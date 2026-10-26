@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Thinking2507 greedy32768 acquisition; raw records remain gold-free."""
 import argparse
+from contextlib import contextmanager
 import datetime
 import importlib.metadata
 import json
@@ -22,16 +23,35 @@ from tflt.loopscope.phase11_d14 import (
 )
 
 
+@contextmanager
+def loading_stage(name, durations):
+    began = time.monotonic()
+    print(json.dumps({"event": "D14_RUNTIME_LOAD", "stage": name, "state": "BEGIN",
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat()}), flush=True)
+    yield
+    durations[name] = time.monotonic() - began
+    print(json.dumps({"event": "D14_RUNTIME_LOAD", "stage": name, "state": "COMPLETE",
+        "elapsed_seconds": durations[name],
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat()}), flush=True)
+
+
 def load_runtime(model_dir, cell):
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    require(torch.cuda.is_available() and torch.cuda.device_count() == 1, "one CUDA device per worker")
-    require("H20" in torch.cuda.get_device_name(0).upper(), "Thinking2507 requires an H20")
+    durations = {}
+    with loading_stage("imports", durations):
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+    with loading_stage("cuda_identity", durations):
+        require(torch.cuda.is_available() and torch.cuda.device_count() == 1, "one CUDA device per worker")
+        require("H20" in torch.cuda.get_device_name(0).upper(), "Thinking2507 requires an H20")
     require(importlib.metadata.version("lm_eval") == "0.4.11", "frozen lm_eval differs")
     require(importlib.metadata.version("transformers") == "4.51.3", "frozen transformers differs")
-    tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True, trust_remote_code=True)
-    model = AutoModelForCausalLM.from_pretrained(model_dir, local_files_only=True,
-        trust_remote_code=True, torch_dtype=torch.bfloat16).to("cuda").eval()
+    with loading_stage("tokenizer", durations):
+        tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True, trust_remote_code=True)
+    with loading_stage("model_from_pretrained", durations):
+        model = AutoModelForCausalLM.from_pretrained(model_dir, local_files_only=True,
+            trust_remote_code=True, torch_dtype=torch.bfloat16)
+    with loading_stage("model_to_cuda_eval", durations):
+        model = model.to("cuda").eval()
     require(model.dtype == torch.bfloat16 and model.config.model_type == "qwen3" and
             model.config.num_hidden_layers == 36 and model.config.hidden_size == 2560 and
             model.config.max_position_embeddings == MAX_LENGTH and model.config.rope_scaling is None,
@@ -41,6 +61,7 @@ def load_runtime(model_dir, cell):
     require(eos_ids == [151645, 151643], "native EOS differs")
     env = {"model": MODEL, "model_revision": "UNVERIFIED_OSS_COPY", "tokenizer_revision": "UNVERIFIED_OSS_COPY",
            "model_dir": str(model_dir), "python": sys.version, "platform": platform.platform(),
+           "load_stage_seconds": durations,
            "dtype": str(model.dtype), "gpu": torch.cuda.get_device_name(0),
            "total_memory": int(torch.cuda.get_device_properties(0).total_memory),
            "native_generation_eos_ids": eos_ids, "cuda": torch.version.cuda,

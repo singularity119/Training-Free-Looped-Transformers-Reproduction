@@ -19,7 +19,10 @@ def make_plan(output_root, pool, source_commit, total_gpus=8, synthetic=False):
     tasks, jobs = [], []
     for rank in range(total_gpus):
         worker_jobs = []
-        for key in CELLS:
+        # Exercise every GPU and all three methods on each node without three
+        # repeated checkpoint loads per GPU inside the short engineering budget.
+        worker_cells = (CELLS[rank % len(CELLS)],) if synthetic else CELLS
+        for key in worker_cells:
             c = cells[key]
             job = {"cell_key": key, "cell_id": c["cell_id"], "prompt_mode": c["prompt_mode"],
                    "damping_scope": c["damping_scope"], "seed": SEED, "source_commit": source_commit,
