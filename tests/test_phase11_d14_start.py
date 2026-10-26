@@ -13,7 +13,7 @@ import phase11_d14_start as start
 
 class StartTests(unittest.TestCase):
     def test_two_node_barriers_precede_gold_scoring(self):
-        for rank, cards in ((0, 8), (0, 16), (8, 16)):
+        for rank, cards in ((0, 4), (0, 8), (0, 16), (8, 16)):
             with self.subTest(rank=rank, cards=cards), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 def write(path, value):
@@ -47,8 +47,8 @@ class StartTests(unittest.TestCase):
                 launch = [c for c in commands if 'phase11_d14_launch.py' in ' '.join(c)]
                 self.assertEqual(len(launch), 2)
                 if rank == 0:
-                    self.assertEqual(barriers.count('synthetic node completion'), cards // 8)
-                    self.assertEqual(barriers.count('formal node completion'), cards // 8)
+                    self.assertEqual(barriers.count('synthetic node completion'), max(1, cards // 8))
+                    self.assertEqual(barriers.count('formal node completion'), max(1, cards // 8))
                     self.assertEqual(json.loads((root / 'launch/formal-attempt1/runtime-smoke.json').read_text())['workers'], cards)
                     self.assertEqual(len([c for c in commands if '--gold' in c]), 1)
                 else:

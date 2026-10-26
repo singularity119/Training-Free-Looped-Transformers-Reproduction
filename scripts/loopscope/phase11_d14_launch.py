@@ -13,7 +13,7 @@ from tflt.loopscope.phase11_panel import require, write_json_once
 
 
 def make_plan(output_root, pool, source_commit, total_gpus=8, synthetic=False):
-    require(total_gpus in (1, 8, 16), "D9 uses one preflight GPU or eight/sixteen formal GPUs")
+    require(total_gpus in (1, 4, 8, 16), "D14 requires one synthetic GPU or four/eight/sixteen formal GPUs")
     require(synthetic or total_gpus != 1, "one GPU is reserved for synthetic preflight")
     root, cells = Path(output_root), selected_cells()
     tasks, jobs = [], []
@@ -34,7 +34,7 @@ def make_plan(output_root, pool, source_commit, total_gpus=8, synthetic=False):
             jobs.append(job)
         tasks.append({"rank": rank, "jobs": worker_jobs})
     return {"schema": "loopscope.phase11.thinking2507.lingjing_plan.v1", "total_gpus": total_gpus,
-            "gpus_per_node": 1 if total_gpus == 1 else 8, "packing": 1, "source_commit": source_commit,
+            "gpus_per_node": min(total_gpus, 8), "packing": 1, "source_commit": source_commit,
             "tasks": tasks, "registry": {"schema": "loopscope.phase11.thinking2507.full_registry.v1", "jobs": jobs}}
 
 
@@ -154,7 +154,7 @@ def main():
     for key in ("output-root", "pool", "source-commit", "plan-file"):
         a.add_argument("--" + key, required=True)
     a.add_argument("--preflight", action="store_true")
-    a.add_argument("--total-gpus", type=int, choices=(8, 16), default=8)
+    a.add_argument("--total-gpus", type=int, choices=(4, 8, 16), default=8)
     a = sub.add_parser("launch")
     for key in ("plan", "model-dir", "admission", "launcher-output", "platform-job-id"):
         a.add_argument("--" + key, required=True)

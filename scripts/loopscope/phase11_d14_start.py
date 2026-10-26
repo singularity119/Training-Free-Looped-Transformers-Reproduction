@@ -72,11 +72,12 @@ def main():
     cloud = a.root
     config = json.loads((cloud / "experiment.json").read_text())
     total_cards = config["total_cards"]
+    cards_per_node = min(total_cards, 8)
     rank = int(os.environ["RANK"])
-    if total_cards not in (8, 16) or rank not in range(0, total_cards, 8) or int(os.environ["WORLD_SIZE"]) != total_cards:
-        raise ValueError("Thinking2507 D14 platform topology differs from the requested eight-card nodes")
-    node_count = total_cards // 8
-    node = rank // 8
+    if total_cards not in (4, 8, 16) or rank not in range(0, total_cards, cards_per_node) or int(os.environ["WORLD_SIZE"]) != total_cards:
+        raise ValueError("Thinking2507 D14 platform topology differs from the requested nodes")
+    node_count = total_cards // cards_per_node
+    node = rank // cards_per_node
     FAILURE_ROOT = cloud
     wait_file(cloud / "receipt.json", deadline, "accepted real Lingjing receipt")
     receipt = json.loads((cloud / "receipt.json").read_text())
