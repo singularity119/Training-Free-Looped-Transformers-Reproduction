@@ -10,7 +10,7 @@
     "actual_revision": "UNVERIFIED_OSS_COPY",
     "actual_tokenizer_revision": "UNVERIFIED_OSS_COPY",
     "source_comparison": "NOT_REQUESTED_USER_DESIGNATED_OSS",
-    "authorization": "User2026-10-26: D10 fresh32768 repeat;latest explicit quota h20_agi_large_16,total8H20-8x640G;prior task user-stopped"
+    "authorization": "User2026-10-26 latest: h20_agi_large,total16normal96G H20,H20-8x640G,prior task already user-cancelled;D10fresh32768science unchanged"
   },
   "source_csv_mount": "/jindofs_temp/users/557030/tflt/phase11/d9/20261021T085801Z/inputs/source/sealed/gpqa-main-56686c06/gpqa_main.csv",
   "data_count": 448,
@@ -30,24 +30,24 @@
   },
   "primary_parser": "D4-whole-output-GPQA-S2-v1",
   "scoring_region": "whole_generated_output",
-  "total_cards": 8,
+  "total_cards": 16,
   "packing": 1,
   "gpu_type": "H20-8x-640G",
-  "quota_project": "h20_agi_large_16",
-  "cloud_root": "/jindofs_temp/users/557030/tflt/phase11/d14/8gpu-20261026T091147Z",
-  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/8gpu-20261026T091147Z/",
+  "quota_project": "h20_agi_large",
+  "cloud_root": "/jindofs_temp/users/557030/tflt/phase11/d14/16gpu-20261026T094331Z",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/16gpu-20261026T094331Z/",
   "submission_candidate": {
     "emp_id": "557030",
     "demand_id": "10923",
-    "job_name": "expr_gq_t4_g32_r_20261026171147",
+    "job_name": "expr_gq_t4_g32_r_20261026174331",
     "code_url": "git@gitlab.alibaba-inc.com:Yufeng_Intern/Big_Model_Intern.git hxt",
     "training_image_path": "reg.docker.alibaba-inc.com/algorithm/quake:torch-2.10-cuda128-cudnn9-rocky9-train-v2.0",
-    "entry_file": "/jindofs_temp/users/557030/tflt/phase11/d14/8gpu-20261026T091147Z/start.py",
+    "entry_file": "/jindofs_temp/users/557030/tflt/phase11/d14/16gpu-20261026T094331Z/start.py",
     "gpu_type": "H20-8x-640G",
-    "train_node_num": 8,
+    "train_node_num": 16,
     "train_node_shared_mem": 16,
     "train_node_disk_size": 128,
-    "quota_project": "h20_agi_large_16",
+    "quota_project": "h20_agi_large",
     "framework": "pytorch",
     "region": "zhangbei",
     "training_inputs": "[\"/jindofs_temp:jindo:jindo-lake3:/other_sample\"]"
@@ -61,11 +61,11 @@
   "reference_pool_mount": "/jindofs_temp/users/557030/tflt/phase11/d10/20261021T184046Z/inputs/formal/thinking-pool.json",
   "reference_gold_mount": "/jindofs_temp/users/557030/tflt/phase11/d10/20261021T184046Z/inputs/formal/sealed/gpqa_main-gold.jsonl",
   "repair_of": {
-    "task_id": 4980356,
-    "model_training_job_id": 4413411,
-    "root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/repair1-20261026T084503Z/",
-    "status": "STOPPED",
+    "task_id": 4980549,
+    "model_training_job_id": 4413565,
+    "root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/8gpu-20261026T091147Z/",
+    "status": "USER_STOPPED_PLATFORM_STOPPED",
     "formal_records": 0,
-    "cause": "User explicitly stopped prior task and changed quota to h20_agi_large_16,total8H20;science unchanged"
+    "cause": "User explicitly cancelled original task and requested h20_agi_large,total16normalH20;H20-8x-640G unchanged"
   }
 }
