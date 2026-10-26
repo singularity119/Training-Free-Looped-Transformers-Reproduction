@@ -10,7 +10,7 @@
     "actual_revision": "UNVERIFIED_OSS_COPY",
     "actual_tokenizer_revision": "UNVERIFIED_OSS_COPY",
     "source_comparison": "NOT_REQUESTED_USER_DESIGNATED_OSS",
-    "authorization": "User2026-10-26 latest:4981020samequota4cards;quota h20_agi_large,standardH20-4x(4x96G,300G host);D10fresh32768science unchanged"
+    "authorization": "User2026-10-26 latest explicitly requests samequota h20_agi_large,eightcards,H20-8x-640G,resubmit once;overrides prior no640G preference;D10fresh32768science unchanged"
   },
   "source_csv_mount": "/jindofs_temp/users/557030/tflt/phase11/d9/20261021T085801Z/inputs/source/sealed/gpqa-main-56686c06/gpqa_main.csv",
   "data_count": 448,
@@ -30,21 +30,21 @@
   },
   "primary_parser": "D4-whole-output-GPQA-S2-v1",
   "scoring_region": "whole_generated_output",
-  "total_cards": 4,
+  "total_cards": 8,
   "packing": 1,
-  "gpu_type": "H20-4x",
+  "gpu_type": "H20-8x-640G",
   "quota_project": "h20_agi_large",
-  "cloud_root": "/jindofs_temp/users/557030/tflt/phase11/d14/normal4-20261026T134248Z",
-  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/normal4-20261026T134248Z/",
+  "cloud_root": "/jindofs_temp/users/557030/tflt/phase11/d14/8x640-20261026T150126Z",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/8x640-20261026T150126Z/",
   "submission_candidate": {
     "emp_id": "557030",
     "demand_id": "10923",
-    "job_name": "expr_gq_t4_g32_r_20261026214248",
+    "job_name": "expr_gq_t4_g32_r_20261026230126",
     "code_url": "git@gitlab.alibaba-inc.com:Yufeng_Intern/Big_Model_Intern.git hxt",
     "training_image_path": "reg.docker.alibaba-inc.com/algorithm/quake:torch-2.10-cuda128-cudnn9-rocky9-train-v2.0",
-    "entry_file": "/jindofs_temp/users/557030/tflt/phase11/d14/normal4-20261026T134248Z/start.py",
-    "gpu_type": "H20-4x",
-    "train_node_num": 4,
+    "entry_file": "/jindofs_temp/users/557030/tflt/phase11/d14/8x640-20261026T150126Z/start.py",
+    "gpu_type": "H20-8x-640G",
+    "train_node_num": 8,
     "train_node_shared_mem": 16,
     "train_node_disk_size": 128,
     "quota_project": "h20_agi_large",
@@ -61,23 +61,23 @@
   "reference_pool_mount": "/jindofs_temp/users/557030/tflt/phase11/d10/20261021T184046Z/inputs/formal/thinking-pool.json",
   "reference_gold_mount": "/jindofs_temp/users/557030/tflt/phase11/d10/20261021T184046Z/inputs/formal/sealed/gpqa_main-gold.jsonl",
   "repair_of": {
-    "task_id": 4981020,
-    "model_training_job_id": 4413981,
-    "fission_job_id": 21228562,
-    "root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/normal8-20261026T104848Z/",
+    "task_id": 4982538,
+    "model_training_job_id": 4415104,
+    "fission_job_id": 21231834,
+    "root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/normal4-20261026T134248Z/",
     "status": "STOPPED",
     "formal_records": 0,
     "startup_files": 0,
-    "cause": "User explicitly requests4981020samequota4cards;oldWAITING stopped through Codex in-app UI and independently confirmedSTOPPED"
+    "cause": "Latest explicit user request:samequota,eightcards,H20-8x-640G,resubmit once;oldWAITING stopped and confirmed"
   },
   "verified_instance": {
     "page": "https://aispace.alibaba-inc.com/#/train/trainInstance/list",
     "verified_date": "2026-10-26",
-    "gpu_type": "H20-4x",
+    "gpu_type": "H20-8x-640G",
     "gpu_model": "H20",
-    "gpus_per_node": 4,
+    "gpus_per_node": 8,
     "per_gpu_memory_G": 96,
-    "cpu_cores": 48,
-    "host_memory_G": 300
+    "cpu_cores": 96,
+    "host_memory_G": 640
   }
 }
