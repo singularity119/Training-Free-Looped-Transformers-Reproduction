@@ -1,0 +1,26 @@
+{
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "model_revision": "UNVERIFIED_OSS_COPY",
+  "model_mount": "/jindofs_temp/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507",
+  "model_oss": "oss://sampool-bucket/deltalake/other_sample/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507/",
+  "inference_oss": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/data/gate_a_20261026T0910Z/inference/",
+  "max_new_tokens": 8192,
+  "dtype": "bfloat16",
+  "batch": 1,
+  "packing": 1,
+  "smoke": {"gpu_type": "H20", "total_cards": 1, "quota_project_omitted": true, "timeout_seconds": 1740, "max_attempts": 3, "max_gpu_hours": 1.5},
+  "formal_proposal": {"gpu_type": "H20-8x-640G", "total_cards": 16, "quota_project": "h20_agi_large", "gpus_per_node": 8, "nodes": 2, "topology_status": "MUST_VERIFY_IN_GATE_C_RETAINABLE_CANARY"},
+  "submission_base": {
+    "emp_id": "557030",
+    "demand_id": "10923",
+    "code_url": "git@gitlab.alibaba-inc.com:Yufeng_Intern/Big_Model_Intern.git hxt",
+    "training_image_path": "reg.docker.alibaba-inc.com/algorithm/quake:torch-2.10-cuda128-cudnn9-rocky9-train-v2.0",
+    "gpu_type": "H20",
+    "train_node_num": 1,
+    "train_node_shared_mem": 16,
+    "train_node_disk_size": 128,
+    "framework": "pytorch",
+    "region": "zhangbei",
+    "training_inputs": "[\"/jindofs_temp:jindo:jindo-lake3:/other_sample\"]"
+  }
+}
