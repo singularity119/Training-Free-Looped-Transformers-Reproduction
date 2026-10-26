@@ -12,6 +12,16 @@ from tflt.loopscope.phase11_d14 import CELLS
 
 
 class LaunchTests(unittest.TestCase):
+    def test_eight_card_formal_coverage_and_single_node_topology(self):
+        plan = launcher.make_plan('/fresh/eight', '/fresh/pool', 'source', 8)
+        pairs = [(j['cell_key'], i) for j in plan['registry']['jobs'] for i in j['indices']]
+        self.assertEqual(len(pairs), 1344)
+        self.assertEqual(set(pairs), {(key, i) for key in CELLS for i in range(448)})
+        self.assertEqual(len(plan['registry']['jobs']), 24)
+        self.assertTrue(all(len(j['indices']) == 56 for j in plan['registry']['jobs']))
+        self.assertEqual(launcher.topology({'RANK': '0', 'LOCAL_RANK': '0',
+            'WORLD_SIZE': '8', 'LOCAL_WORLD_SIZE': '8'}, plan), (0, 0, 0))
+
     def test_short_smoke_uses_every_gpu_and_all_methods_per_node(self):
         plan = launcher.make_plan('/fresh/smoke', '/fresh/synthetic-pool', 'source', 16, True)
         self.assertEqual(len(plan['tasks']), 16)

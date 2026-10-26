@@ -69,11 +69,14 @@ def main():
     # The platform creates one outer process per card; only the node leader owns workers.
     if int(os.environ["LOCAL_RANK"]) != 0:
         return
-    rank = int(os.environ["RANK"])
-    if rank not in (0, 8) or int(os.environ["WORLD_SIZE"]) != 16:
-        raise ValueError("Thinking2507 D14 requires two eight-card nodes, leaders 0/8")
-    node = rank // 8
     cloud = a.root
+    config = json.loads((cloud / "experiment.json").read_text())
+    total_cards = config["total_cards"]
+    rank = int(os.environ["RANK"])
+    if total_cards not in (8, 16) or rank not in range(0, total_cards, 8) or int(os.environ["WORLD_SIZE"]) != total_cards:
+        raise ValueError("Thinking2507 D14 platform topology differs from the requested eight-card nodes")
+    node_count = total_cards // 8
+    node = rank // 8
     FAILURE_ROOT = cloud
     wait_file(cloud / "receipt.json", deadline, "accepted real Lingjing receipt")
     receipt = json.loads((cloud / "receipt.json").read_text())
@@ -99,7 +102,6 @@ def main():
     for name, version in protected.items():
         if importlib.metadata.version(name) != version:
             raise RuntimeError("image accelerator package changed: " + name)
-    config = json.loads((cloud / "experiment.json").read_text())
     info = json.loads((work / "bundle-info.json").read_text())
     if config["source_commit"] != info["source_commit"]:
         raise ValueError("runtime/config source differs")
@@ -130,7 +132,7 @@ def main():
         launch("formal", log_root, deadline)
         wait_file(log_root / "formal-complete.json", deadline, "rank-zero closure and scoring")
         return
-    for peer in range(2):
+    for peer in range(node_count):
         wait_file(cloud / f"launch/synthetic/node-{peer}/complete.json", smoke_deadline,
                   "synthetic node completion")
     smoke = json.loads((cloud / "plan-synthetic.json").read_text())
@@ -141,13 +143,13 @@ def main():
                 raise ValueError("synthetic three-arm worker path incomplete")
     with (log_root / "runtime-smoke.writing").open("x") as handle:
         json.dump({"status": "RUNTIME_SMOKE_COMPLETE", "source_commit": info["source_commit"],
-                   "elapsed_seconds": time.monotonic()-started, "workers": 16, "arms_per_worker": 1,
+                   "elapsed_seconds": time.monotonic()-started, "workers": total_cards, "arms_per_worker": 1,
                    "methods_per_node": ["native", "current_t_k2_l05", "fixed_t0_k3_l09"],
                    "long_sequence_capacity_status": "NOT_MEASURED", "target_gold_loaded": False}, handle, indent=2)
     (log_root / "runtime-smoke.writing").rename(log_root / "runtime-smoke.json")
     build("formal", False, deadline)
     launch("formal", log_root, deadline)
-    for peer in range(2):
+    for peer in range(node_count):
         wait_file(log_root / f"node-{peer}/complete.json", deadline, "formal node completion")
     analyzer = scripts / "analyze_phase11_d14.py"
     closure, analysis = log_root / "closure", log_root / "analysis"
