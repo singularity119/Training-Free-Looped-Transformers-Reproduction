@@ -312,3 +312,21 @@ def close_phase(benchmark_seal_paths, output_path, *, formal=True):
                 "benchmark raw/extraction missing")
     write_json(output_path, phase)
     return phase
+
+
+def missing_work(inputs, record_paths):
+    """Preserve successful pairs; schedule only absent or engineering-failed work."""
+    expected = {(row["identity"], cell): (index, cell)
+                for index, row in enumerate(inputs) for cell in CELLS}
+    successful = set()
+    for path in record_paths:
+        for record in read_jsonl(path):
+            pair = (record["identity"], record["cell_key"])
+            require(pair in expected, "resume record outside frozen population")
+            if record.get("status") == "OK":
+                require(isinstance(record.get("raw_completion"), str) and
+                        isinstance(record.get("extraction"), dict), "successful record lacks raw/extraction")
+                require(pair not in successful, "duplicate successful resume record")
+                successful.add(pair)
+    return [{"canonical_index": index, "cell_key": cell}
+            for pair, (index, cell) in expected.items() if pair not in successful]

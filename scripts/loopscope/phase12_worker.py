@@ -61,12 +61,13 @@ def select_work(rows, world_size, rank, cells, selection=None):
             (selected_pairs is None or (item["canonical_index"], item["cell_key"]) in selected_pairs)]
 
 
-def load_runtime(model_dir):
+def load_runtime(model_dir, gpu_family="H20"):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     require(torch.cuda.is_available() and torch.cuda.device_count() == 1,
             "Phase12 requires exactly one CUDA device per worker")
-    require("H20" in torch.cuda.get_device_name(0).upper(), "Phase12 worker requires authorized H20")
+    require(gpu_family in ("A100", "H20") and gpu_family in torch.cuda.get_device_name(0).upper(),
+            "Phase12 worker GPU differs from explicitly authorized family")
     require(importlib.metadata.version("transformers") == "4.51.3", "transformers must be 4.51.3")
     tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True, trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(model_dir, local_files_only=True,
@@ -186,7 +187,7 @@ def run(args):
     stage, item = "runtime_load", None
     with (root / "records.jsonl").open("x", encoding="utf-8") as records:
         try:
-            torch, model, tokenizer, env = load_runtime(args.model_dir)
+            torch, model, tokenizer, env = load_runtime(args.model_dir, args.gpu_family)
             write_json(root / "env.json", env)
             timing = ForwardTiming(torch, model, "phase12")
             prepared = {}
@@ -259,6 +260,7 @@ def parser():
     result.add_argument("--selection-file", type=Path,
                         help="explicit scheduling subset for a retainable canary or missing-only retry")
     result.add_argument("--source-commit")
+    result.add_argument("--gpu-family", choices=("H20", "A100"), default="H20")
     return result
 
 

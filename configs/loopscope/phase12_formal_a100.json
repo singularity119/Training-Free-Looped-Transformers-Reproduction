@@ -1,0 +1,36 @@
+{
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "model_revision": "UNVERIFIED_OSS_COPY",
+  "model_mount": "/jindofs_temp/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507",
+  "model_oss": "oss://sampool-bucket/deltalake/other_sample/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507/",
+  "inference_oss": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/data/gate_a_20261026T0910Z/inference/",
+  "max_new_tokens": 8192,
+  "dtype": "bfloat16",
+  "batch": 1,
+  "packing": 1,
+  "submission_base": {
+    "emp_id": "557030",
+    "demand_id": "10923",
+    "code_url": "git@gitlab.alibaba-inc.com:Yufeng_Intern/Big_Model_Intern.git hxt",
+    "training_image_path": "reg.docker.alibaba-inc.com/algorithm/quake:torch-2.10-cuda128-cudnn9-rocky9-train-v2.0",
+    "gpu_type": "A100-8x-640G",
+    "train_node_num": 16,
+    "train_node_shared_mem": 16,
+    "train_node_disk_size": 128,
+    "framework": "pytorch",
+    "region": "zhangbei",
+    "training_inputs": "[\"/jindofs_temp:jindo:jindo-lake3:/other_sample\"]",
+    "quota_project": "a100_agi_large_16",
+    "benchmark": "odps://sec_large_dev/tables/xinghe_llm_benchmark/ds=20231225"
+  },
+  "inference_mount": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_20261026T0910Z/inference",
+  "formal": {
+    "gpu_type": "A100-8x-640G",
+    "total_cards": 16,
+    "quota_project": "a100_agi_large_16",
+    "gpus_per_node": 8,
+    "nodes": 2,
+    "timeout_seconds": 604800,
+    "long_8192_capacity": "NOT_ESTABLISHED_GPU_PREFLIGHT_WAIVED"
+  }
+}

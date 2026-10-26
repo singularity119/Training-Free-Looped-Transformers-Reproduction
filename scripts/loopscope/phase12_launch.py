@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Route one independent batch1 worker per H20, with explicit platform topology."""
+"""Route one independent batch1 worker per authorized GPU, with explicit platform topology."""
 from __future__ import annotations
 
 import argparse
@@ -39,12 +39,12 @@ def child_environment(env, device, worker_rank):
     return child
 
 
-def node_devices(env, expected):
+def node_devices(env, expected, gpu_family="H20"):
     inventory = subprocess.check_output(["nvidia-smi", "--query-gpu=uuid,name,memory.total",
         "--format=csv,noheader,nounits"], text=True)
     devices = [tuple(part.strip() for part in line.split(",")) for line in inventory.splitlines() if line.strip()]
-    require(devices and all(len(row) == 3 and row[0].startswith("GPU-") and "H20" in row[1].upper()
-                           for row in devices), "allocation is not the requested H20 inventory")
+    require(devices and all(len(row) == 3 and row[0].startswith("GPU-") and gpu_family in row[1].upper()
+                           for row in devices), "allocation is not the requested GPU inventory")
     mask = env.get("CUDA_VISIBLE_DEVICES")
     visible = [part.strip() for part in mask.split(",")] if mask is not None else [row[0] for row in devices]
     require(len(visible) == expected and len(set(visible)) == expected and all(visible),
@@ -68,7 +68,7 @@ def launch(args):
         return
     root = args.output_dir / ("node-%02d" % node)
     root.mkdir(parents=True, exist_ok=False)
-    devices, evidence = node_devices(os.environ, per_node)
+    devices, evidence = node_devices(os.environ, per_node, getattr(args, "gpu_family", "H20"))
     write_json(root / "topology.json", {**evidence, "outer_rank": rank, "local_rank": local,
         "node_index": node, "world_size": args.total_gpus, "per_node": per_node,
         "packing": 1, "target_gold_loaded": False})
@@ -80,7 +80,8 @@ def launch(args):
             output = args.output_dir / ("worker-%02d" % worker_rank)
             cmd = [sys.executable, str(Path(__file__).with_name("phase12_worker.py")),
                 "--inference-dir", str(args.inference_dir), "--model-dir", str(args.model_dir),
-                "--output-dir", str(output), "--rank", str(worker_rank), "--world-size", str(args.total_gpus)]
+                "--output-dir", str(output), "--rank", str(worker_rank), "--world-size", str(args.total_gpus),
+                "--gpu-family", getattr(args, "gpu_family", "H20")]
             if args.source_commit:
                 cmd += ["--source-commit", args.source_commit]
             if args.selection_file is not None:
@@ -94,12 +95,14 @@ def launch(args):
             logs.append(log)
             children.append(subprocess.Popen(cmd, env=child_environment(os.environ, device, worker_rank),
                                              stdout=log, stderr=subprocess.STDOUT))
-        exit_codes = []
-        for child in children:
-            remaining = args.timeout_seconds - (time.monotonic() - began)
-            require(remaining > 0, "worker wall-time envelope exceeded")
-            exit_codes.append(child.wait(timeout=remaining))
-        require(all(code == 0 for code in exit_codes), "one or more independent workers failed: " + repr(exit_codes))
+        while True:
+            exit_codes = [child.poll() for child in children]
+            require(all(code is None or code == 0 for code in exit_codes),
+                    "one or more independent workers failed: " + repr(exit_codes))
+            if all(code == 0 for code in exit_codes):
+                break
+            require(time.monotonic() - began < args.timeout_seconds, "worker wall-time envelope exceeded")
+            time.sleep(1)
         write_json(root / "complete.json", {"status": "WORKERS_COMPLETE", "exit_codes": exit_codes,
             "elapsed_seconds": time.monotonic() - began, "worker_ranks": list(range(node * per_node, (node + 1) * per_node)),
             "target_gold_loaded": False})
@@ -135,6 +138,7 @@ def parser():
     result.add_argument("--selection-file", type=Path)
     result.add_argument("--timeout-seconds", type=int, required=True)
     result.add_argument("--source-commit")
+    result.add_argument("--gpu-family", choices=("H20", "A100"), default="H20")
     return result
 
 
