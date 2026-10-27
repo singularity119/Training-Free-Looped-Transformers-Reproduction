@@ -1,0 +1,37 @@
+{
+  "utc": "2026-10-27T09:02:39.779199+00:00",
+  "authorized_head": "cacf686a57bc3df61bf8019d9124d3bf8c1d2de2",
+  "executor": "01a17c95-fc98-7ac2-acdc-24e34a172537",
+  "commands": [
+    {
+      "command": "git status --short --branch",
+      "exit_code": 0,
+      "stdout": "## loopscope...origin/loopscope [ahead 21]\n M .planning/README.md\n M .planning/phase11/loopscope_phase11_control.md\n?? .planning/phase11/gate_d10_bundle_20261022/\n?? .planning/phase11/gate_d11_bundle_20261022/\n?? .planning/phase11/gate_d11_bundle_20261022_a100meta/\n?? .planning/phase11/gate_d12_bundle_20261022/\n?? .planning/phase11/gate_d12_bundle_8gpu_20261022/\n?? .planning/phase11/gate_d14_bundle_16gpu_latest_20261026/\n?? .planning/phase11/gate_d14_bundle_20261026T075102Z/\n?? .planning/phase11/gate_d14_bundle_8gpu_20261026T091147Z/\n?? .planning/phase11/gate_d14_bundle_8x640_latest_20261026/\n?? .planning/phase11/gate_d14_bundle_normal4_20261026/\n?? .planning/phase11/gate_d14_bundle_normal8_20261026/\n?? .planning/phase11/gate_d14_bundle_normal8_q16_20261027/\n?? .planning/phase11/gate_d14_bundle_packed2_h20agi_20261027/\n?? .planning/phase11/gate_d14_bundle_packed2_resume_20261027/\n?? .planning/phase11/gate_d14_bundle_repair1_20261026T084503Z/\n?? .planning/phase11/gate_d14_submission_16gpu_latest_20261026.json\n?? .planning/phase11/gate_d14_submission_20261026.json\n?? .planning/phase11/gate_d14_submission_8gpu_20261026.json\n?? .planning/phase11/gate_d14_submission_8x640_latest_20261026.json\n?? .planning/phase11/gate_d14_submission_normal4_20261026.json\n?? .planning/phase11/gate_d14_submission_normal8_20261026.json\n?? .planning/phase11/gate_d14_submission_normal8_q16_20261027.json\n?? .planning/phase11/gate_d14_submission_packed2_h20agi_20261027.json\n?? .planning/phase11/gate_d14_submission_packed2_resume_20261027.json\n?? .planning/phase11/gate_d14_submission_repair1_20261026.json\n?? .planning/phase11/gate_d9a_code_bundle_20261021/\n?? .planning/phase11/gate_d9a_code_bundle_20261021_repair1/\n?? .planning/phase11/gate_d9b_bundle_20261021_640g_attempt1/\n?? .planning/phase11/gate_d9b_bundle_20261021_attempt1/\n?? .planning/phase11/gate_d9b_bundle_20261021_attempt2/\n?? .planning/phase11/gate_d9b_bundle_20261021_attempt3/\n?? .planning/phase11/gate_d9b_full_direct_20261021/\n?? .planning/phase11/gate_d9b_full_repair_20261021/\n?? .planning/phase11/gate_d9b_source_cpu_20261021T112650Z/\n?? .planning/phase11/loopscope_phase11_gate_d14_handoff.md\n?? .planning/phase11/loopscope_phase11_gate_d9a_acceptance.md\n?? .planning/phase11/loopscope_phase11_gate_d9a_handoff.md\n?? .planning/phase11/loopscope_phase11_gate_d9b_handoff.md\n?? .planning/phase12/gate_b_bundle_b1_20261026T090632Z/\n?? .planning/phase12/gate_b_cpu_evidence.json\n?? .planning/phase12/gate_b_final_audit.md\n?? .planning/phase12/gate_b_formal_a100_proposal.json\n?? .planning/phase12/gate_c_active_c2_bundle_path.txt\n?? .planning/phase12/gate_c_bundle_c1_20261026T154500Z/\n?? .planning/phase12/gate_c_bundle_c2_20261027T013308Z/\n?? .planning/phase12/gate_c_c2_observer_20261027T023640Z/\n?? .planning/phase12/gate_c_c2_observer_20261027T033744Z/\n?? .planning/phase12/gate_c_c2_observer_20261027T043414Z/\n?? .planning/phase12/gate_c_c2_observer_20261027T053443Z/\n?? .planning/phase12/gate_c_c2_observer_20261027T064049Z/\n?? .planning/phase12/gate_c_c2_observer_20261027T074319Z/\n?? .planning/phase12/gate_c_c2_observer_20261027T084548Z/\n?? .planning/phase12/gate_c_c2_status_20261027T034226Z/\n?? .planning/phase12/gate_c_c2_status_20261027T061115Z/\n?? .planning/phase12/gate_c_c2_status_20261027T065259Z/\n?? .planning/phase12/gate_c_final_delivery_20261027.json\n?? .planning/phase12/gate_c_final_evidence_20261027/cloud_metadata.json\n?? .planning/phase12/gate_c_gpu_activity_20261027T011007Z.json\n?? .planning/phase12/gate_c_monitor_20261026T163705Z.json\n?? .planning/phase12/gate_c_monitor_20261026T173608Z.json\n?? .planning/phase12/gate_c_monitor_20261026T183607Z.json\n?? .planning/phase12/gate_c_monitor_20261026T194240Z.json\n?? .planning/phase12/gate_c_monitor_20261026T204007Z.json\n?? .planning/phase12/gate_c_monitor_20261026T214642Z.json\n?? .planning/phase12/gate_c_monitor_20261026T230601Z.json\n?? .planning/phase12/gate_c_monitor_20261027T002403Z.json\n?? .planning/phase12/gate_c_monitor_20261027T012310Z.json\n?? .planning/phase12/gate_c_progress_visibility_20261026T175117Z.json\n?? .planning/phase12/gate_c_recover_c1_20261027.py\n?? .planning/phase12/gate_c_recovery_c1_20261027_r1/\n?? .planning/phase12/gate_c_snapshot_tool_20261027T011625Z/\n?? .planning/phase12/gate_c_status_20261027T0032/\n?? .planning/phase12/gate_c_ui_log_visibility_20261026T175523Z.json\n?? .planning/phase12/gate_e_c1_partial_20261027T0215Z/\n?? .planning/phase12/gate_e_v2_c1_20261027_r1/\n?? .planning/phase12/loopscope_phase12_contract_v1.md\n?? .planning/phase12/loopscope_phase12_control.md\n?? .planning/phase12/loopscope_phase12_gate_a_acceptance.md\n?? .planning/phase12/loopscope_phase12_gate_a_extension_handoff.md\n?? .planning/phase12/loopscope_phase12_gate_a_followup_acceptance.md\n?? .planning/phase12/loopscope_phase12_gate_a_handoff.md\n?? .planning/phase12/loopscope_phase12_gate_a_identity_supplement_2.md\n?? .planning/phase12/loopscope_phase12_gate_a_qwen_alignment_acceptance.md\n?? .planning/phase12/loopscope_phase12_gate_a_qwen_alignment_handoff.md\n?? .planning/phase12/loopscope_phase12_gate_a_scoring_supplement_1.md\n?? .planning/phase12/loopscope_phase12_gate_a_scoring_supplement_3.md\n?? .planning/phase12/loopscope_phase12_gate_b_followup_scorers_handoff.md\n?? .planning/phase12/loopscope_phase12_gate_b_handoff.md\n?? .planning/phase12/loopscope_phase12_gate_c_acceptance.md\n?? .planning/phase12/loopscope_phase12_gate_c_handoff.md\n?? .planning/phase12/loopscope_phase12_gate_c_partial_scoring_exception_20261027.md\n?? .planning/phase12/loopscope_phase12_gate_c_resume_supplement_20261027.md\n?? .planning/phase12/loopscope_phase12_gate_d_handoff.md\n?? .planning/phase12/loopscope_phase12_gate_e_acceptance.md\n?? .planning/phase12/loopscope_phase12_gate_e_handoff.md\n?? .planning/phase12/loopscope_phase12_gate_e_scoring_v2_amendment.md\n?? .planning/phase12/loopscope_phase12_plan.md\n?? .planning/phase12/loopscope_phase12_resource_amendment_20261026.md\n?? scripts/loopscope/phase12_full_prepare.py\n?? scripts/loopscope/phase12_full_stats.py\n?? tests/test_phase12_full_stats.py\n",
+      "stderr": ""
+    },
+    {
+      "command": "git rev-parse --show-toplevel",
+      "exit_code": 0,
+      "stdout": "/Users/singularity/Desktop/tflt_digai/tflt\n",
+      "stderr": ""
+    },
+    {
+      "command": "git rev-parse --abbrev-ref HEAD",
+      "exit_code": 0,
+      "stdout": "loopscope\n",
+      "stderr": ""
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "stdout": "cacf686a57bc3df61bf8019d9124d3bf8c1d2de2\n",
+      "stderr": ""
+    },
+    {
+      "command": "git merge-base --is-ancestor 4f59bd93eca4da3cbf458a93508f91c5b23912bc HEAD",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

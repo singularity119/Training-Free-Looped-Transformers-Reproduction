@@ -1,0 +1,17 @@
+{
+  "utc": "2026-10-27T09:05:20.262033+00:00",
+  "records": 42915,
+  "new": 26792,
+  "reused_nonmath": 13623,
+  "reused_math": 2500,
+  "exact_raw_identity_cell_match": true,
+  "gold_access": false,
+  "kinds": {
+    "literal": 4919,
+    "native_choice": 17870,
+    "nonnegative_integer": 1250,
+    "signed_integer": 1250,
+    "word_sequence": 1250,
+    "bracket_sequence": 253
+  }
+}

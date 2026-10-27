@@ -1,0 +1,79 @@
+{
+  "utc": "2026-10-27T09:14:01.823667+00:00",
+  "executor": "01a17c95-fc98-7ac2-acdc-24e34a172537",
+  "planning": "01a1774a-a09f-7100-834a-6aa8a756f91d",
+  "authorized_start_commit": "cacf686a57bc3df61bf8019d9124d3bf8c1d2de2",
+  "artifact_root": "/Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z",
+  "commands": [
+    {
+      "command": "PYTHONPATH=src /Users/singularity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/loopscope/phase12_full_prepare.py download --root /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=src /Users/singularity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/loopscope/phase12_full_prepare.py prepare --root /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=src /Users/singularity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/loopscope/phase12_full_prepare.py screen --root /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=src /Users/singularity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/loopscope/phase12_full_score.py seal --root /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=src /Users/singularity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/loopscope/phase12_full_score.py score --root /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=src /Users/singularity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/loopscope/phase12_full_script_remaining.py --root /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=src /Users/singularity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/loopscope/phase12_full_stats.py --scored-jsonl /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z/per_question_scores.jsonl --output-prefix /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z/stats_v2 --correct-key correct",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=src /Users/singularity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/loopscope/phase12_full_stats.py --scored-jsonl /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z/per_question_scores.jsonl --output-prefix /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z/stats_v1 --correct-key v1_correct",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=src /Users/singularity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/loopscope/phase12_full_report.py --root /Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=src /Users/singularity/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s tests -p test_phase12_full_stats.py",
+      "exit_code": 0,
+      "tests": 4
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m py_compile scripts/loopscope/phase12_full_prepare.py scripts/loopscope/phase12_full_script_remaining.py scripts/loopscope/phase12_full_score.py scripts/loopscope/phase12_full_stats.py scripts/loopscope/phase12_full_report.py",
+      "exit_code": 0
+    }
+  ],
+  "download_commands": "/Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z/download_receipt.json",
+  "matching_helpers": [
+    "/Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z/review/choice_script_only_run.py",
+    "/Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z/review/choice_full_helper.py",
+    "/Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z/review/literal_script_only.py",
+    "/Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z/review/literal_review_helper.py",
+    "/Users/singularity/Desktop/tflt_digai/资产/报告/phase12/gate_d_full_20261027T0902Z/review/word_screen.py"
+  ],
+  "minimum_targeted_synthetic": "statistics 4 tests; reused E format tests; new choice/literal/word/integer bracket format synthetic checks; native word punctuation/order check",
+  "checks": {
+    "result": "ALL_REQUESTED_CHECKS_SUPPORTED",
+    "passed": 474
+  },
+  "scoring_adapter": "D-only native word source comparison follows frozen whitespace-only word-token contract; preserves apostrophe/&; synthetic validated before gold. No protected source changed.",
+  "user_amendment": "New26792 script-only; historical manual30 excluded, not used as hardcoded rules; E16123 retained",
+  "initial_oss_attempt": {
+    "command": "/Users/singularity/.local/bin/ossutil cat oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_c/c2_20261027T013308Z/sealed/phase_seal.json",
+    "exit_code": 3,
+    "error": "Default internal OSS endpoint timed out; explicit approved public endpoint read succeeded. No scoring attempt failed."
+  },
+  "protected_state": "No core/C/followup/Phase11 files changed; concurrent foreign followup new files and existing dirty preserved. No GPU/scheduler/HPC/browser/model inference or push."
+}

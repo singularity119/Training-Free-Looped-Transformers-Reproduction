@@ -1,0 +1,18 @@
+{
+  "utc": "2026-10-27T09:10:13.991463+00:00",
+  "n": 42915,
+  "e_result_reproduced": 16123,
+  "new": 26792,
+  "math_unchanged": 2500,
+  "gold_after_seal": true,
+  "scorer_core_unchanged": true,
+  "types": {
+    "ok": 42498,
+    "NO_COMMITMENT": 199,
+    "AMBIGUOUS_CONFLICT": 109,
+    "no_final_box": 47,
+    "AMBIGUOUS_LABEL_TEXT": 2,
+    "SCRIPT_ONLY_UNMATCHED": 22,
+    "AMBIGUOUS_SCRIPT_UNMATCHED": 38
+  }
+}
