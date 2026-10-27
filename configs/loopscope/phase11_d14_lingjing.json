@@ -33,21 +33,21 @@
   "total_cards": 8,
   "packing": 2,
   "gpu_type": "H20-8x",
-  "quota_project": "h20_agi_large_16",
-  "cloud_root": "/jindofs_temp/users/557030/tflt/phase11/d14/packed2-resume-20261027T070815Z",
-  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/packed2-resume-20261027T070815Z/",
+  "quota_project": "h20_agi_large",
+  "cloud_root": "/jindofs_temp/users/557030/tflt/phase11/d14/packed2-h20agi-20261027T083735Z",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/packed2-h20agi-20261027T083735Z/",
   "submission_candidate": {
     "emp_id": "557030",
     "demand_id": "10923",
-    "job_name": "expr_gq_t4_g32_r_20261027150815",
+    "job_name": "expr_gq_t4_g32_r_20261027163735",
     "code_url": "git@gitlab.alibaba-inc.com:Yufeng_Intern/Big_Model_Intern.git hxt",
     "training_image_path": "reg.docker.alibaba-inc.com/algorithm/quake:torch-2.10-cuda128-cudnn9-rocky9-train-v2.0",
-    "entry_file": "/jindofs_temp/users/557030/tflt/phase11/d14/packed2-resume-20261027T070815Z/start.py",
+    "entry_file": "/jindofs_temp/users/557030/tflt/phase11/d14/packed2-h20agi-20261027T083735Z/start.py",
     "gpu_type": "H20-8x",
     "train_node_num": 8,
     "train_node_shared_mem": 16,
     "train_node_disk_size": 128,
-    "quota_project": "h20_agi_large_16",
+    "quota_project": "h20_agi_large",
     "framework": "pytorch",
     "region": "zhangbei",
     "training_inputs": "[\"/jindofs_temp:jindo:jindo-lake3:/other_sample\"]"
@@ -61,12 +61,14 @@
   "reference_pool_mount": "/jindofs_temp/users/557030/tflt/phase11/d10/20261021T184046Z/inputs/formal/thinking-pool.json",
   "reference_gold_mount": "/jindofs_temp/users/557030/tflt/phase11/d10/20261021T184046Z/inputs/formal/sealed/gpqa_main-gold.jsonl",
   "repair_of": {
-    "task_id": 4985562,
-    "model_training_job_id": 4417447,
-    "fission_job_id": 21239921,
-    "root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/normal8-q16-20261027T011935Z/",
-    "status_at_preparation": "RUNNING",
-    "cause": "User requests samequota/samescience fixed packing2 prepared now, resume completed work; submission only after explicit user stop notification"
+    "task_id": 4986460,
+    "model_training_job_id": 4418338,
+    "fission_job_id": 21243232,
+    "root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d14/packed2-resume-20261027T070815Z/",
+    "status": "STOPPED",
+    "startup_objects": 0,
+    "formal_records": 0,
+    "cause": "Latest user instruction switches to h20_agi_large,total8normalH20;old attempt manually stopped before startup;reuse source remains4985562"
   },
   "verified_instance": {
     "page": "https://aispace.alibaba-inc.com/#/train/trainInstance/list",
@@ -91,9 +93,9 @@
   },
   "preparation_authorization": {
     "user_request_date": "2026-10-27",
-    "state": "PREPARE_ONLY_WAIT_USER_STOP_NOTIFICATION",
-    "submit_authorized_now": false,
-    "quota_project": "h20_agi_large_16",
+    "state": "AUTHORIZED_QUOTA_SWITCH_RESUBMIT",
+    "submit_authorized_now": true,
+    "quota_project": "h20_agi_large",
     "gpu_type": "H20-8x",
     "total_cards": 8,
     "packing": 2,
@@ -107,5 +109,16 @@
     "per_gpu_memory_G": 96,
     "basis": "Retained telemetry samples from all8formalNative/current_t processes and2syntheticfixed_t0 workers; full formal long fixed_t0 dual-process capacity not yet measured",
     "first_new_job_action": "SAME_JOB_1740SECOND_PACKING2_SYNTHETIC_SMOKE_BEFORE_MISSING_FORMAL"
+  },
+  "resource_authorization": {
+    "date": "2026-10-27",
+    "instruction": "换为h20_agi_large 8卡重提，原任务我已经手动中断",
+    "quota_project": "h20_agi_large",
+    "gpu_type": "H20-8x",
+    "total_cards": 8,
+    "packing": 2,
+    "logical_workers": 16,
+    "successful_records_policy": "REUSE_SOURCE4985562_NEVER_REGENERATE",
+    "model_provenance_authorization_note": "Historical model provenance retained byte-identical to source pool;current resource authority is this field"
   }
 }
