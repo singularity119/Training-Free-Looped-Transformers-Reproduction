@@ -17,10 +17,45 @@ from tflt.loopscope.phase11_panel import require, write_json_once
 
 def load_all(registry, tokenizer):
     require(registry["schema"] == "loopscope.phase11.thinking2507.full_registry.v1", "registry schema differs")
+    resume = registry.get("resume_provenance")
+    if "resume_provenance" in registry:
+        require(isinstance(resume, dict) and
+                all(isinstance(resume.get(k), str) and resume[k] for k in
+                    ("source_commit", "new_source_commit", "old_root", "new_root")) and
+                resume.get("reuse_validation") == "TOKENIZER_VALIDATED_GOLD_FREE",
+                "explicit gold-free resume provenance required")
+        original_registry = resume.get("source_registry", {})
+        require(original_registry.get("schema") == registry["schema"] and
+                "resume_provenance" not in original_registry and
+                isinstance(original_registry.get("jobs"), list) and
+                all(j.get("source_commit") == resume["source_commit"] for j in original_registry["jobs"]),
+                "resume source registry differs from its declared producer")
+        old_root = Path(resume["old_root"]).resolve()
+        new_root = (Path(resume["new_root"]) / "runs/formal").resolve()
     data, common, pools, roots, commits = {k: {} for k in CELLS}, None, {}, set(), set()
     for job in registry["jobs"]:
         cell = validate_job(job)
         require(not job["synthetic"] and not job["engineering"], "formal closure contains engineering work")
+        source_job = job
+        reused = "reuse_source_job" in job
+        if reused:
+            require(resume is not None, "reuse requires explicit resume provenance")
+            source_job = job["reuse_source_job"]
+            require(source_job in original_registry["jobs"], "reuse job absent from original source registry")
+            validate_job(source_job)
+            require({k: v for k, v in job.items() if k not in ("reuse_source_job", "indices")} ==
+                    {k: v for k, v in source_job.items() if k != "indices"} and
+                    set(job["indices"]).issubset(source_job["indices"]),
+                    "reuse entry changed original job binding or expanded indices")
+            require(job["source_commit"] == resume["source_commit"] and
+                    Path(job["run_root"]).resolve().is_relative_to(old_root) and
+                    Path(job["run_root"]).resolve() != old_root,
+                    "reuse source or run root differs from declared original")
+        elif resume is not None:
+            require(job["source_commit"] == resume["new_source_commit"] and
+                    Path(job["run_root"]).resolve().is_relative_to(new_root) and
+                    Path(job["run_root"]).resolve() != new_root,
+                    "new resume job source or formal run root differs")
         if job["pool"] not in pools:
             pools[job["pool"]] = validate_pool(read(job["pool"]))
         pool = pools[job["pool"]]
@@ -28,12 +63,15 @@ def load_all(registry, tokenizer):
             common = pool
         require(pool["rows"] == common["rows"] and pool["test_identities"] == common["test_identities"],
                 "cells use different canonical prompts or options")
-        meta, root = metadata(job, cell, pool), Path(job["run_root"])
+        # Reused records retain the original full-job indices and metadata;
+        # only the registry's membership is narrowed to individually closed work.
+        meta, root = metadata(source_job, cell, pool), Path(job["run_root"])
         require(str(root) not in roots, "duplicate run root")
         roots.add(str(root))
-        summary = read(root / "summary.json")
-        require(summary["status"] == "RAW_COMPLETE" and summary["metadata"] == meta and
-                summary["count"] == len(job["indices"]), "incomplete raw root")
+        if not reused:
+            summary = read(root / "summary.json")
+            require(summary["status"] == "RAW_COMPLETE" and summary["metadata"] == meta and
+                    summary["count"] == len(job["indices"]), "incomplete raw root")
         commits.add(job["source_commit"])
         for i in job["indices"]:
             require(i not in data[job["cell_key"]], "duplicate cell/index")
@@ -45,7 +83,11 @@ def load_all(registry, tokenizer):
             compact.update({k: t[k] for k in ("elapsed_seconds", "peak_allocated_bytes", "peak_reserved_bytes")})
             compact.update({k: t[k] for k in ("prefill_elapsed_seconds", "decode_elapsed_seconds") if k in t})
             data[job["cell_key"]][i] = compact
-    require(len(commits) == 1, "producer revisions differ")
+    if resume is None:
+        require(len(commits) == 1, "producer revisions differ")
+    else:
+        require(commits.issubset({resume["source_commit"], resume["new_source_commit"]}),
+                "undeclared resume producer revision")
     for key in CELLS:
         require(set(data[key]) == set(range(COUNT)), "full 448 identities missing in " + key)
         data[key] = [data[key][i] for i in range(COUNT)]

@@ -12,12 +12,14 @@ from tflt.loopscope.phase11_d14 import CELLS, COUNT, SEED, selected_cells, valid
 from tflt.loopscope.phase11_panel import require, write_json_once
 
 
-def make_plan(output_root, pool, source_commit, total_gpus=8, synthetic=False):
+def make_plan(output_root, pool, source_commit, total_gpus=8, synthetic=False, packing=1):
     require(total_gpus in (1, 4, 8, 16), "D14 requires one synthetic GPU or four/eight/sixteen formal GPUs")
     require(synthetic or total_gpus != 1, "one GPU is reserved for synthetic preflight")
+    require(type(packing) is int and packing in (1, 2), "D14 packing must be one or two independent workers per GPU")
+    logical_workers = total_gpus * packing
     root, cells = Path(output_root), selected_cells()
     tasks, jobs = [], []
-    for rank in range(total_gpus):
+    for rank in range(logical_workers):
         worker_jobs = []
         # Exercise every GPU and all three methods on each node without three
         # repeated checkpoint loads per GPU inside the short engineering budget.
@@ -27,14 +29,16 @@ def make_plan(output_root, pool, source_commit, total_gpus=8, synthetic=False):
             job = {"cell_key": key, "cell_id": c["cell_id"], "prompt_mode": c["prompt_mode"],
                    "damping_scope": c["damping_scope"], "seed": SEED, "source_commit": source_commit,
                    "pool": str(pool), "run_root": str(root / f"worker-{rank:02d}" / key),
-                   "indices": [0] if synthetic else list(range(rank, COUNT, total_gpus)),
+                   "indices": [0] if synthetic else list(range(rank, COUNT, logical_workers)),
                    "synthetic": synthetic, "engineering": synthetic}
             validate_job(job)
             worker_jobs.append(job)
             jobs.append(job)
-        tasks.append({"rank": rank, "jobs": worker_jobs})
+        # gpu_index is global across nodes; ranks are independent logical workers.
+        tasks.append({"rank": rank, "gpu_index": rank // packing, "jobs": worker_jobs})
     return {"schema": "loopscope.phase11.thinking2507.lingjing_plan.v1", "total_gpus": total_gpus,
-            "gpus_per_node": min(total_gpus, 8), "packing": 1, "source_commit": source_commit,
+            "gpus_per_node": min(total_gpus, 8), "packing": packing,
+            "logical_workers": logical_workers, "source_commit": source_commit,
             "tasks": tasks, "registry": {"schema": "loopscope.phase11.thinking2507.full_registry.v1", "jobs": jobs}}
 
 
@@ -97,9 +101,19 @@ def launch(plan_file, model_dir, admission, output, platform_job_id, timeout_sec
     sampler = None
     began = time.monotonic()
     try:
+        packing = plan.get("packing", 1)
+        require(type(packing) is int and packing in (1, 2), "unsupported D14 worker packing")
+        require([task["rank"] for task in plan["tasks"]] == list(range(plan["total_gpus"] * packing)),
+                "logical worker ranks differ from the fixed packing")
+        require(all(task.get("gpu_index", task["rank"]) == task["rank"] // packing
+                    for task in plan["tasks"]), "logical worker GPU routing differs from the fixed packing")
+        node_tasks = [task for task in plan["tasks"]
+                      if task.get("gpu_index", task["rank"]) // plan["gpus_per_node"] == node]
+        require(len(node_tasks) == plan["gpus_per_node"] * packing, "node worker count differs from packing")
         visible, discovery = node_devices(os.environ, plan["gpus_per_node"])
         write_json_once(root / "topology.json", {"outer_rank": rank, "local_rank": local,
-            "node": node, "world_size": plan["total_gpus"], **discovery})
+            "node": node, "world_size": plan["total_gpus"], "packing": packing,
+            "logical_worker_ranks": [task["rank"] for task in node_tasks], **discovery})
         print(json.dumps({"event": "D9_NODE_GPU_ROUTING", "node": node, **discovery}), flush=True)
         memory_log = (root / "device-memory.csv").open("x")
         memory_err = (root / "device-memory.err").open("x")
@@ -107,12 +121,12 @@ def launch(plan_file, model_dir, admission, output, platform_job_id, timeout_sec
         sampler = subprocess.Popen(["nvidia-smi", "--id=" + ",".join(visible),
             "--query-gpu=timestamp,uuid,name,memory.used,memory.total",
             "--format=csv,noheader,nounits", "--loop-ms=1000"], stdout=memory_log, stderr=memory_err)
-        for gpu, device in enumerate(visible):
-            worker = node * plan["gpus_per_node"] + gpu
-            task = plan["tasks"][worker]
+        for task in node_tasks:
+            worker = task["rank"]
+            device = visible[task.get("gpu_index", worker) % plan["gpus_per_node"]]
             env = child_environment(os.environ, device, rank, worker)
             env["D9_PLATFORM_JOB_ID"] = platform_job_id
-            # Each GPU processes its three cells sequentially, with independent models.
+            # Each logical worker processes its cells sequentially in its own process/model.
             task_file = root / f"task-{worker:02d}.json"
             write_json_once(task_file, task)
             log = (root / f"worker-{worker:02d}.log").open("x")
@@ -155,6 +169,7 @@ def main():
         a.add_argument("--" + key, required=True)
     a.add_argument("--preflight", action="store_true")
     a.add_argument("--total-gpus", type=int, choices=(4, 8, 16), default=8)
+    a.add_argument("--packing", type=int, choices=(1, 2), default=1)
     a = sub.add_parser("launch")
     for key in ("plan", "model-dir", "admission", "launcher-output", "platform-job-id"):
         a.add_argument("--" + key, required=True)
@@ -164,7 +179,8 @@ def main():
         a.add_argument("--" + key, required=True)
     args = p.parse_args()
     if args.command == "plan":
-        plan = make_plan(args.output_root, args.pool, args.source_commit, 1 if args.preflight else args.total_gpus, args.preflight)
+        plan = make_plan(args.output_root, args.pool, args.source_commit,
+                         1 if args.preflight else args.total_gpus, args.preflight, args.packing)
         write_json_once(Path(args.plan_file), plan)
     elif args.command == "launch":
         launch(args.plan, args.model_dir, args.admission, args.launcher_output,

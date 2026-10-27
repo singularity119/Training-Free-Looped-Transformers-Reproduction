@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the committed D14 code and explicit sixteen-worker plans; no upload/submit."""
+"""Export committed D14 runtime and fixed GPU/packing plans; no upload or submit."""
 import argparse
 import io
 import json
@@ -50,7 +50,7 @@ def build(output):
     items = {"experiment.json": config, "admission.json": admission, "bundle-info.json": info}
     for stage, synthetic in (("synthetic", True), ("formal", False)):
         plan = make_plan(cloud / "runs" / stage, cloud / "inputs" / stage / "thinking-pool.json",
-                         commit, config["total_cards"], synthetic)
+                         commit, config["total_cards"], synthetic, config.get("packing", 1))
         items[f"plan-{stage}.json"] = plan
         if not synthetic:
             items["registry-formal.json"] = plan["registry"]
