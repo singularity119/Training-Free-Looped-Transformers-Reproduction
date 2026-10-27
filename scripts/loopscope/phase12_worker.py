@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 import importlib.metadata
 import json
 import os
 from pathlib import Path
 import platform
+import signal
 import sys
 import time
 
@@ -25,6 +26,37 @@ def write_json(path, value):
     with Path(path).open("x", encoding="utf-8") as stream:
         json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)
         stream.write("\n")
+
+
+def persist_record(root, sequence, record, progress):
+    """Close one original raw record and its small immutable progress snapshot."""
+    require(type(sequence) is int and sequence > 0, "record sequence must be positive")
+    # Serialize before opening so a serialization error cannot leave a partial file.
+    payload = json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n"
+    root = Path(root)
+    record_dir, progress_dir = root / "records", root / "progress"
+    record_dir.mkdir(exist_ok=True)
+    progress_dir.mkdir(exist_ok=True)
+    with (record_dir / ("record-%06d.jsonl" % sequence)).open("x", encoding="utf-8") as stream:
+        stream.write(payload)
+    write_json(progress_dir / ("progress-%06d.json" % sequence), progress)
+
+
+def handle_termination(signum, frame):
+    """Unwind the ordinary failure/close path when the platform stops a worker."""
+    raise KeyboardInterrupt("Phase12 worker received " + signal.Signals(signum).name)
+
+
+@contextmanager
+def interrupt_on_termination():
+    previous = {signum: signal.getsignal(signum) for signum in (signal.SIGTERM, signal.SIGINT)}
+    try:
+        for signum in previous:
+            signal.signal(signum, handle_termination)
+        yield
+    finally:
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
 
 
 def generation_options(synthetic=False, short_limit=64, minimum=0):
@@ -173,6 +205,11 @@ def run(args):
     options = generation_options(args.synthetic, args.synthetic_max_new_tokens, args.synthetic_min_new_tokens)
     selection = json.loads(args.selection_file.read_text()) if args.selection_file is not None else None
     work = select_work(rows, args.world_size, args.rank, selected, selection)
+    packing, slot = getattr(args, "packing", 1), getattr(args, "slot", 0)
+    require(type(packing) is int and 1 <= packing <= 4 and type(slot) is int and 0 <= slot < packing,
+            "invalid independent worker packing/slot")
+    allocation = {"packing": packing, "slot": slot,
+                  "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")}
     root = args.output_dir
     root.mkdir(parents=True, exist_ok=False)
     source_info = Path(__file__).resolve().parents[2] / "bundle-info.json"
@@ -182,12 +219,13 @@ def run(args):
         "inference_dir": str(args.inference_dir), "engineering_synthetic": args.synthetic,
         "effective_generation": options, "formal_max_new_tokens": MAX_NEW_TOKENS,
         "model_revision": "UNVERIFIED_OSS_COPY", "source": source, "assigned_count": len(work),
-        "cells": selected, "scheduling_selection": selection, "target_gold_loaded": False})
+        "cells": selected, "scheduling_selection": selection, **allocation, "target_gold_loaded": False})
     completed, total_tokens, timing, torch = 0, 0, None, None
     stage, item = "runtime_load", None
-    with (root / "records.jsonl").open("x", encoding="utf-8") as records:
+    with interrupt_on_termination(), (root / "records.jsonl").open("x", encoding="utf-8") as records:
         try:
             torch, model, tokenizer, env = load_runtime(args.model_dir, args.gpu_family)
+            env.update(allocation)
             write_json(root / "env.json", env)
             timing = ForwardTiming(torch, model, "phase12")
             prepared = {}
@@ -218,24 +256,36 @@ def run(args):
                     "gpu_hours": elapsed / 3600, "target_gold_loaded": False,
                     **result, **timing.summary()}
                 stage = "raw_write"
+                persist_record(root, completed + 1, record, {
+                    "status": "RECORD_COMMITTED", "completed": completed + 1,
+                    "assigned_count": len(work), "elapsed_seconds": time.monotonic() - started,
+                    "generated_tokens": total_tokens + result["generated_token_count"],
+                    "latest_generated_tokens": result["generated_token_count"],
+                    "identity": row["identity"], "cell_key": item["cell_key"],
+                    "canonical_index": index, "rank": args.rank, "world_size": args.world_size,
+                    "peak_allocated_bytes": record["peak_allocated_bytes"],
+                    "peak_reserved_bytes": record["peak_reserved_bytes"],
+                    "gpu": env["gpu"], "total_memory_bytes": env["total_memory_bytes"],
+                    **allocation, "target_gold_loaded": False})
                 records.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
                 records.flush()
                 completed += 1
                 total_tokens += result["generated_token_count"]
                 print(json.dumps({"event": "record_committed", "rank": args.rank,
                     "cell_key": item["cell_key"], "identity": row["identity"], "completed": completed,
-                    "assigned_count": len(work), "generated_tokens": result["generated_token_count"]}), flush=True)
+                    "assigned_count": len(work), "generated_tokens": result["generated_token_count"],
+                    **allocation}), flush=True)
             elapsed = time.monotonic() - started
             write_json(root / "summary.json", {"status": "RAW_COMPLETE", "completed": completed,
                 "assigned_count": len(work), "generated_tokens": total_tokens, "elapsed_seconds": elapsed,
                 "worker_gpu_hours": elapsed / 3600, "generated_tokens_per_second": total_tokens / elapsed,
                 "rank": args.rank, "world_size": args.world_size, "engineering_synthetic": args.synthetic,
-                "oom_count": 0, "target_gold_loaded": False, "source": source})
+                "oom_count": 0, **allocation, "target_gold_loaded": False, "source": source})
         except BaseException as exc:
             failure = {"status": "ENGINEERING_FAILED", "stage": stage, "exception_type": type(exc).__name__,
                 "reason": str(exc), "assignment": item, "completed": completed,
                 "elapsed_seconds": time.monotonic() - started,
-                "oom_count": int("out of memory" in str(exc).lower()), "target_gold_loaded": False}
+                "oom_count": int("out of memory" in str(exc).lower()), **allocation, "target_gold_loaded": False}
             if item is not None:
                 records.write(json.dumps({**item, **failure, "raw_completion": None,
                     "extraction": {"extraction_status": "engineering_failure", "kind": None, "value": None}}) + "\n")
@@ -261,6 +311,8 @@ def parser():
                         help="explicit scheduling subset for a retainable canary or missing-only retry")
     result.add_argument("--source-commit")
     result.add_argument("--gpu-family", choices=("H20", "A100"), default="H20")
+    result.add_argument("--packing", type=int, default=1, help="independent workers assigned to the same GPU")
+    result.add_argument("--slot", type=int, default=0, help="this worker's zero-based slot on its GPU")
     return result
 
 
