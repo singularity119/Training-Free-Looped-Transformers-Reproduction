@@ -1,0 +1,133 @@
+{
+  "state": "AUDIT_REQUESTED",
+  "gate": "C",
+  "executor": "01a178d6-056c-7992-9675-45cd06c8d6d0",
+  "planning": "01a1774a-a09f-7100-834a-6aa8a756f91d",
+  "runtime_sources": [
+    "bfdf2e5e121e181be9a060b18e635707cab826c6",
+    "061a7213cb5e69708b6caf8a3a3adee07df2ad41"
+  ],
+  "current_branch": "loopscope",
+  "current_head_before_evidence_commit": "820c8001508baf5f3819cd65c24e388dad4c5368",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "model_revision": "UNVERIFIED_OSS_COPY",
+  "full_raw_token_identity_closure": true,
+  "same_input_tokens_across_five_cells": true,
+  "blind_extraction_v1_exact_recomputed": 42915,
+  "population": {
+    "logiqa2": 1572,
+    "math500": 500,
+    "bbh": 6511,
+    "bbh_tasks": 27,
+    "groups": 5,
+    "configuration_samples": 42915
+  },
+  "metrics": {
+    "complete_records": 42915,
+    "eos": 42737,
+    "truncated": 178,
+    "generated_token_total": 28277966,
+    "blind_v1_extraction_ok": 22147,
+    "max_worker_reserved_GiB": 11.111328125,
+    "max_sampled_whole_card_memory_GiB": 22.9658203125,
+    "c2_actual_new_records_per_hour": 3957.946571463745,
+    "oom_count": 0,
+    "closed_records_streamed_bytes": 646304420
+  },
+  "cost": {
+    "physical_cards": 16,
+    "c1": {
+      "job": 4415979,
+      "classification": "USER_CANCELLED",
+      "start": "2026-10-26T23:43:37+08:00",
+      "last_running": "2026-10-27T01:23:10.744812+00:00",
+      "first_stopped": "2026-10-27T01:25:42.961035+00:00",
+      "first_stopped_source": "Direct CLI/API response observed during user-requested stop/recovery turn; endpoint returned STOPPED, trainingEndTime null",
+      "last_running_source": ".planning/phase12/gate_c_monitor_20261027T012310Z.json",
+      "gpu_hours_interval": [
+        154.5499769422222,
+        155.22649348888888
+      ],
+      "end_time_precision": "Unknown exact allocation stop; bracket uses last RUNNING and first STOPPED observations"
+    },
+    "c2": {
+      "job": 4417480,
+      "classification": "COMPLETED",
+      "start": "2026-10-27T09:42:10+08:00",
+      "end": "2026-10-27T16:28:19+08:00",
+      "platform_runtime_seconds": 24369.0,
+      "physical_gpu_hours": 108.30666666666667
+    },
+    "combined_physical_gpu_hours_interval": [
+      262.8566436088889,
+      263.53316015555555
+    ],
+    "method": "16 physical cards multiplied by platform running-time interval; packing2 is not32 allocated GPUs; excludes queue and is not a provider billing statement"
+  },
+  "status": {
+    "c1": "USER_CANCELLED / STOPPED",
+    "c2": "COMPLETED",
+    "c2_platform_start": "2026-10-27 09:42:10 Asia/Shanghai",
+    "c2_platform_end": "2026-10-27 16:28:19 Asia/Shanghai",
+    "worker_exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "monitor_deleted": true,
+    "terminal_resume_delivery_confirmed": true
+  },
+  "scientific_contract": {
+    "max_new_tokens": 8192,
+    "do_sample": false,
+    "dtype": "bfloat16",
+    "batch": 1,
+    "physical_A100s": 16,
+    "c2_packing": 2,
+    "window_zero_based_inclusive": [
+      15,
+      18
+    ],
+    "numerical_core_changed": false,
+    "target_gold_loaded_by_C": false,
+    "scoring": "none in C; E separately accessed partial gold by user authority; later D owns full v2/v1 scoring"
+  },
+  "limitations": [
+    "B GPU preflight explicitly waived, not represented as passing",
+    "C1 lacked live progress; all16123 completed durable records recovered after user stop; any in-flight generation state was not checkpointed",
+    "Whole-card memory max is60second sampled, not continuous peak",
+    "C1 exact allocation stop not provided; cost is observed interval, not provider billing",
+    "No causal packing speedup claim; task mix differs",
+    "Acquisition v1 blind extraction is preserved exactly; final scoring v2 is separate and C did not inspect scores"
+  ],
+  "protected_state": "Unrelated Phase11 dirty README/control and other bundles preserved; no D14/B/HPC operations; no model weights downloaded locally; no gold or score read by C"
+}

@@ -1,0 +1,30 @@
+{
+  "physical_cards": 16,
+  "c1": {
+    "job": 4415979,
+    "classification": "USER_CANCELLED",
+    "start": "2026-10-26T23:43:37+08:00",
+    "last_running": "2026-10-27T01:23:10.744812+00:00",
+    "first_stopped": "2026-10-27T01:25:42.961035+00:00",
+    "first_stopped_source": "Direct CLI/API response observed during user-requested stop/recovery turn; endpoint returned STOPPED, trainingEndTime null",
+    "last_running_source": ".planning/phase12/gate_c_monitor_20261027T012310Z.json",
+    "gpu_hours_interval": [
+      154.5499769422222,
+      155.22649348888888
+    ],
+    "end_time_precision": "Unknown exact allocation stop; bracket uses last RUNNING and first STOPPED observations"
+  },
+  "c2": {
+    "job": 4417480,
+    "classification": "COMPLETED",
+    "start": "2026-10-27T09:42:10+08:00",
+    "end": "2026-10-27T16:28:19+08:00",
+    "platform_runtime_seconds": 24369.0,
+    "physical_gpu_hours": 108.30666666666667
+  },
+  "combined_physical_gpu_hours_interval": [
+    262.8566436088889,
+    263.53316015555555
+  ],
+  "method": "16 physical cards multiplied by platform running-time interval; packing2 is not32 allocated GPUs; excludes queue and is not a provider billing statement"
+}
