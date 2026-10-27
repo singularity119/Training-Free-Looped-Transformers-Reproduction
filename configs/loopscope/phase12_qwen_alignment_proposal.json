@@ -1,0 +1,132 @@
+{
+  "schema": "loopscope.phase12.qwen_alignment.proposal.v1",
+  "status": "PREPARATION_ONLY_NOT_AN_INFERENCE_CONTRACT",
+  "report": {
+    "url": "https://arxiv.org/html/2505.09388v1",
+    "version": "2505.09388v1",
+    "sections_checked": ["3.3", "4.6", "Appendix A"]
+  },
+  "base_package_uri": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/data/gate_a_followup_20261027T045509Z/",
+  "delta_package_uri": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/data/gate_a_qwen_alignment_20261027T065936Z/",
+  "candidate_model_change_authorized": false,
+  "current_C_runtime_or_scorers_changed": false,
+  "model_panel_resource_seed": "UNFROZEN",
+  "effective_sampling_parameters": null,
+  "datasets": {
+    "autologi": {
+      "n_questions": 2458,
+      "report_context": "4.6 post-training Math and Text Reasoning",
+      "report_locator": "#S4.I5.i3.p1.1",
+      "report_shots": null,
+      "report_exact_prompt_roles": "NOT_REPORTED_IN_CHECKED_SOURCES",
+      "prepared_prompt": "Retain the pinned author EN/CN native prompts and own format examples",
+      "prompt_revision_changed": false,
+      "rollouts_per_question": null,
+      "rollout_status": "NOT_REPORTED",
+      "report_rollout_aggregation": null,
+      "official_prompt_match": "UNVERIFIED"
+    },
+    "aime2025": {
+      "n_questions": 30,
+      "report_context": "4.6 post-training AIME I plus II",
+      "report_locator": "#S4.I5.i3.p1.1",
+      "report_shots": null,
+      "report_exact_prompt_roles": "NOT_REPORTED_IN_CHECKED_SOURCES",
+      "prepared_prompt": "Retain the pinned OpenCompass zero-shot boxed prompt as an author reference, not a proven Qwen template",
+      "prompt_revision_changed": false,
+      "rollouts_per_question": 64,
+      "rollout_status": "REPORT_CONFIRMED_AND_USER_REQUESTED",
+      "rollout_indices": {"start_inclusive": 0, "end_exclusive": 64},
+      "planned_records_per_future_cell": 1920,
+      "rollout_id_pattern": "{sample_identity}/rollout-{rollout_index:03d}",
+      "execution_join_key": ["future_cell_id", "rollout_id"],
+      "aggregation": "100 * sum_i(sum_r(correct_i_r) / 64) / 30",
+      "equivalent_fixed_denominator": "100 * correct_count / 1920",
+      "metric": "mean_accuracy_over_64_independent_responses_per_question",
+      "not_metrics": ["pass@64", "majority_vote", "best_of_64"],
+      "invalid_or_missing": "Retain all 1920 planned identities; extraction failures and timeouts count as incorrect, engineering missing work is explicitly invalid and requires authorized completion before a complete score",
+      "independent_sampling_and_seed_policy": "Must be frozen before inference; repeated identical greedy calls do not establish the reported sampling protocol",
+      "official_prompt_match": "UNVERIFIED"
+    },
+    "zebralogic": {
+      "n_questions": 1000,
+      "report_context": "4.6 post-training Math and Text Reasoning",
+      "report_locator": "#S4.I5.i3.p1.1",
+      "report_shots": null,
+      "report_exact_prompt_roles": "NOT_REPORTED_IN_CHECKED_SOURCES",
+      "prepared_prompt": "Retain pinned author grid template and its one native solved example; auxiliary MC remains separate",
+      "prompt_revision_changed": false,
+      "rollouts_per_question": null,
+      "rollout_status": "NOT_REPORTED",
+      "report_rollout_aggregation": null,
+      "official_prompt_match": "UNVERIFIED"
+    },
+    "livecodebench": {
+      "n_questions": 167,
+      "report_context": "4.6 post-training Agent and Coding",
+      "report_locator": "#S4.I5.i4.p1.1",
+      "report_membership_match": "REPORT_MEMBERSHIP_NOT_CONFIRMED",
+      "report_shots": null,
+      "report_exact_prompt_roles": "UNVERIFIED",
+      "prompt_revision_changed": false,
+      "rollouts_per_question": null,
+      "rollout_status": "NOT_REPORTED",
+      "report_rollout_aggregation": null,
+      "prompt_modes": {
+        "non_thinking": {
+          "report_rule": "Use officially recommended LCB prompt",
+          "prepared_author_reference": "Pinned generic chat Python system and user prompts in the base package",
+          "exact_Qwen_template_match": "UNVERIFIED"
+        },
+        "thinking": {
+          "report_rule": "Remove the program-only output restriction to allow reasoning",
+          "exact_Qwen_baseline_template": "UNVERIFIED",
+          "materialized_override": null,
+          "reason": "The prepared generic author template already has no such restriction; a different Qwen baseline is not fabricated"
+        }
+      },
+      "eight_attempts_statement_scope": "CodeForces/Elo context, corroborated by official CodeElo; not evidence for LCB n",
+      "selected_mode": null
+    },
+    "supergpqa": {
+      "n_questions": 26529,
+      "report_context": "3.3 pre-training Base evaluation",
+      "report_locator": "#S3.I2.i1.p1.1",
+      "report_shots": 5,
+      "report_cot": true,
+      "prepared_prompt": "Materialize pinned benchmark-author five-shot CoT template with its original five rationale demonstrations",
+      "prompt_revision_changed": true,
+      "author_template_revision": "e31e8bf3e7089aef808be5ddecafd4538dee6e41",
+      "author_role_reference": "One complete packed user turn for author chat backend; plain prompt for author Base backend",
+      "candidate_chat_template_binding": "UNFROZEN; do not replace the candidate model with Base",
+      "qwen_exact_demos_template_roles": "UNVERIFIED",
+      "alignment_status": "SHOT_COT_ALIGNED_EXACT_QWEN_TEMPLATE_UNVERIFIED",
+      "rollouts_per_question": null,
+      "rollout_status": "NOT_REPORTED",
+      "report_rollout_aggregation": null,
+      "post_training_sampling_reference_applies": "NOT_ESTABLISHED_FOR_BASE_SECTION_3_3"
+    }
+  },
+  "report_post_training_references": {
+    "scope": "Section 4.6 Qwen3 instruction-tuned thinking/non-thinking evaluation; references only, not applied to current C or transplanted to section 3.3 Base",
+    "locator": "#S4.SS6.p3.1",
+    "thinking": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "presence_penalty_for_these_five_benchmarks": null,
+      "presence_penalty_status": "NOT_REPORTED; value 1.5 is explicitly mentioned only for Creative Writing v3 and WritingBench"
+    },
+    "non_thinking": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "presence_penalty": 1.5},
+    "max_output_tokens_general": 32768,
+    "max_output_tokens_AIME_2024_2025": 38912,
+    "max_output_scope": "Both post-training modes, not a budget amendment to current C"
+  },
+  "no_implicit_defaults": {
+    "unknown_n_must_not_become_one": true,
+    "null_selected_mode_must_not_select_thinking_or_non_thinking": true,
+    "unreported_roles_must_not_be_claimed_as_Qwen_exact": true,
+    "scorers_unchanged": true,
+    "inference_ready": false
+  }
+}
