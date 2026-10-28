@@ -87,6 +87,11 @@ def run(args, output, started):
                                work_root=args.work / "namespace_sandboxes")
     probe = sandbox.probe()
     write_json(output / "isolation_probe.json", probe)
+    diagnostics = args.work / "namespace_sandboxes"
+    for name in ("autologi", "livecodebench"):
+        path = diagnostics / (name + "_ldd.json")
+        if path.exists():
+            write_json(output / (name + "_ldd.json"), json.loads(path.read_text()))
     if probe.get("isolation_verified") is not True:
         raise RuntimeError("real_isolation_probe_not_passed")
 

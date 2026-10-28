@@ -21,8 +21,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--scoring-root', type=Path, required=True)
+    parser.add_argument('--vendor-root', type=Path, help='existing immutable archives/wheels; new runtime install remains fresh')
     args = parser.parse_args()
     root = args.root
+    vendor = args.vendor_root or root / 'vendor'
     output = root / 'bootstrap'
     output.mkdir(exist_ok=False)
     started = time.monotonic()
@@ -60,10 +62,10 @@ def main():
         for benchmark in ('autologi', 'lcb'):
             directory = work / ('runtime-' + benchmark)
             directory.mkdir()
-            with tarfile.open(root / 'vendor' / ('python-' + benchmark + '.tar.gz')) as archive:
+            with tarfile.open(vendor / ('python-' + benchmark + '.tar.gz')) as archive:
                 archive.extractall(directory, filter='data')
             prefixes[benchmark] = directory / 'python'
-        wheels = sorted(str(path) for path in (root / 'vendor').glob('*.whl'))
+        wheels = sorted(str(path) for path in vendor.glob('*.whl'))
         if len(wheels) != 2:
             raise RuntimeError('exact_two_dependency_wheels_required')
         run([str(prefixes['lcb'] / 'bin/python3'), '-m', 'pip', 'install', '--no-index',

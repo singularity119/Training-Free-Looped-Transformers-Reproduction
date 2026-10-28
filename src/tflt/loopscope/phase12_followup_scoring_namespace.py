@@ -123,7 +123,7 @@ def _runtime_prefix(path):
     return path
 
 
-def _system_libraries(prefix):
+def _system_libraries(prefix, report_path=None):
     """Resolve dynamic dependencies of the trusted prepared Python runtime.
 
     Python-build-standalone contains its non-system dependencies in the prefix.
@@ -131,12 +131,28 @@ def _system_libraries(prefix):
     no host /usr, /etc, home, deployment root or whole filesystem is mounted.
     """
     libraries = set()
+    reports = []
+    # dlopen extensions may link libpython from the prepared installation.
+    # Python itself already loaded it, but standalone `ldd extension.so` has no
+    # such loaded-library context. Resolve against this exact prefix explicitly.
+    loader_env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                  "LD_LIBRARY_PATH": str(prefix / "lib")}
     binaries = [prefix / "bin/python3"]
     binaries += sorted(path for path in (prefix / "lib").rglob("*.so*") if path.is_file())
     for path in binaries:
-        check = subprocess.run(["ldd", str(path)], capture_output=True, text=True, timeout=10)
+        baseline = subprocess.run(["ldd", str(path)], capture_output=True, text=True, timeout=10,
+                                  env={"PATH": loader_env["PATH"]})
+        check = subprocess.run(["ldd", str(path)], capture_output=True, text=True, timeout=10,
+                               env=loader_env)
+        reports.append({"binary": str(path.relative_to(prefix)),
+                        "baseline_missing": [line.strip() for line in baseline.stdout.splitlines() if "not found" in line],
+                        "loader_search_path": loader_env["LD_LIBRARY_PATH"],
+                        "exit_code": check.returncode, "stdout": check.stdout, "stderr": check.stderr})
+        if report_path is not None:
+            Path(report_path).write_text(json.dumps(reports, indent=2))
         if "not found" in check.stdout:
-            raise RuntimeError("trusted_runtime_dynamic_dependency_missing")
+            missing = [line.strip() for line in check.stdout.splitlines() if "not found" in line]
+            raise RuntimeError("trusted_runtime_dynamic_dependency_missing:" + str(path.relative_to(prefix)) + ":" + ";".join(missing))
         for match in re.finditer(r"(?:=>\s+|^\s*)(/[^\s()]+)", check.stdout, re.MULTILINE):
             library = Path(match.group(1))
             if not library.resolve().is_relative_to(prefix):
@@ -218,7 +234,7 @@ def _inner(config_file):
                  "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1", "OMP_NUM_THREADS": "1",
                  "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "LANG": "C.UTF-8",
                  "PHASE12_ISOLATED_RUNNER": "1", "PHASE12_SCORING_ISOLATED": "1",
-                 "PHASE12_ISOLATION_BACKEND": "linux_namespace_v1"}
+                 "PHASE12_ISOLATION_BACKEND": "linux_namespace_v1", "LD_LIBRARY_PATH": "/opt/python/lib"}
     os.execve("/opt/python/bin/python3", ["python3", "-s", *config["arguments"]], clean_env)
 
 
@@ -305,9 +321,10 @@ class NamespaceSandbox(DockerSandbox):
             runtime = self.runtimes[benchmark]
             if benchmark not in self._libraries:
                 try:
-                    self._libraries[benchmark] = _system_libraries(runtime)
+                    self._libraries[benchmark] = _system_libraries(runtime, self.work_root / (benchmark + "_ldd.json"))
                 except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
-                    return unavailable("trusted_runtime_dependency_inspection_failed", error_type=type(error).__name__)
+                    return unavailable("trusted_runtime_dependency_inspection_failed", error_type=type(error).__name__,
+                                       detail=str(error)[-2000:])
             runner = "autologi" if benchmark == "autologi" else "lcb"
             arguments = ["-m", "tflt.loopscope.phase12_followup_scoring_" + runner + "_runner"]
             if benchmark == "livecodebench":
@@ -403,7 +420,7 @@ class NamespaceSandbox(DockerSandbox):
                                     for key in ("mnt", "pid", "net"))
             allowed_environment = {"PATH", "HOME", "TMPDIR", "PYTHONPATH", "PYTHONDONTWRITEBYTECODE",
                 "PYTHONUNBUFFERED", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "LANG",
-                "LC_CTYPE", "PHASE12_ISOLATED_RUNNER", "PHASE12_SCORING_ISOLATED", "PHASE12_ISOLATION_BACKEND"}
+                "LC_CTYPE", "PHASE12_ISOLATED_RUNNER", "PHASE12_SCORING_ISOLATED", "PHASE12_ISOLATION_BACKEND", "LD_LIBRARY_PATH"}
             dependencies_valid = (benchmark != "livecodebench" or
                                   result.get("dependencies") == {"numpy": "2.2.5", "tqdm": "4.67.1"})
             own_membership = all(Path(value["path"]).name in membership for value in limit_info.values())
