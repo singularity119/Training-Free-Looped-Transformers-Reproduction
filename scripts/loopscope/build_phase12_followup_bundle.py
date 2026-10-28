@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
+import sys
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,7 +16,7 @@ OVERLAY = "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_qwen_alignment_20
 
 
 def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(), packing=1, source_commit=None,
-          user_waived_long_preflight=False):
+          user_waived_long_preflight=False, packing_plan=None, population_plan=None, prior_job_ids=()):
     def git(*args):
         return subprocess.check_output(["git", "-C", str(ROOT), *args])
     branch = git("branch", "--show-current").decode().strip()
@@ -33,8 +34,20 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
         raise ValueError("initial long-budget preflight uses one independent worker")
     if phase == "formal" and not preflight_root and not user_waived_long_preflight:
         raise ValueError("formal requires an independently verified preflight root")
-    if user_waived_long_preflight and (preflight_root is not None or packing != 1):
-        raise ValueError("user waiver retains packing one and does not claim a passed preflight")
+    if packing_plan is not None:
+        sys.path.insert(0, str(ROOT / "src"))
+        from tflt.loopscope.phase12_followup_packing import validate_plan
+        validate_plan(packing_plan)
+        if phase != "formal" or packing != 2:
+            raise ValueError("prepared packing plan requires formal packing two")
+    if user_waived_long_preflight and (preflight_root is not None or packing != 1 and packing_plan is None):
+        raise ValueError("user waiver requires packing one or the explicit prepared packing-two plan")
+    if population_plan is not None:
+        sys.path.insert(0, str(ROOT / "src"))
+        from tflt.loopscope.phase12_followup_population import validate_plan
+        validate_plan(population_plan)
+        if phase != "formal":
+            raise ValueError("reduced population is formal acquisition only")
     paths = ["src/tflt", "scripts/loopscope", "configs/loopscope/phase11_panel.json",
              "configs/loopscope/phase12_lingjing.json"]
     if commit == head and git("diff", "--name-only", "HEAD", "--", *paths).strip():
@@ -72,6 +85,10 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
                   "long_budget_memory_and_throughput": "UNMEASURED"} if user_waived_long_preflight else None,
               "preflight_specs": specs if phase == "preflight" else [],
               "prior_roots": [str(p) for p in prior_roots],
+              "prior_job_ids": list(prior_job_ids),
+              "packing2_plan": packing_plan,
+              "population_plan": population_plan,
+              "prepared_only": packing_plan is not None,
               "inference_files": {b: BASE + "/" + b + ".jsonl" for b in
                                   ("autologi", "aime2025", "zebralogic", "livecodebench")},
               "planned_records": 160370, "max_new_tokens": {"default": 32768, "aime2025": 38912},
@@ -85,6 +102,10 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
                                "r": "complete raw text/token/runtime; no scoring"},
               "walltime_note": "Operational attempt deadline, not a scientific generation cutoff or cost estimate"}
     config["inference_files"]["supergpqa"] = OVERLAY + "/supergpqa_5shot_cot.jsonl"
+    if population_plan is not None:
+        config["planned_records"] = population_plan["expected_n"]
+        config["rollouts_per_question"] = population_plan["rollouts_per_question"]
+        config["name_aliases"]["p5"] = "Auto1000/AIME30x8/Zebra1000/LCB167/Super1000"
     submission = dict(base["submission_base"], job_name=job_name,
                       gpu_type="H20" if phase == "preflight" else "H20-8x",
                       train_node_num=config["total_cards"], quota_project="h20_agi_large_16",
@@ -109,7 +130,13 @@ if __name__ == "__main__":
     p.add_argument("--source-commit", help="reuse the exact passing preflight runtime despite unrelated shared HEAD advances")
     p.add_argument("--user-waived-long-preflight", action="store_true",
                    help="record the user's explicit waiver; does not claim a passing GPU preflight")
+    p.add_argument("--packing-plan", type=Path)
+    p.add_argument("--population-plan", type=Path)
+    p.add_argument("--prior-job-id", type=int, action="append", default=[])
     a = p.parse_args()
     print(json.dumps(build(a.output_dir, a.attempt, a.job_name, a.phase,
                            a.preflight_root, a.prior_root, a.packing, a.source_commit,
-                           a.user_waived_long_preflight)), flush=True)
+                           a.user_waived_long_preflight,
+                           json.loads(a.packing_plan.read_text()) if a.packing_plan else None,
+                           json.loads(a.population_plan.read_text()) if a.population_plan else None,
+                           a.prior_job_id)), flush=True)

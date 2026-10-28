@@ -69,11 +69,27 @@ def validate_config(config):
 
 
 def admit_formal(config):
+    plan = config.get("packing2_plan")
+    if config["packing"] == 2:
+        # This bootstrap is standalone: the runtime archive is not extracted yet.
+        # Workers validate the complete stdlib policy before importing torch.
+        require(isinstance(plan, dict) and plan.get("schema") == "loopscope.phase12.followup.packing.v1"
+                and plan.get("status") == "PREPARED_UNMEASURED"
+                and plan.get("authority") == "direct_user_prepare_only_20261029"
+                and plan.get("submission_authorized") is False
+                and plan.get("packing") == 2 and plan.get("total_cards") == 8
+                and plan.get("per_process_memory_fraction") == .35
+                and plan.get("total_allocator_fraction") == .70
+                and plan.get("minimum_whole_card_headroom_fraction") == .20
+                and plan.get("allocator_config") == "backend:native,expandable_segments:True"
+                and plan.get("speedup") == "UNMEASURED",
+                "packing two requires the explicit prepared resource plan")
     if config.get("preflight_status") == "USER_WAIVED_LONG_PREFLIGHT":
         require(config.get("preflight_waiver", {}).get("authority") == "direct_user_instruction_20261028"
-                and config["packing"] == 1 and not config.get("preflight_root"),
-                "explicit user waiver requires packing one and no claimed preflight success")
-        return {"status": "USER_WAIVED_LONG_PREFLIGHT", "long_budget_memory_and_throughput": "UNMEASURED"}
+                and (config["packing"] == 1 or plan is not None) and not config.get("preflight_root"),
+                "explicit user waiver requires packing one or explicit prepared plan; no claimed preflight success")
+        return {"status": "USER_WAIVED_LONG_PREFLIGHT", "long_budget_memory_and_throughput": "UNMEASURED",
+                "packing2_plan": plan}
     admission = json.loads((Path(config["preflight_root"]) / "preflight_complete.json").read_text())
     require(admission["status"] == "LONG_PREFLIGHT_COMPLETE" and
             admission["source_commit"] == config["source_commit"] and admission["packing"] == 1,
@@ -133,8 +149,8 @@ def main():
         if phase == "formal":
             admission = admit_formal(config)
             write_json(log / "preflight_admission.json", admission)
-            require(config["packing"] == 1 or bool(config.get("packing2_admission")),
-                    "packing two requires explicit measured memory and throughput admission")
+            require(config["packing"] == 1 or config.get("packing2_plan") is not None,
+                    "packing two requires an explicit prepared resource plan")
         work = Path(tempfile.mkdtemp(prefix="phase12-followup-"))
         with tarfile.open(root / "runtime.tar.gz") as archive:
             archive.extractall(work, filter="data")
@@ -164,6 +180,10 @@ def main():
         if phase == "formal":
             for benchmark in BENCHMARKS:
                 shutil.copyfile(config["inference_files"][benchmark], inference / (benchmark + ".jsonl"))
+            if config.get("packing2_plan") is not None:
+                write_json(work / "packing_plan.json", config["packing2_plan"])
+            if config.get("population_plan") is not None:
+                write_json(work / "population_plan.json", config["population_plan"])
         else:
             write_json(work / "preflight_specs.json", config["preflight_specs"])
         write_json(log / "ready.json", {"source_commit": info["source_commit"], "model_mount": str(model),
@@ -183,6 +203,10 @@ def main():
             command += ["--preflight-specs", str(work / "preflight_specs.json")]
         else:
             command += ["--selection-file", str(root / "selection.json")]
+            if config.get("packing2_plan") is not None:
+                command += ["--packing-plan", str(work / "packing_plan.json")]
+            if config.get("population_plan") is not None:
+                command += ["--population-plan", str(work / "population_plan.json")]
         run_step(command, deadline, env=env)
         if phase == "preflight":
             worker = json.loads((root / "runs/worker-00-slot-00/summary.json").read_text())

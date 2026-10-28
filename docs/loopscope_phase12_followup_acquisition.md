@@ -41,3 +41,33 @@ python3 scripts/loopscope/build_phase12_followup_bundle.py --output-dir FRESH --
 逐条调用 B 已有纯盲提取器，原文和两套 Super 决定闭合后再独立回读。不打开 scoring 根。
 最终 `sealed/blind_seal.json` 使用 B 的既有 schema，可供后续独立授权评分消费。
 没有真实长预算吞吐前，不将旧 BBH 条数吞吐换算新任务 ETA；物理 GPUh 按实际卡数乘平台运行时间计算。
+
+## 2026-10-29 缩量与 packing2 准备包
+
+用户本轮只要求准备，不授权停当前任务或提交新任务。新主矩阵为17035：Auto1000、
+Super1000、AIME30×8、Zebra1000、LCB167，各五组。Auto/Super分别以20261029和24261041
+对原始canonical index作Python Random.sample无放回uniform抽样，恢复原顺序；精确身份写入
+population_plan，不能按完成速度、预测或分数挑选。原canonical index/64间距seed/rolloutID保持。
+
+现有raw全部保留。主面板交集直接复用；主面板外raw建立带source_path的独立额外资产索引，
+不删除、不重推、不混入主分母。最终missing在旧任务终态后生成；准备阶段的计数只是快照。
+启动前后两次比较闭合对象路径集合，变化时保留证据并停止建立缺失清单。
+
+新资源计划为标准H20-8x/8卡/原quota，每卡2个独立batch1进程，总并发16；native allocator
+请求expandable_segments，每进程allocator限额35%（合计70%），不包含全部CUDA/context占用。
+10秒整卡采样超过80%会保存工程失败并清理进程，保留闭合raw；采样不保证连续峰值安全。
+新并发长形态与加速均UNMEASURED，不能把内存上限当预分配、实际占用或提速证明。
+
+准备包内使用subset.scoring.v1盲封存schema，标明AIME8、每cell240均值分母；旧B的64次
+完整性入口不能直接用于新主面板。C只复用纯盲提取规则，不修改B评分或读取gold。
+
+```bash
+# 默认仅预览，无网络、OSS发布、提交或取消
+python3 scripts/loopscope/phase12_followup_submit_prepared.py --bundle /absolute/prepared_bundle
+# 仅未来用户明确授权提交、且旧任务已终态后，才加 --submit
+```
+
+未来启动后依据真实并发16进程的预算readback、整卡采样、闭合记录与实测tokens/s核验；
+双长输出/长prompt与稳定吞吐未闭合前不称packing2合格或2倍加速。若发生allocator OOM或
+headroom失败，停止该attempt、保留全部成功记录，依当时授权作fresh missing-only修复；
+不更改科学长度、sampling、模型、seed，也不自动扩大卡数或无声降并发。

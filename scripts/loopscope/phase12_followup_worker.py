@@ -14,6 +14,32 @@ from pathlib import Path
 import sys
 import time
 
+
+def bootstrap_packing_environment(argv):
+    """Read only the resource plan before tflt's package init imports torch.nn."""
+    early = argparse.ArgumentParser(add_help=False)
+    early.add_argument("--packing-plan", type=Path)
+    arguments, _ = early.parse_known_args(argv)
+    if arguments.packing_plan is None:
+        return None
+    if "torch" in sys.modules:
+        raise ValueError("packing allocator environment must precede the torch import")
+    # This module is deliberately stdlib-only. Loading its exact local source
+    # avoids importing tflt.__init__ (which imports torch.nn via wrapper.py).
+    import importlib.util
+    path = Path(__file__).resolve().parents[2] / "src/tflt/loopscope/phase12_followup_packing.py"
+    spec = importlib.util.spec_from_file_location("phase12_packing_bootstrap", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    plan = module.load_plan(arguments.packing_plan)
+    module.prepare_environment(plan)
+    return plan
+
+
+if __name__ == "__main__":
+    bootstrap_packing_environment(sys.argv[1:])
+_ALLOCATOR_CONFIG_BEFORE_TFLT_IMPORT = os.environ.get("PYTORCH_CUDA_ALLOC_CONF")
+
 from tflt.loopscope.phase12_followup_acquisition import (
     CELLS, EOS_IDS, MAX_LENGTH, RAW_SCHEMA, SAMPLING, SEED,
     GeneratedOnlyPresencePenalty, assigned_work, load_inputs, prepare_row,
@@ -81,10 +107,12 @@ def audit_processor_order(model, presence):
 
 class GenerationProgress:
     """Closed scalar-only progress every4096 generated-prefix tokens."""
-    def __init__(self, torch, root, sequence, planned, prompt_length, total_memory_bytes):
+    def __init__(self, torch, root, sequence, planned, prompt_length, total_memory_bytes,
+                 resource_policy=None):
         self.torch, self.root, self.sequence = torch, Path(root), sequence
         self.planned, self.prompt_length = planned, prompt_length
         self.total_memory_bytes = total_memory_bytes
+        self.resource_policy = resource_policy
         self.started, self.reported = time.monotonic(), set()
 
     def __call__(self, input_ids, scores):
@@ -103,6 +131,8 @@ class GenerationProgress:
                 "peak_allocated_bytes": int(self.torch.cuda.max_memory_allocated()),
                 "peak_reserved_bytes": int(self.torch.cuda.max_memory_reserved()),
                 "total_memory_bytes": self.total_memory_bytes, "target_gold_loaded": False}
+            if self.resource_policy is not None:
+                payload["resource_policy"] = self.resource_policy
             legacy_worker().write_json(destination /
                 ("record-%06d-step-%06d.json" % (self.sequence, generated)), payload)
             print(json.dumps({"event": "generation_progress", **payload}), flush=True)
@@ -204,6 +234,22 @@ def acquire(torch, model, tokenizer, row, cell, options, progress):
 
 
 def run(args):
+    # Environment must be fixed before any torch import; the cap itself is
+    # applied below before the legacy loader allocates model weights on CUDA.
+    from tflt.loopscope.phase12_followup_packing import (
+        configure_allocator, load_plan, prepare_environment,
+    )
+    packing_plan_path = getattr(args, "packing_plan", None)
+    packing_plan = load_plan(packing_plan_path) if packing_plan_path is not None else None
+    if packing_plan is not None:
+        require(args.packing == 2 and args.world_size == 8 and args.preflight_specs is None,
+                "prepared packing resource plan requires formal eight-card packing two")
+        require("torch" not in sys.modules or
+                _ALLOCATOR_CONFIG_BEFORE_TFLT_IMPORT == packing_plan["allocator_config"],
+                "packing allocator environment must precede the torch import")
+        prepare_environment(packing_plan)
+    else:
+        require(args.packing == 1, "packing two requires an explicit prepared resource plan")
     from run_phase11_accuracy import ForwardTiming
     legacy = legacy_worker()
     synthetic = args.preflight_specs is not None
@@ -222,7 +268,12 @@ def run(args):
     else:
         require(args.inference_dir is not None, "formal inference root is required")
         rows = load_inputs(args.inference_dir)
-        planned = schedule(rows)
+        population_path = getattr(args, "population_plan", None)
+        if population_path is None:
+            planned = schedule(rows)
+        else:
+            from tflt.loopscope.phase12_followup_population import schedule_for_plan
+            planned = schedule_for_plan(rows, json.loads(population_path.read_text()))
         work = assigned_work(planned, args.world_size, args.rank, args.packing, args.slot, selection)
         cases = None
     root = args.output_dir
@@ -236,14 +287,24 @@ def run(args):
         "engineering_synthetic": synthetic, "inference_dir": str(args.inference_dir),
         "preflight_specs": str(args.preflight_specs), "selection_file": str(args.selection_file),
         "sampling": SAMPLING, "ordinary_max_new_tokens": 32768, "aime_max_new_tokens": 38912,
+        "packing_plan": str(packing_plan_path) if packing_plan_path is not None else None,
+        "resource_policy_requested": packing_plan,
+        "allocator_environment": os.environ.get("PYTORCH_CUDA_ALLOC_CONF"),
         "assigned_count": len(work), "source": source, **allocation, "target_gold_loaded": False})
     completed, total_tokens, timing, torch, peak_reserved = 0, 0, None, None, 0
-    stage, item, coverage = "runtime_load", None, []
+    stage, item, coverage, resource_policy = "runtime_load", None, [], None
     with legacy.interrupt_on_termination(), (root / "records.jsonl").open("x", encoding="utf-8") as records:
         try:
+            if packing_plan is not None:
+                stage = "allocator_configuration"
+                import torch as allocator_torch
+                resource_policy = configure_allocator(allocator_torch, packing_plan)
+                stage = "runtime_load"
             torch, model, tokenizer, env = legacy.load_runtime(args.model_dir, "H20")
             require_h20_96g(env)
             env.update(allocation, sampling=SAMPLING, acquisition_contract="phase12-five-bench-20261028")
+            if resource_policy is not None:
+                env["resource_policy"] = resource_policy
             legacy.write_json(root / "env.json", env)
             timing, prepared = ForwardTiming(torch, model, "phase12-followup"), {}
             for position, item in enumerate(work):
@@ -268,7 +329,7 @@ def run(args):
                 torch.cuda.synchronize()
                 began = time.monotonic()
                 progress = GenerationProgress(torch, root, completed + 1, item,
-                    len(row["input_ids"]), env["total_memory_bytes"])
+                    len(row["input_ids"]), env["total_memory_bytes"], resource_policy=resource_policy)
                 result = acquire(torch, model, tokenizer, row, cell, options, progress)
                 torch.cuda.synchronize()
                 elapsed = time.monotonic() - began
@@ -280,6 +341,8 @@ def run(args):
                     "worker_process_elapsed_hours": elapsed / 3600,
                     "effective_generation": options, "target_gold_loaded": False,
                     **allocation, **result, **timing.summary()}
+                if resource_policy is not None:
+                    record["resource_policy"] = resource_policy
                 peak_reserved = max(peak_reserved, record["peak_reserved_bytes"])
                 if not synthetic:
                     validate_raw(record, item, row)
@@ -295,7 +358,7 @@ def run(args):
                         "elapsed_seconds": elapsed,
                         "processor_order_verified": result["runtime_evidence"]["processor_order_verified"]})
                 stage = "raw_write"
-                legacy.persist_record(root, completed + 1, record, {
+                progress_record = {
                     "status": "RECORD_COMMITTED", "completed": completed + 1, "assigned_count": len(work),
                     "elapsed_seconds": time.monotonic() - started,
                     "generated_tokens": total_tokens + result["generated_token_count"],
@@ -304,7 +367,10 @@ def run(args):
                     "rollout_id": item["rollout_id"], "seed": item["seed"],
                     "peak_allocated_bytes": record["peak_allocated_bytes"],
                     "peak_reserved_bytes": record["peak_reserved_bytes"],
-                    "total_memory_bytes": env["total_memory_bytes"], **allocation, "target_gold_loaded": False})
+                    "total_memory_bytes": env["total_memory_bytes"], **allocation, "target_gold_loaded": False}
+                if resource_policy is not None:
+                    progress_record["resource_policy"] = resource_policy
+                legacy.persist_record(root, completed + 1, record, progress_record)
                 records.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
                 records.flush()
                 completed += 1
@@ -321,6 +387,8 @@ def run(args):
                 "max_peak_reserved_bytes": peak_reserved, "total_memory_bytes": env["total_memory_bytes"],
                 "memory_headroom_fraction": (env["total_memory_bytes"] - peak_reserved) / env["total_memory_bytes"],
                 **allocation, "target_gold_loaded": False}
+            if resource_policy is not None:
+                summary["resource_policy"] = resource_policy
             if synthetic:
                 summary.update(preflight_cases=coverage,
                     long_budget_coverage=sorted({case["max_new_tokens"] for case in coverage
@@ -337,6 +405,8 @@ def run(args):
                 "completed": completed, "elapsed_seconds": time.monotonic() - started,
                 "oom_count": int("out of memory" in str(exc).lower()),
                 **allocation, "engineering_synthetic": synthetic, "target_gold_loaded": False}
+            if resource_policy is not None:
+                failure["resource_policy"] = resource_policy
             if item is not None:
                 # Failure evidence is explicit, and does not masquerade as a reusable raw.
                 records.write(json.dumps({**item, **failure, "raw_completion": None}) + "\n")
@@ -358,6 +428,9 @@ def parser():
     result.add_argument("--packing", type=int, choices=(1, 2), default=1)
     result.add_argument("--slot", type=int, default=0)
     result.add_argument("--selection-file", type=Path)
+    result.add_argument("--population-plan", type=Path)
+    result.add_argument("--packing-plan", type=Path,
+                        help="explicit prepare-only packing-two allocator policy;does not grant submission authority")
     result.add_argument("--preflight-specs", type=Path,
                         help="explicit synthetic-only prompt/cell/length cases;never formal test outputs")
     result.add_argument("--source-commit")

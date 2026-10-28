@@ -16,6 +16,29 @@ from phase12_worker import write_json
 from tflt.loopscope.phase12_data import require
 
 
+class MemoryHeadroomError(RuntimeError):
+    """A sampled allocated card exceeded the declared experimental memory budget."""
+
+
+def check_memory_headroom(samples, minimum_fraction=.2):
+    require(minimum_fraction == .2, "packing two retains twenty percent whole-card headroom")
+    for item in samples:
+        if item["memory_used_mib"] > (1 - minimum_fraction) * item["memory_total_mib"]:
+            raise MemoryHeadroomError("whole-card memory headroom below twenty percent: " +
+                json.dumps(item, sort_keys=True))
+
+
+def packing_plan(args):
+    path = getattr(args, "packing_plan", None)
+    if args.packing == 1:
+        require(path is None, "packing one must retain its existing allocator policy")
+        return None
+    require(args.total_gpus == 8 and args.preflight_specs is None and path is not None,
+            "experimental packing two requires an explicit eight-H20 formal packing plan")
+    from tflt.loopscope.phase12_followup_packing import load_plan
+    return load_plan(path)
+
+
 def topology(env, total_gpus):
     require(total_gpus in (1, 8), "followup allocation must contain one preflight or eight formal H20s")
     world = int(env.get("WORLD_SIZE", "1"))
@@ -102,6 +125,10 @@ def worker_command(args, output, rank, slot):
         command += ["--selection-file", str(args.selection_file)]
     if args.preflight_specs is not None:
         command += ["--preflight-specs", str(args.preflight_specs)]
+    if getattr(args, "packing_plan", None) is not None:
+        command += ["--packing-plan", str(args.packing_plan)]
+    if getattr(args, "population_plan", None) is not None:
+        command += ["--population-plan", str(args.population_plan)]
     return command
 
 
@@ -112,6 +139,7 @@ def launch(args):
             "single GPU is preflight; full acquisition uses eight GPUs")
     require(args.preflight_specs is None or args.packing == 1, "initial preflight must use packing one")
     require(args.timeout_seconds > 0, "operational wall envelope must be positive")
+    plan = packing_plan(args)
     if local:
         print(json.dumps({"event": "PLATFORM_NONLEADER_EXIT", "rank": rank, "local_rank": local}), flush=True)
         return
@@ -119,13 +147,40 @@ def launch(args):
     root.mkdir(parents=True, exist_ok=False)
     began, children, peaks = time.monotonic(), [], {}
     sequence = 0
+    interval = 10 if plan is not None else 60
     try:
         devices = node_devices(os.environ, args.total_gpus)
         uuids = [item["uuid"] for item in devices]
         write_json(root / "topology.json", {"inventory": devices, "world_size": args.total_gpus,
             "local_world_size": args.total_gpus, "node_index": 0, "packing": args.packing,
             "batch_size": 1, "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+            "packing_plan_status": plan["status"] if plan else None,
+            "packing_speedup": plan["speedup"] if plan else None,
+            "memory_headroom_guard": {"enabled": plan is not None, "minimum_fraction": .2,
+                "sampling_interval_seconds": interval, "continuous_peak_verified": False},
             "target_gold_loaded": False})
+
+        def record_sample(stage):
+            nonlocal sequence
+            samples = sample_devices(uuids)
+            for item in samples:
+                peaks[item["uuid"]] = max(peaks.get(item["uuid"], 0), item["memory_used_mib"])
+            sequence += 1
+            evidence = {"event": "FOLLOWUP_NODE_TELEMETRY", "stage": stage,
+                "elapsed_seconds": time.monotonic() - began, "sample_unix_seconds": time.time(),
+                "sampling_interval_seconds": interval, "gpu_samples": samples,
+                "peak_sampled_memory_used_mib_by_gpu": dict(peaks), "packing": args.packing,
+                "minimum_whole_card_headroom_fraction": .2 if plan is not None else None,
+                "continuous_peak_verified": False, "target_gold_loaded": False}
+            write_json(root / ("telemetry-%06d.json" % sequence), evidence)
+            print(json.dumps(evidence), flush=True)
+            if plan is not None:
+                check_memory_headroom(samples, plan["minimum_whole_card_headroom_fraction"])
+            return samples
+
+        if plan is not None:
+            # Persist the rejecting sample before starting any additional model process.
+            record_sample("before_worker_launch")
         workers = []
         for worker_rank, device in enumerate(devices):
             for slot in range(args.packing):
@@ -135,33 +190,27 @@ def launch(args):
                 workers.append(item)
                 env = child_environment(os.environ, device["uuid"], worker_rank)
                 env["PHASE12_WORKER_SLOT"] = str(slot)
+                if plan is not None:
+                    from tflt.loopscope.phase12_followup_packing import prepare_environment
+                    prepare_environment(plan, environ=env)
                 command = worker_command(args, output, worker_rank, slot)
                 children.append(subprocess.Popen(command, env=env))
                 print(json.dumps({"event": "FOLLOWUP_WORKER_STARTED", **item}), flush=True)
         write_json(root / "workers.json", {"workers": workers, "source_commit": args.source_commit,
             "phase": "preflight" if args.preflight_specs is not None else "formal", "target_gold_loaded": False})
-        next_report = began
+        next_report = time.monotonic() + interval if plan is not None else began
         while True:
             now = time.monotonic()
             if now >= next_report:
-                samples = sample_devices(uuids)
-                for item in samples:
-                    peaks[item["uuid"]] = max(peaks.get(item["uuid"], 0), item["memory_used_mib"])
-                sequence += 1
-                evidence = {"event": "FOLLOWUP_NODE_TELEMETRY", "elapsed_seconds": now - began,
-                    "sample_unix_seconds": time.time(), "sampling_interval_seconds": 60,
-                    "gpu_samples": samples, "peak_sampled_memory_used_mib_by_gpu": dict(peaks),
-                    "packing": args.packing, "target_gold_loaded": False}
-                write_json(root / ("telemetry-%06d.json" % sequence), evidence)
-                print(json.dumps(evidence), flush=True)
-                next_report = now + 60
+                record_sample("workers_active")
+                next_report = now + interval
             codes = [child.poll() for child in children]
             require(all(code is None or code == 0 for code in codes), "followup worker failed: " + repr(codes))
             if all(code == 0 for code in codes):
                 break
             require(now - began < args.timeout_seconds, "operational worker wall envelope exceeded")
             time.sleep(1)
-        samples = sample_devices(uuids)
+        samples = record_sample("after_worker_exit") if plan is not None else sample_devices(uuids)
         for item in samples:
             peaks[item["uuid"]] = max(peaks.get(item["uuid"], 0), item["memory_used_mib"])
         if args.preflight_specs is not None:
@@ -170,10 +219,14 @@ def launch(args):
         write_json(root / "complete.json", {"status": "WORKERS_COMPLETE", "exit_codes": codes,
             "elapsed_seconds": time.monotonic() - began, "workers": workers, "packing": args.packing,
             "physical_cards": args.total_gpus, "telemetry_samples": sequence,
+            "sampling_interval_seconds": interval, "continuous_peak_verified": False,
+            "packing_speedup": plan["speedup"] if plan else None,
             "peak_sampled_memory_used_mib_by_gpu": peaks, "target_gold_loaded": False})
     except BaseException as exc:
         write_json(root / "failure.json", {"status": "FOLLOWUP_LAUNCH_FAILED",
             "exception_type": type(exc).__name__, "reason": str(exc),
+            "failure_category": "WHOLE_CARD_MEMORY_HEADROOM" if isinstance(exc, MemoryHeadroomError) else "ENGINEERING",
+            "last_closed_telemetry_sequence": sequence, "sampling_interval_seconds": interval,
             "elapsed_seconds": time.monotonic() - began,
             "child_exit_codes": [child.poll() for child in children], "target_gold_loaded": False})
         raise
@@ -196,8 +249,11 @@ def parser():
         result.add_argument("--" + key, type=Path, required=True)
     result.add_argument("--total-gpus", type=int, choices=(1, 8), required=True)
     result.add_argument("--packing", type=int, choices=(1, 2), default=1)
+    result.add_argument("--packing-plan", type=Path,
+                        help="explicit prepared experimental allocator/headroom plan; no measured speedup claim")
     result.add_argument("--preflight-specs", type=Path)
     result.add_argument("--selection-file", type=Path)
+    result.add_argument("--population-plan", type=Path)
     result.add_argument("--timeout-seconds", type=int, required=True)
     result.add_argument("--source-commit")
     return result

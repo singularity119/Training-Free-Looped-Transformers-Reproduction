@@ -28,7 +28,20 @@ class FollowupLaunchTests(unittest.TestCase):
         self.assertEqual(start.validate_config(config), ("formal", 8))
         self.assertEqual(start.admit_formal(config)["status"], "USER_WAIVED_LONG_PREFLIGHT")
         config["packing"] = 2
-        with self.assertRaisesRegex(ValueError, "packing one"):
+        with self.assertRaisesRegex(ValueError, "prepared resource plan"):
+            start.admit_formal(config)
+
+    def test_prepared_packing_plan_is_truthful_and_subset_path_is_forwarded(self):
+        from tflt.loopscope.phase12_followup_packing import prepared_plan
+        config = self.config()
+        config.update(packing=2, preflight_root=None, preflight_status="USER_WAIVED_LONG_PREFLIGHT",
+                      preflight_waiver={"authority": "direct_user_instruction_20261028"},
+                      packing2_plan=prepared_plan())
+        admission = start.admit_formal(config)
+        self.assertEqual(admission["long_budget_memory_and_throughput"], "UNMEASURED")
+        self.assertIs(admission["packing2_plan"]["submission_authorized"], False)
+        config["packing2_plan"] = True
+        with self.assertRaisesRegex(ValueError, "prepared resource plan"):
             start.admit_formal(config)
 
     def test_one_node_topology_and_extra_cards_rejected(self):
