@@ -1,5 +1,13 @@
 # Phase12 五新基准评分器 v1
 
+## 2026-10-28 灵境 CPU 执行验证支线
+
+用户已授权现在由原 Gate B 提交灵境 CPU 验证；覆盖下文历史的本机-only/延后云提交边界。无需本机 Docker。可信探针 job4421298/page4989735 已完成：零GPU，Linux x86_64，平台Python3.12.13，mount/PID/network/user namespace创建成功，cgroup为v1；完整隔离和评分执行仍待新任务实测。
+
+旁路 `phase12_followup_scoring_namespace.py::NamespaceSandbox` 使用逐题独立 namespace 与真实 cgroup-v1 cpu/memory/pids 子组，仅绑定固定Python、最小适配器、LCB作者源码；空只读根、65534、禁网、清空环境、有限tmpfs、CPU1、Auto1GiB/LCB4GiB、pids64及原wall限制。真实可信探针须先通过；marker只防误调用，不充当隔离证据。超时以可信派生子进程检验清理，子组为空后删除。未通过则不运行verifier/candidate/private decoder。
+
+远端入口 `phase12_followup_cpu_start.py` 在任务专属临时目录部署离线依赖；驱动 `phase12_followup_cpu_validate.py` 按顺序要求实际隔离通过、15合成分支与13真实执行全部符合预期、167条private完整case/schema通过。逐条结果、实际资源、退出码及失败证据写fresh run。部署Python固定为Astral python-build-standalone的3.12.14+20260814及3.11.14+20251014，LCB离线依赖numpy2.2.5/tqdm4.67.1。没有修改评分语义、模型预测或正式推理授权。
+
 本模块仅接入 AutoLogi / AIME2025 / ZebraLogic grid / LiveCodeBench v5 / SuperGPQA。原三基准 Gate D 的 scorer、数值 core、数据与结果不在此模块内。没有生成模型预测或新增正式推理授权。规则依据本次 Gate B handoff 与用户选择；未来模型、矩阵、seed、mode、预算和非AIME重复次数仍待独立冻结，不能默认为一次。
 
 ## 已验证与待验证

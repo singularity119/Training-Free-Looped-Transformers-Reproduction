@@ -34,7 +34,13 @@ def _timeout(signum, frame):
 
 def _runtime_admission():
     """Report actual runtime facts; the Docker backend owns real isolation."""
+    namespace_marker = Path('/run/phase12-isolation.json')
+    namespace_backend = os.environ.get('PHASE12_ISOLATION_BACKEND') == 'linux_namespace_v1'
+    namespace_admitted = False
+    if namespace_backend and namespace_marker.is_file():
+        namespace_admitted = json.loads(namespace_marker.read_text()).get('backend') == 'linux_namespace_v1'
     runtime = {"python": platform.python_version(), "platform": sys.platform,
+               "isolation_backend": 'linux_namespace_v1' if namespace_admitted else 'docker',
                "docker_environment_file": Path("/.dockerenv").is_file(),
                "effective_uid": os.geteuid() if hasattr(os, "geteuid") else None,
                "isolated_runner_marker": os.environ.get("PHASE12_ISOLATED_RUNNER") == "1"}
@@ -45,7 +51,7 @@ def _runtime_admission():
         reason = "python_version_mismatch"
     elif runtime["platform"] != "linux":
         reason = "linux_required"
-    elif not runtime["docker_environment_file"]:
+    elif not runtime["docker_environment_file"] and not namespace_admitted:
         reason = "docker_container_required"
     elif runtime["effective_uid"] is None or runtime["effective_uid"] == 0:
         reason = "non_root_required"

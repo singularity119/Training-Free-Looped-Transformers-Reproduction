@@ -27,7 +27,11 @@ REQUEST_SCHEMA = "loopscope.phase12.followup.livecodebench.request.v1"
 def require_isolation():
     # This tripwire prevents accidental native invocation. The caller must still
     # provide and verify the actual container restrictions documented above.
-    if (platform.system() != "Linux" or not Path("/.dockerenv").is_file() or os.geteuid() == 0
+    namespace_marker = Path('/run/phase12-isolation.json')
+    namespace_admitted = (os.environ.get('PHASE12_ISOLATION_BACKEND') == 'linux_namespace_v1'
+                          and namespace_marker.is_file()
+                          and json.loads(namespace_marker.read_text()).get('backend') == 'linux_namespace_v1')
+    if (platform.system() != "Linux" or (not Path("/.dockerenv").is_file() and not namespace_admitted) or os.geteuid() == 0
             or os.environ.get("PHASE12_SCORING_ISOLATED") != "1"):
         raise RuntimeError("isolated_nonroot_container_required")
 

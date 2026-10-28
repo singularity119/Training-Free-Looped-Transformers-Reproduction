@@ -94,7 +94,8 @@ def main():
             sandbox = DockerSandbox(args.scoring_root or Path(args.synthetic_targets).parent)
             result = score_seal(inputs, args.scoring_root, args.seal, args.output_dir, sandbox, synthetic_targets=targets)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    if args.command == "sandbox-check" and not result["isolated_execution_verified"]:
+    if args.command == "sandbox-check" and (not result["isolated_execution_verified"] or
+                                           (args.decode_private and not result["all167_private_schemas_verified"])):
         return 3  # An unverified runtime is an explicit incomplete check.
     if args.command == "score" and not result["complete"]:
         return 3
