@@ -71,7 +71,9 @@ def main():
         run([str(prefixes['lcb'] / 'bin/python3'), '-m', 'pip', 'install', '--no-index',
              '--no-deps', *wheels], 'install_lcb.log')
         env['PYTHONPATH'] = str(payload / 'src')
-        run([str(prefixes['autologi'] / 'bin/python3'),
+        env['PHASE12_CPU_ORIGINAL_MOUNT_NS'] = os.readlink('/proc/self/ns/mnt')
+        run(['unshare', '--mount', '--fork', '--kill-child=SIGKILL',
+             str(prefixes['autologi'] / 'bin/python3'),
              str(payload / 'scripts/loopscope/phase12_followup_cpu_validate.py'),
              '--root', str(root), '--work', str(payload), '--scoring-root', str(args.scoring_root),
              '--python-autologi', str(prefixes['autologi']), '--python-lcb', str(prefixes['lcb']),

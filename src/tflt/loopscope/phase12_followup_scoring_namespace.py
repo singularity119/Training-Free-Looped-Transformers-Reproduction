@@ -48,12 +48,12 @@ def _mounts():
 
 
 class _Cgroups:
-    def __init__(self, name, memory):
+    def __init__(self, name, memory, mounts=None):
         self.paths = {}
         self.facts = {}
         self.cleanup_facts = {}
         try:
-            for controller, mount in _mounts().items():
+            for controller, mount in (mounts or _mounts()).items():
                 path = mount / name
                 path.mkdir()
                 self.paths[controller] = path
@@ -289,6 +289,38 @@ class NamespaceSandbox(DockerSandbox):
         self._admitted = False
         self._libraries = {}
         self.probe_evidence = None
+        self.controller_mounts = None
+        self.controller_preparation = None
+
+    def _prepare_controllers(self):
+        """Create private bind views of existing task-scoped controller mounts.
+
+        The deployment driver must already be in a new mount namespace. Bind
+        remount changes only this new VFS mount's flags; no parent limit, global
+        superblock flag, original controller mount or other task is modified.
+        """
+        original = os.environ.get("PHASE12_CPU_ORIGINAL_MOUNT_NS")
+        current = os.readlink("/proc/self/ns/mnt")
+        if original is None or current == original:
+            raise RuntimeError("separate_outer_mount_namespace_required")
+        _checked(["mount", "--make-rprivate", "/"])
+        sources = _mounts()
+        mounts, details = {}, {}
+        for controller, source in sources.items():
+            target = self.work_root / ("controller-" + controller)
+            target.mkdir()
+            _checked(["mount", "--bind", str(source), str(target)])
+            _checked(["mount", "-o", "remount,bind,rw,nosuid,nodev,noexec", str(target)])
+            mounts[controller] = target
+            details[controller] = {"source": str(source), "private_bind": str(target),
+                                   "statvfs_read_only": bool(os.statvfs(target).f_flag & os.ST_RDONLY)}
+            if details[controller]["statvfs_read_only"]:
+                raise RuntimeError("private_controller_bind_still_read_only:" + controller)
+        self.controller_mounts = mounts
+        self.controller_preparation = {"original_mount_namespace": original,
+                                       "driver_mount_namespace": current,
+                                       "global_mounts_or_parent_limits_modified": False,
+                                       "controllers": details}
 
     def _invoke(self, benchmark, payload, timeout, *, mode="runner", decode_only=False):
         if sys.platform != "linux" or os.geteuid() != 0:
@@ -335,7 +367,7 @@ class NamespaceSandbox(DockerSandbox):
                 arguments = ["/app/" + ("probe.py" if mode == "probe" else "timeout_probe.py")]
             try:
                 memory = (1 if benchmark == "autologi" else 4) * 1024 ** 3
-                groups = _Cgroups(name, memory)
+                groups = _Cgroups(name, memory, self.controller_mounts)
                 config = {"root": str(root), "runtime": str(runtime), "app": str(app),
                           "assets": str(self.assets_root / "livecodebench_assets") if benchmark == "livecodebench" else None,
                           "system_libraries": self._libraries[benchmark], "limits": groups.facts,
@@ -408,6 +440,13 @@ class NamespaceSandbox(DockerSandbox):
     def probe(self):
         """Run only trusted programs and record admission; never decode tests."""
         self._admitted = False
+        try:
+            self._prepare_controllers()
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            return {"isolation_verified": False, "backend": "linux_namespace_v1",
+                    "candidate_executed": False, "private_payload_decoded": False,
+                    "controller_preparation_error": str(error),
+                    "error_type": type(error).__name__}
         checks = {}
         required_python = {"autologi": "3.12.14", "livecodebench": "3.11.14"}
         for benchmark in ("autologi", "livecodebench"):
@@ -448,7 +487,8 @@ class NamespaceSandbox(DockerSandbox):
         checks["timeout_cleanup"] = {"verified": timeout_valid, "evidence": timeout}
         self._admitted = all(check["verified"] for check in checks.values())
         self.probe_evidence = {"isolation_verified": self._admitted, "backend": "linux_namespace_v1",
-                               "checks": checks, "candidate_executed": False, "private_payload_decoded": False}
+                               "checks": checks, "controller_preparation": self.controller_preparation,
+                               "candidate_executed": False, "private_payload_decoded": False}
         return self.probe_evidence
 
     def _run(self, benchmark, payload, timeout, *, decode_only=False):
