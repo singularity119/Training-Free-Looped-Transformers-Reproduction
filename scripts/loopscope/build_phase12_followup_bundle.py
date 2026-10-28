@@ -86,7 +86,7 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
               "walltime_note": "Operational attempt deadline, not a scientific generation cutoff or cost estimate"}
     config["inference_files"]["supergpqa"] = OVERLAY + "/supergpqa_5shot_cot.jsonl"
     submission = dict(base["submission_base"], job_name=job_name,
-                      gpu_type="H20" if phase == "preflight" else "H20-8x-640G",
+                      gpu_type="H20" if phase == "preflight" else "H20-8x",
                       train_node_num=config["total_cards"], quota_project="h20_agi_large_16",
                       entry_file=str(cloud / "start.py"),
                       training_start_params=" " + shlex.join(["--root", str(cloud)]))
