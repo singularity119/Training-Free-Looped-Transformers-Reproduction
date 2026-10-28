@@ -52,11 +52,28 @@ class _Cgroups:
         self.paths = {}
         self.facts = {}
         self.cleanup_facts = {}
+        cpuset = {}
         try:
             for controller, mount in (mounts or _mounts()).items():
                 path = mount / name
                 path.mkdir()
                 self.paths[controller] = path
+                for key in ("cpuset.mems", "cpuset.cpus"):
+                    if (path / key).is_file():
+                        before = (path / key).read_text().strip()
+                        effective = key.replace("cpuset.", "cpuset.effective_")
+                        inherited = next(((path.parent / candidate).read_text().strip()
+                                          for candidate in (effective, key)
+                                          if (path.parent / candidate).is_file()
+                                          and (path.parent / candidate).read_text().strip()), None)
+                        if inherited is None:
+                            raise RuntimeError("parent_cpuset_has_no_effective_resources:" + key)
+                        (path / key).write_text(inherited)
+                        after = (path / key).read_text().strip()
+                        if after != inherited:
+                            raise RuntimeError("child_cpuset_readback_mismatch:" + key)
+                        cpuset.setdefault(controller, {})[key] = {
+                            "initial_child": before, "parent_effective": inherited, "child": after}
             desired = {"cpu": {"cpu.cfs_period_us": 100000, "cpu.cfs_quota_us": 100000},
                        "memory": {"memory.limit_in_bytes": memory}, "pids": {"pids.max": 64}}
             memory_path = self.paths["memory"]
@@ -77,7 +94,7 @@ class _Cgroups:
                 parent = {key: (path.parent / key).read_text().strip()
                           for key in settings if (path.parent / key).exists()}
                 self.facts[controller] = {"path": str(path), "limits": actual,
-                                          "parent_limits": parent}
+                                          "parent_limits": parent, "cpuset_inheritance": cpuset.get(controller, {})}
         except BaseException:
             self.close()
             raise
@@ -238,6 +255,25 @@ def _inner(config_file):
     os.execve("/opt/python/bin/python3", ["python3", "-s", *config["arguments"]], clean_env)
 
 
+def _enter(config_file):
+    """Trusted process entry; preserve errno instead of preexec_fn's opaque error."""
+    config = json.loads(Path(config_file).read_text())
+    evidence = []
+    output = Path(config_file).with_name("cgroup_entry.json")
+    for controller, facts in config["limits"].items():
+        path = Path(facts["path"]) / "cgroup.procs"
+        try:
+            path.write_text(str(os.getpid()))
+            evidence.append({"controller": controller, "entered": True})
+        except OSError as error:
+            evidence.append({"controller": controller, "entered": False,
+                             "errno": error.errno, "error": str(error)})
+            output.write_text(json.dumps(evidence))
+            raise
+        output.write_text(json.dumps(evidence))
+    os.execvp(config["launch_command"][0], config["launch_command"])
+
+
 PROBE_SOURCE = r'''
 import errno,importlib.metadata,importlib.util,json,os,pathlib,platform,socket,sys
 checks={"uid":os.geteuid(),"gid":os.getegid(),"python":platform.python_version(),
@@ -373,14 +409,15 @@ class NamespaceSandbox(DockerSandbox):
                           "system_libraries": self._libraries[benchmark], "limits": groups.facts,
                           "arguments": arguments}
                 config_path = directory / "config.json"
-                config_path.write_text(json.dumps(config))
-                command = ["unshare", "--mount", "--pid", "--net", "--fork", "--kill-child=SIGKILL",
+                launch = ["unshare", "--mount", "--pid", "--net", "--fork", "--kill-child=SIGKILL",
                            sys.executable, "-m", "tflt.loopscope.phase12_followup_scoring_namespace", "_inner", str(config_path)]
+                config["launch_command"] = launch
+                config_path.write_text(json.dumps(config))
+                command = [sys.executable, "-m", "tflt.loopscope.phase12_followup_scoring_namespace", "_enter", str(config_path)]
                 env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                        "PYTHONPATH": str(source.parent.parent), "HOME": "/tmp"}
                 child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                         text=True, env=env, close_fds=True, start_new_session=True,
-                                         preexec_fn=groups.enter)
+                                         text=True, env=env, close_fds=True, start_new_session=True)
                 try:
                     stdout, stderr = child.communicate(json.dumps(payload) + "\n", timeout=timeout)
                     if child.returncode:
@@ -435,6 +472,9 @@ class NamespaceSandbox(DockerSandbox):
                         result = unavailable("namespace_launcher_reap_failed")
             result = result or unavailable("namespace_no_result")
             result["cleanup"] = cleanup
+            entry_evidence = directory / "cgroup_entry.json"
+            if entry_evidence.exists():
+                result["cgroup_entry"] = json.loads(entry_evidence.read_text())
             return result
 
     def probe(self):
@@ -498,6 +538,6 @@ class NamespaceSandbox(DockerSandbox):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] != "_inner":
+    if len(sys.argv) != 3 or sys.argv[1] not in ("_inner", "_enter"):
         raise SystemExit("This module is invoked only by NamespaceSandbox; no native runner fallback.")
-    _inner(sys.argv[2])
+    (_inner if sys.argv[1] == "_inner" else _enter)(sys.argv[2])
