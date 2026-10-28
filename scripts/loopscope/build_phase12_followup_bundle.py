@@ -14,7 +14,8 @@ BASE = "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_followup_20261027T04
 OVERLAY = "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_qwen_alignment_20261027T065936Z/inference"
 
 
-def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(), packing=1, source_commit=None):
+def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(), packing=1, source_commit=None,
+          user_waived_long_preflight=False):
     def git(*args):
         return subprocess.check_output(["git", "-C", str(ROOT), *args])
     branch = git("branch", "--show-current").decode().strip()
@@ -28,10 +29,12 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
         raise ValueError("invalid fresh attempt or platform name")
     if phase not in ("preflight", "formal") or packing not in (1, 2):
         raise ValueError("unsupported execution class or packing")
-    if phase == "preflight" and (preflight_root or prior_roots or packing != 1):
+    if phase == "preflight" and (preflight_root or prior_roots or packing != 1 or user_waived_long_preflight):
         raise ValueError("initial long-budget preflight uses one independent worker")
-    if phase == "formal" and not preflight_root:
+    if phase == "formal" and not preflight_root and not user_waived_long_preflight:
         raise ValueError("formal requires an independently verified preflight root")
+    if user_waived_long_preflight and (preflight_root is not None or packing != 1):
+        raise ValueError("user waiver retains packing one and does not claim a passed preflight")
     paths = ["src/tflt", "scripts/loopscope", "configs/loopscope/phase11_panel.json",
              "configs/loopscope/phase12_lingjing.json"]
     if commit == head and git("diff", "--name-only", "HEAD", "--", *paths).strip():
@@ -63,6 +66,10 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
               "quota_project": "h20_agi_large_16", "gpu_family": "H20", "gpu_memory_gib": 96,
               "timeout_seconds": 172800 if phase == "preflight" else 604800,
               "preflight_root": str(preflight_root) if preflight_root else None,
+              "preflight_status": "USER_WAIVED_LONG_PREFLIGHT" if user_waived_long_preflight else "REQUIRED",
+              "preflight_waiver": {"authority": "direct_user_instruction_20261028",
+                  "instruction": "不要预检，直接挂全量8卡，原遇见任务我已经中断",
+                  "long_budget_memory_and_throughput": "UNMEASURED"} if user_waived_long_preflight else None,
               "preflight_specs": specs if phase == "preflight" else [],
               "prior_roots": [str(p) for p in prior_roots],
               "inference_files": {b: BASE + "/" + b + ".jsonl" for b in
@@ -100,6 +107,9 @@ if __name__ == "__main__":
     p.add_argument("--prior-root", type=Path, action="append", default=[])
     p.add_argument("--packing", type=int, default=1)
     p.add_argument("--source-commit", help="reuse the exact passing preflight runtime despite unrelated shared HEAD advances")
+    p.add_argument("--user-waived-long-preflight", action="store_true",
+                   help="record the user's explicit waiver; does not claim a passing GPU preflight")
     a = p.parse_args()
     print(json.dumps(build(a.output_dir, a.attempt, a.job_name, a.phase,
-                           a.preflight_root, a.prior_root, a.packing, a.source_commit)), flush=True)
+                           a.preflight_root, a.prior_root, a.packing, a.source_commit,
+                           a.user_waived_long_preflight)), flush=True)

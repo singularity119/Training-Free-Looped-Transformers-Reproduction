@@ -63,8 +63,22 @@ def validate_config(config):
             require(path.is_absolute() and "inference" in path.parts and
                     path.name == ("supergpqa_5shot_cot.jsonl" if benchmark == "supergpqa" else benchmark + ".jsonl"),
                     "formal input is not an exact inference filename")
-        require(bool(config.get("preflight_root")), "formal requires completed preflight evidence")
+        require(bool(config.get("preflight_root")) or config.get("preflight_status") == "USER_WAIVED_LONG_PREFLIGHT",
+                "formal requires completed preflight evidence or explicit user waiver")
     return phase, cards
+
+
+def admit_formal(config):
+    if config.get("preflight_status") == "USER_WAIVED_LONG_PREFLIGHT":
+        require(config.get("preflight_waiver", {}).get("authority") == "direct_user_instruction_20261028"
+                and config["packing"] == 1 and not config.get("preflight_root"),
+                "explicit user waiver requires packing one and no claimed preflight success")
+        return {"status": "USER_WAIVED_LONG_PREFLIGHT", "long_budget_memory_and_throughput": "UNMEASURED"}
+    admission = json.loads((Path(config["preflight_root"]) / "preflight_complete.json").read_text())
+    require(admission["status"] == "LONG_PREFLIGHT_COMPLETE" and
+            admission["source_commit"] == config["source_commit"] and admission["packing"] == 1,
+            "formal preflight runtime/admission differs")
+    return admission
 
 
 def validate_preflight(summary):
@@ -117,10 +131,8 @@ def main():
                 ("RANK", "LOCAL_RANK", "WORLD_SIZE", "LOCAL_WORLD_SIZE", "CUDA_VISIBLE_DEVICES")},
             "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "target_gold_loaded": False})
         if phase == "formal":
-            admission = json.loads((Path(config["preflight_root"]) / "preflight_complete.json").read_text())
-            require(admission["status"] == "LONG_PREFLIGHT_COMPLETE" and
-                    admission["source_commit"] == config["source_commit"] and
-                    admission["packing"] == 1, "formal preflight runtime/admission differs")
+            admission = admit_formal(config)
+            write_json(log / "preflight_admission.json", admission)
             require(config["packing"] == 1 or bool(config.get("packing2_admission")),
                     "packing two requires explicit measured memory and throughput admission")
         work = Path(tempfile.mkdtemp(prefix="phase12-followup-"))

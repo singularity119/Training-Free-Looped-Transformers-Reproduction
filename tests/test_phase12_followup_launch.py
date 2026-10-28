@@ -21,6 +21,16 @@ start = load("phase12_followup_start")
 
 
 class FollowupLaunchTests(unittest.TestCase):
+    def test_direct_user_waiver_skips_preflight_without_claiming_pass(self):
+        config = self.config()
+        config.update(preflight_root=None, preflight_status="USER_WAIVED_LONG_PREFLIGHT",
+                      preflight_waiver={"authority": "direct_user_instruction_20261028"})
+        self.assertEqual(start.validate_config(config), ("formal", 8))
+        self.assertEqual(start.admit_formal(config)["status"], "USER_WAIVED_LONG_PREFLIGHT")
+        config["packing"] = 2
+        with self.assertRaisesRegex(ValueError, "packing one"):
+            start.admit_formal(config)
+
     def test_one_node_topology_and_extra_cards_rejected(self):
         self.assertEqual(launch.topology({}, 1), (0, 0))
         self.assertEqual(launch.topology({"WORLD_SIZE": "8", "RANK": "7", "LOCAL_RANK": "7",

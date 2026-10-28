@@ -19,6 +19,10 @@
 预检完整闭合后才能以同一 runtime commit 提交八 H20 全量；默认 packing1。
 packing2须另有实测并发峰值/吞吐准入，不能仅凭 packing1 峰值或内存估算启用。
 
+2026-10-28 用户随后明确“不要预检，直接挂全量8卡”，覆盖上述 GPU 预检先决条件。
+本次可用 `--phase formal --user-waived-long-preflight` 直接构建八卡任务，记录
+`USER_WAIVED_LONG_PREFLIGHT` 与长预算内存/吞吐 `UNMEASURED`；保持 packing1，不伪造预检通过。
+
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_phase12_followup_acquisition.py' -v
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_phase12_followup_worker.py' -v
