@@ -147,9 +147,9 @@ def schedule(rows, *, formal=True):
 
 def assigned_work(planned, world_size, rank, packing=1, slot=0, selection=None):
     """Stable global response index sharding; packing only partitions each rank."""
-    require(type(world_size) is int and world_size in (1, 8, 16)
+    require(type(world_size) is int and world_size in (1, 6, 8, 16)
             and type(rank) is int and 0 <= rank < world_size, "invalid physical rank/world size")
-    require(type(packing) is int and packing in (1, 2, 3) and (packing != 3 or world_size == 16)
+    require(type(packing) is int and packing in (1, 2, 3) and (packing != 3 or world_size in (6, 16))
             and type(slot) is int and 0 <= slot < packing, "invalid independent worker packing")
     wanted = None
     if selection is not None:

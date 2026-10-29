@@ -69,11 +69,36 @@ class A100RuntimeTests(unittest.TestCase):
                 self.assertEqual(evidence['physical_cards'],8)
                 self.assertEqual(evidence['total_physical_cards'],16)
 
+    def test_six_single_gpu_nodes_launch_eighteen_independent_slots(self):
+        with tempfile.TemporaryDirectory() as temporary, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(temporary)
+            pp = root/'packing.json'; pp.write_text(json.dumps(prepared_plan(gpu_family='A100',total_cards=6,packing=3)))
+            args = argparse.Namespace(inference_dir=root/'inference',model_dir=root/'model',output_dir=root/'runs',
+                total_gpus=6,gpus_per_node=1,gpu_family='A100',packing=3,packing_plan=pp,preflight_specs=None,
+                selection_file=root/'selection.json',source_commit='prepared',timeout_seconds=604800)
+            commands=[]
+            for node in range(6):
+                devices=[{'uuid':f'GPU-node{node}','name':'NVIDIA A100-SXM4-80GB','memory_mib':81920}]
+                samples=[dict(uuid=d['uuid'],memory_used_mib=20000,memory_total_mib=81920,utilization_gpu_percent=100) for d in devices]
+                env={'WORLD_SIZE':'6','LOCAL_WORLD_SIZE':'1','RANK':str(node),'LOCAL_RANK':'0'}
+                def spawn(command, **kwargs):
+                    commands.append((command,kwargs['env'])); return Done()
+                with patch.dict(os.environ,env,clear=True),patch.object(launch,'node_devices',return_value=devices),\
+                     patch.object(launch,'sample_devices',return_value=samples),patch.object(launch.subprocess,'Popen',side_effect=spawn):
+                    launch.launch(args)
+            actual={(int(c[c.index('--rank')+1]),int(c[c.index('--slot')+1])) for c,e in commands}
+            self.assertEqual(actual,{(r,s) for r in range(6) for s in range(3)})
+            self.assertEqual(len(commands),18)
+            self.assertEqual(len(list((root/'runs').glob('node-*/complete.json'))),6)
+            with self.assertRaises(ValueError):
+                launch.topology({'WORLD_SIZE':'6','LOCAL_WORLD_SIZE':'6','RANK':'0','LOCAL_RANK':'0'},6,1)
+
     def test_missing_only_is_exact_partition_with_unchanged_seed(self):
         planned=[{'identity':f'x/{i}','cell_key':'native','cell_id':'native','rollout_id':f'x/{i}/rollout-000','seed':20261026+64*i} for i in range(91)]
         missing=[x for i,x in enumerate(planned) if i % 3]
-        work=[x for r in range(16) for s in range(3) for x in assigned_work(planned,16,r,3,s,missing)]
-        self.assertEqual(sorted(work,key=lambda x:x['identity']),sorted(missing,key=lambda x:x['identity']))
-        self.assertEqual(len(work),len(missing))
+        for world in (6,16):
+            work=[x for r in range(world) for s in range(3) for x in assigned_work(planned,world,r,3,s,missing)]
+            self.assertEqual(sorted(work,key=lambda x:x['identity']),sorted(missing,key=lambda x:x['identity']))
+            self.assertEqual(len(work),len(missing))
 
 if __name__=='__main__': unittest.main()

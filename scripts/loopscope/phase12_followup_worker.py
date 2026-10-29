@@ -253,7 +253,7 @@ def run(args):
     from run_phase11_accuracy import ForwardTiming
     legacy = legacy_worker()
     synthetic = args.preflight_specs is not None
-    require(args.world_size in (1, 8, 16) and 0 <= args.rank < args.world_size,
+    require(args.world_size in (1, 6, 8, 16) and 0 <= args.rank < args.world_size,
             "invalid physical rank/world size")
     require(synthetic or args.world_size == (packing_plan["total_cards"] if packing_plan else 8), "formal topology differs from resource plan")
     require(args.packing in (1, 2, 3) and 0 <= args.slot < args.packing, "invalid worker packing/slot")
@@ -428,7 +428,7 @@ def parser():
     for key in ("model-dir", "output-dir"):
         result.add_argument("--" + key, type=Path, required=True)
     result.add_argument("--rank", type=int, default=0)
-    result.add_argument("--world-size", type=int, choices=(1, 8, 16), default=8)
+    result.add_argument("--world-size", type=int, choices=(1, 6, 8, 16), default=8)
     result.add_argument("--packing", type=int, choices=(1, 2, 3), default=1)
     result.add_argument("--slot", type=int, default=0)
     result.add_argument("--selection-file", type=Path)

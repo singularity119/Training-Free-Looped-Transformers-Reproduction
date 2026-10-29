@@ -33,7 +33,7 @@ def packing_plan(args):
     if args.packing == 1:
         require(path is None, "packing one must retain its existing allocator policy")
         return None
-    require(args.total_gpus in (8, 16) and args.preflight_specs is None and path is not None,
+    require(args.total_gpus in (6, 8, 16) and args.preflight_specs is None and path is not None,
             "experimental packing requires an explicit authorized formal packing plan")
     from tflt.loopscope.phase12_followup_packing import load_plan
     plan = load_plan(path)
@@ -42,14 +42,17 @@ def packing_plan(args):
     return plan
 
 
-def topology(env, total_gpus):
-    require(total_gpus in (1, 8, 16), "followup allocation must contain one preflight, eight H20s or sixteen A100s")
+def topology(env, total_gpus, local_cards=None):
+    require(total_gpus in (1, 6, 8, 16), "followup allocation differs from authorized card counts")
+    per_node = local_cards if local_cards is not None else (1 if total_gpus == 6 else min(total_gpus, 8))
+    require(type(per_node) is int and per_node > 0 and total_gpus % per_node == 0,
+            "invalid cards-per-node topology")
     world = int(env.get("WORLD_SIZE", "1"))
     rank, local = int(env.get("RANK", "0")), int(env.get("LOCAL_RANK", "0"))
-    require(world == total_gpus and 0 <= rank < world and local == rank % min(total_gpus, 8),
+    require(world == total_gpus and 0 <= rank < world and local == rank % per_node,
             "followup requires the requested rank/card topology")
     if "LOCAL_WORLD_SIZE" in env:
-        require(int(env["LOCAL_WORLD_SIZE"]) == min(total_gpus, 8), "local card topology differs")
+        require(int(env["LOCAL_WORLD_SIZE"]) == per_node, "local card topology differs")
     return rank, local
 
 
@@ -138,20 +141,22 @@ def worker_command(args, output, rank, slot):
 
 
 def launch(args):
-    rank, local = topology(os.environ, args.total_gpus)
     require(args.packing in (1, 2, 3), "followup permits only authorized independent worker packing")
     require((args.preflight_specs is not None) == (args.total_gpus == 1),
-            "single GPU is preflight; full acquisition uses the authorized eight or sixteen GPUs")
+            "single GPU is preflight; full acquisition uses the authorized resource profile")
     require(args.preflight_specs is None or args.packing == 1, "initial preflight must use packing one")
     require(args.timeout_seconds > 0, "operational wall envelope must be positive")
     plan = packing_plan(args)
+    per_node = plan.get("local_cards", min(args.total_gpus, 8)) if plan else min(args.total_gpus, 8)
+    require(getattr(args, "gpus_per_node", None) in (None, per_node),
+            "explicit cards per node differ from prepared plan")
+    rank, local = topology(os.environ, args.total_gpus, per_node)
     expected_family = plan.get("gpu_family", "H20") if plan else "H20"
     require(getattr(args, "gpu_family", expected_family) == expected_family,
             "accelerator flag differs from prepared resource plan")
     if local:
         print(json.dumps({"event": "PLATFORM_NONLEADER_EXIT", "rank": rank, "local_rank": local}), flush=True)
         return
-    per_node = min(args.total_gpus, 8)
     node = rank // per_node
     root = args.output_dir / ("node-%02d" % node)
     root.mkdir(parents=True, exist_ok=False)
@@ -259,8 +264,9 @@ def parser():
     result = argparse.ArgumentParser(description=__doc__)
     for key in ("inference-dir", "model-dir", "output-dir"):
         result.add_argument("--" + key, type=Path, required=True)
-    result.add_argument("--total-gpus", type=int, choices=(1, 8, 16), required=True)
+    result.add_argument("--total-gpus", type=int, choices=(1, 6, 8, 16), required=True)
     result.add_argument("--gpu-family", choices=("H20", "A100"), default="H20")
+    result.add_argument("--gpus-per-node", type=int, choices=(1, 8))
     result.add_argument("--packing", type=int, choices=(1, 2, 3), default=1)
     result.add_argument("--packing-plan", type=Path,
                         help="explicit prepared experimental allocator/headroom plan; no measured speedup claim")

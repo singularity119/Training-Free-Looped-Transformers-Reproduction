@@ -46,6 +46,18 @@ class A100BootstrapTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             start.admit_formal(dict(c, packing2_plan=prepared_plan()))
 
+    def test_six_single_gpu_nodes_use_default_pool(self):
+        c = self.config()
+        c.update(total_cards=6, quota_project=None, gpus_per_node=1,
+                 packing2_plan=prepared_plan(gpu_family="A100", total_cards=6))
+        self.assertEqual(start.validate_config(c), ("formal", 6))
+        self.assertEqual(start.admit_formal(c)["packing2_plan"]["total_cards"], 6)
+        for rank in range(6):
+            env = {"WORLD_SIZE": "6", "RANK": str(rank), "LOCAL_RANK": "0", "LOCAL_WORLD_SIZE": "1"}
+            self.assertEqual(start.allocation_topology(env, 6, 1), (rank, 0, rank, 6))
+        with self.assertRaises(ValueError):
+            start.validate_config(dict(c, quota_project="a100_agi_large_16"))
+
     def test_two_platform_leaders_and_local_rank_mapping(self):
         for rank in range(16):
             env = {'WORLD_SIZE': '16', 'RANK': str(rank), 'LOCAL_RANK': str(rank % 8), 'LOCAL_WORLD_SIZE': '8'}

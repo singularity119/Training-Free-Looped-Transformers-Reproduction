@@ -35,9 +35,10 @@ def main():
     root = args.bundle
     config = json.loads((root / "experiment.json").read_text())
     submission = json.loads((root / "submission.json").read_text())
-    profile = (submission["gpu_type"], submission["train_node_num"], submission["quota_project"], config["packing"])
+    profile = (submission["gpu_type"], submission["train_node_num"], submission.get("quota_project"), config["packing"])
     allowed = {("H20-8x", 8, "h20_agi_large_16", 2),
-               ("A100-8x-640G", 16, "a100_agi_large_16", 3)}
+               ("A100-8x-640G", 16, "a100_agi_large_16", 3),
+               ("A100", 6, None, 3)}
     if config["planned_records"] != 17035 or profile not in allowed:
         raise ValueError("prepared continuation configuration differs")
     if not args.submit:

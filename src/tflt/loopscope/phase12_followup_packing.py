@@ -35,10 +35,10 @@ def prepared_plan(baseline_measurements=None, *, gpu_family="H20", total_cards=8
         "whole_card_headroom_status": "UNMEASURED",
         "limitation": "Allocator caps exclude non-PyTorch CUDA/context memory;"
                       "requested expandable segments and speedup are not GPU-validated."}
-    require((gpu_family, total_cards) in (("H20", 8), ("A100", 16)),
+    require((gpu_family, total_cards) in (("H20", 8), ("A100", 16), ("A100", 6)),
             "unsupported prepared accelerator/card profile")
     if gpu_family == "A100":
-        result.update(gpu_family="A100", total_cards=16, local_cards=8, packing=3,
+        result.update(gpu_family="A100", total_cards=total_cards, local_cards=1 if total_cards == 6 else 8, packing=3,
                       per_process_memory_fraction=.23, total_allocator_fraction=.69,
                       memory_capacity_gib_range=[75, 85])
     require(packing is None or packing == result["packing"],
@@ -51,10 +51,10 @@ def prepared_plan(baseline_measurements=None, *, gpu_family="H20", total_cards=8
 def validate_plan(plan):
     require(isinstance(plan, dict), "packing plan must be an object")
     family = plan.get("gpu_family", "H20")
-    expected = prepared_plan(gpu_family=family, total_cards=16 if family == "A100" else 8)
+    expected = prepared_plan(gpu_family=family, total_cards=plan.get("total_cards", 8))
     if family == "A100":
-        require(plan.get("local_cards") == 8 and plan.get("memory_capacity_gib_range") == [75, 85],
-                "A100 preparation requires two eight-card 80GiB nodes")
+        require(plan.get("local_cards") == expected["local_cards"] and plan.get("memory_capacity_gib_range") == [75, 85],
+                "A100 preparation topology or 80GiB capacity differs")
     for name in ("schema", "status", "authority", "allocator_config",
                  "allocator_settings_verification", "speedup", "whole_card_headroom_status"):
         require(plan.get(name) == expected[name], "prepared packing policy " + name + " differs")

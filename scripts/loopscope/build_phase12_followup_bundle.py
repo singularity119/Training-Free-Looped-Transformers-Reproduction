@@ -28,13 +28,14 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
                     "4f59bd93eca4da3cbf458a93508f91c5b23912bc", commit], check=True)
     if not re.fullmatch(r"five_bench_[A-Za-z0-9_]+", attempt) or not re.fullmatch(r"[A-Za-z0-9_]{8,32}", job_name):
         raise ValueError("invalid fresh attempt or platform name")
-    if resource_profile not in ("h20_8", "a100_16"):
+    if resource_profile not in ("h20_8", "a100_16", "a100_6"):
         raise ValueError("unsupported resource profile")
-    if resource_profile == "a100_16" and (phase != "formal" or packing != 3):
+    if resource_profile.startswith("a100_") and (phase != "formal" or packing != 3):
         raise ValueError("A100 continuation requires formal packing three")
-    family = "A100" if resource_profile == "a100_16" else "H20"
-    total_cards = 16 if family == "A100" else (1 if phase == "preflight" else 8)
-    quota = "a100_agi_large_16" if family == "A100" else "h20_agi_large_16"
+    family = "A100" if resource_profile.startswith("a100_") else "H20"
+    total_cards = (6 if resource_profile == "a100_6" else 16) if family == "A100" else (1 if phase == "preflight" else 8)
+    local_cards = 1 if resource_profile == "a100_6" else min(8, total_cards)
+    quota = None if resource_profile == "a100_6" else ("a100_agi_large_16" if family == "A100" else "h20_agi_large_16")
     if phase not in ("preflight", "formal") or packing not in ((3,) if family == "A100" else (1, 2)):
         raise ValueError("unsupported execution class or packing")
     if phase == "preflight" and (preflight_root or prior_roots or packing != 1 or user_waived_long_preflight):
@@ -85,8 +86,8 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
               "model_mount": base["model_mount"], "model": base["model"],
               "model_revision": "UNVERIFIED_OSS_COPY", "target_gold_loaded": False,
               "total_cards": total_cards, "packing": packing,
-              "resource_profile": resource_profile, "gpus_per_node": min(8, total_cards),
-              "nodes": max(1, total_cards // 8),
+              "resource_profile": resource_profile, "gpus_per_node": local_cards,
+              "nodes": total_cards // local_cards,
               "quota_project": quota, "gpu_family": family, "gpu_memory_gib": 80 if family == "A100" else 96,
               "timeout_seconds": 172800 if phase == "preflight" else 604800,
               "preflight_root": str(preflight_root) if preflight_root else None,
@@ -118,10 +119,12 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
         config["rollouts_per_question"] = population_plan["rollouts_per_question"]
         config["name_aliases"]["p5"] = "Auto1000/AIME30x8/Zebra1000/LCB167/Super1000"
     submission = dict(base["submission_base"], job_name=job_name,
-                      gpu_type="A100-8x-640G" if family == "A100" else ("H20" if phase == "preflight" else "H20-8x"),
+                      gpu_type=("A100" if resource_profile == "a100_6" else "A100-8x-640G") if family == "A100" else ("H20" if phase == "preflight" else "H20-8x"),
                       train_node_num=config["total_cards"], quota_project=quota,
                       entry_file=str(cloud / "start.py"),
                       training_start_params=" " + shlex.join(["--root", str(cloud)]))
+    if quota is None:
+        submission.pop("quota_project", None)
     if family == "A100":
         submission["benchmark"] = "odps://sec_large_dev/tables/xinghe_llm_benchmark/ds=20231225"
     for name, value in (("experiment.json", config), ("submission.json", submission), ("bundle-info.json", info)):
@@ -145,7 +148,7 @@ if __name__ == "__main__":
                    help="record the user's explicit waiver; does not claim a passing GPU preflight")
     p.add_argument("--packing-plan", type=Path)
     p.add_argument("--population-plan", type=Path)
-    p.add_argument("--resource-profile", choices=("h20_8", "a100_16"), default="h20_8")
+    p.add_argument("--resource-profile", choices=("h20_8", "a100_16", "a100_6"), default="h20_8")
     p.add_argument("--prior-job-id", type=int, action="append", default=[])
     a = p.parse_args()
     print(json.dumps(build(a.output_dir, a.attempt, a.job_name, a.phase,

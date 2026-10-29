@@ -50,9 +50,13 @@ def validate_config(config):
     require(phase in ("preflight", "formal"), "unknown followup phase")
     family = config.get("gpu_family", "H20")
     if family == "A100":
-        require(phase == "formal" and cards == 16 and config["packing"] == 3,
-                "A100 continuation requires sixteen cards and packing three")
-        require(config["quota_project"] == "a100_agi_large_16", "quota group differs")
+        require(phase == "formal" and cards in (6, 16) and config["packing"] == 3,
+                "A100 continuation requires six or sixteen cards and packing three")
+        if cards == 6:
+            require(config.get("quota_project") is None and config.get("gpus_per_node") == 1,
+                    "six-card A100 profile requires default pool and single-GPU nodes")
+        else:
+            require(config["quota_project"] == "a100_agi_large_16", "quota group differs")
     else:
         require(family == "H20", "unsupported GPU family")
         require(cards == (1 if phase == "preflight" else 8), "phase/card boundary differs")
@@ -138,10 +142,12 @@ def wait_file(path, root, deadline):
         time.sleep(1)
 
 
-def allocation_topology(environ, cards):
+def allocation_topology(environ, cards, local_cards=None):
     world, rank, local = (int(environ.get(key, default)) for key, default in
                           (("WORLD_SIZE", "1"), ("RANK", "0"), ("LOCAL_RANK", "0")))
-    local_cards = min(8, cards)
+    local_cards = min(8, cards) if local_cards is None else local_cards
+    require(type(local_cards) is int and local_cards > 0 and cards % local_cards == 0,
+            "invalid configured local GPU count")
     require(world == cards and 0 <= rank < cards and local == rank % local_cards,
             "platform rank topology differs from the authorized GPU count")
     if "LOCAL_WORLD_SIZE" in environ:
@@ -159,7 +165,7 @@ def main():
     root = args.root
     config = json.loads((root / "experiment.json").read_text())
     phase, cards = validate_config(config)
-    rank, local, node, nodes = allocation_topology(os.environ, cards)
+    rank, local, node, nodes = allocation_topology(os.environ, cards, config.get("gpus_per_node"))
     if local:
         print(json.dumps({"event": "PLATFORM_NONLEADER_EXIT", "rank": rank}), flush=True)
         return
@@ -228,6 +234,7 @@ def main():
             "--inference-dir", str(inference), "--model-dir", str(model), "--output-dir", str(root / "runs"),
             "--total-gpus", str(cards), "--packing", str(config["packing"]),
             "--gpu-family", config.get("gpu_family", "H20"),
+            "--gpus-per-node", str(config.get("gpus_per_node", min(8, cards))),
             "--source-commit", info["source_commit"], "--timeout-seconds", str(max(1, int(deadline-time.monotonic())))]
         if phase == "preflight":
             command += ["--preflight-specs", str(work / "preflight_specs.json")]
