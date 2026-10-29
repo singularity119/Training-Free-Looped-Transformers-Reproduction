@@ -242,8 +242,8 @@ def run(args):
     packing_plan_path = getattr(args, "packing_plan", None)
     packing_plan = load_plan(packing_plan_path) if packing_plan_path is not None else None
     if packing_plan is not None:
-        require(args.packing == 2 and args.world_size == 8 and args.preflight_specs is None,
-                "prepared packing resource plan requires formal eight-card packing two")
+        require(args.packing == packing_plan["packing"] and args.world_size == packing_plan["total_cards"] and args.preflight_specs is None,
+                "worker topology must match explicit resource plan")
         require("torch" not in sys.modules or
                 _ALLOCATOR_CONFIG_BEFORE_TFLT_IMPORT == packing_plan["allocator_config"],
                 "packing allocator environment must precede the torch import")
@@ -253,10 +253,10 @@ def run(args):
     from run_phase11_accuracy import ForwardTiming
     legacy = legacy_worker()
     synthetic = args.preflight_specs is not None
-    require(args.world_size in (1, 8) and 0 <= args.rank < args.world_size,
+    require(args.world_size in (1, 8, 16) and 0 <= args.rank < args.world_size,
             "invalid physical rank/world size")
-    require(synthetic or args.world_size == 8, "formal acquisition requires eight physical H20s")
-    require(args.packing in (1, 2) and 0 <= args.slot < args.packing, "invalid worker packing/slot")
+    require(synthetic or args.world_size == (packing_plan["total_cards"] if packing_plan else 8), "formal topology differs from resource plan")
+    require(args.packing in (1, 2, 3) and 0 <= args.slot < args.packing, "invalid worker packing/slot")
     require(not synthetic or args.world_size == 1 and args.rank == 0,
             "synthetic preflight uses one physical worker")
     selection = json.loads(args.selection_file.read_text()) if args.selection_file else None
@@ -300,8 +300,12 @@ def run(args):
                 import torch as allocator_torch
                 resource_policy = configure_allocator(allocator_torch, packing_plan)
                 stage = "runtime_load"
-            torch, model, tokenizer, env = legacy.load_runtime(args.model_dir, "H20")
-            require_h20_96g(env)
+            torch, model, tokenizer, env = legacy.load_runtime(args.model_dir, packing_plan.get("gpu_family", "H20") if packing_plan else "H20")
+            if packing_plan and packing_plan.get("gpu_family") == "A100":
+                require("A100" in env["gpu"].upper() and 75 * 2**30 <= env["total_memory_bytes"] <= 85 * 2**30,
+                        "authorized A100 80G capacity differs")
+            else:
+                require_h20_96g(env)
             env.update(allocation, sampling=SAMPLING, acquisition_contract="phase12-five-bench-20261028")
             if resource_policy is not None:
                 env["resource_policy"] = resource_policy
@@ -424,8 +428,8 @@ def parser():
     for key in ("model-dir", "output-dir"):
         result.add_argument("--" + key, type=Path, required=True)
     result.add_argument("--rank", type=int, default=0)
-    result.add_argument("--world-size", type=int, choices=(1, 8), default=8)
-    result.add_argument("--packing", type=int, choices=(1, 2), default=1)
+    result.add_argument("--world-size", type=int, choices=(1, 8, 16), default=8)
+    result.add_argument("--packing", type=int, choices=(1, 2, 3), default=1)
     result.add_argument("--slot", type=int, default=0)
     result.add_argument("--selection-file", type=Path)
     result.add_argument("--population-plan", type=Path)

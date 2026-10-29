@@ -16,7 +16,7 @@ OVERLAY = "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_qwen_alignment_20
 
 
 def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(), packing=1, source_commit=None,
-          user_waived_long_preflight=False, packing_plan=None, population_plan=None, prior_job_ids=()):
+          user_waived_long_preflight=False, packing_plan=None, population_plan=None, prior_job_ids=(), resource_profile="h20_8"):
     def git(*args):
         return subprocess.check_output(["git", "-C", str(ROOT), *args])
     branch = git("branch", "--show-current").decode().strip()
@@ -28,7 +28,14 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
                     "4f59bd93eca4da3cbf458a93508f91c5b23912bc", commit], check=True)
     if not re.fullmatch(r"five_bench_[A-Za-z0-9_]+", attempt) or not re.fullmatch(r"[A-Za-z0-9_]{8,32}", job_name):
         raise ValueError("invalid fresh attempt or platform name")
-    if phase not in ("preflight", "formal") or packing not in (1, 2):
+    if resource_profile not in ("h20_8", "a100_16"):
+        raise ValueError("unsupported resource profile")
+    if resource_profile == "a100_16" and (phase != "formal" or packing != 3):
+        raise ValueError("A100 continuation requires formal packing three")
+    family = "A100" if resource_profile == "a100_16" else "H20"
+    total_cards = 16 if family == "A100" else (1 if phase == "preflight" else 8)
+    quota = "a100_agi_large_16" if family == "A100" else "h20_agi_large_16"
+    if phase not in ("preflight", "formal") or packing not in ((3,) if family == "A100" else (1, 2)):
         raise ValueError("unsupported execution class or packing")
     if phase == "preflight" and (preflight_root or prior_roots or packing != 1 or user_waived_long_preflight):
         raise ValueError("initial long-budget preflight uses one independent worker")
@@ -38,10 +45,12 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
         sys.path.insert(0, str(ROOT / "src"))
         from tflt.loopscope.phase12_followup_packing import validate_plan
         validate_plan(packing_plan)
-        if phase != "formal" or packing != 2:
-            raise ValueError("prepared packing plan requires formal packing two")
+        if packing_plan["total_cards"] != total_cards or packing_plan.get("gpu_family", "H20") != family or packing_plan["packing"] != packing:
+            raise ValueError("packing plan resource profile differs")
+        if phase != "formal" or packing not in (2, 3):
+            raise ValueError("prepared packing plan requires formal independent-slot packing")
     if user_waived_long_preflight and (preflight_root is not None or packing != 1 and packing_plan is None):
-        raise ValueError("user waiver requires packing one or the explicit prepared packing-two plan")
+        raise ValueError("user waiver requires packing one or the explicit prepared packing plan")
     if population_plan is not None:
         sys.path.insert(0, str(ROOT / "src"))
         from tflt.loopscope.phase12_followup_population import validate_plan
@@ -75,8 +84,10 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
     config = {"phase": phase, "source_commit": commit, "cloud_root": str(cloud), "oss_root": oss,
               "model_mount": base["model_mount"], "model": base["model"],
               "model_revision": "UNVERIFIED_OSS_COPY", "target_gold_loaded": False,
-              "total_cards": 1 if phase == "preflight" else 8, "packing": packing,
-              "quota_project": "h20_agi_large_16", "gpu_family": "H20", "gpu_memory_gib": 96,
+              "total_cards": total_cards, "packing": packing,
+              "resource_profile": resource_profile, "gpus_per_node": min(8, total_cards),
+              "nodes": max(1, total_cards // 8),
+              "quota_project": quota, "gpu_family": family, "gpu_memory_gib": 80 if family == "A100" else 96,
               "timeout_seconds": 172800 if phase == "preflight" else 604800,
               "preflight_root": str(preflight_root) if preflight_root else None,
               "preflight_status": "USER_WAIVED_LONG_PREFLIGHT" if user_waived_long_preflight else "REQUIRED",
@@ -107,10 +118,12 @@ def build(output, attempt, job_name, phase, preflight_root=None, prior_roots=(),
         config["rollouts_per_question"] = population_plan["rollouts_per_question"]
         config["name_aliases"]["p5"] = "Auto1000/AIME30x8/Zebra1000/LCB167/Super1000"
     submission = dict(base["submission_base"], job_name=job_name,
-                      gpu_type="H20" if phase == "preflight" else "H20-8x",
-                      train_node_num=config["total_cards"], quota_project="h20_agi_large_16",
+                      gpu_type="A100-8x-640G" if family == "A100" else ("H20" if phase == "preflight" else "H20-8x"),
+                      train_node_num=config["total_cards"], quota_project=quota,
                       entry_file=str(cloud / "start.py"),
                       training_start_params=" " + shlex.join(["--root", str(cloud)]))
+    if family == "A100":
+        submission["benchmark"] = "odps://sec_large_dev/tables/xinghe_llm_benchmark/ds=20231225"
     for name, value in (("experiment.json", config), ("submission.json", submission), ("bundle-info.json", info)):
         (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
     (output / "start.py").write_bytes(git("show", commit + ":scripts/loopscope/phase12_followup_start.py"))
@@ -132,6 +145,7 @@ if __name__ == "__main__":
                    help="record the user's explicit waiver; does not claim a passing GPU preflight")
     p.add_argument("--packing-plan", type=Path)
     p.add_argument("--population-plan", type=Path)
+    p.add_argument("--resource-profile", choices=("h20_8", "a100_16"), default="h20_8")
     p.add_argument("--prior-job-id", type=int, action="append", default=[])
     a = p.parse_args()
     print(json.dumps(build(a.output_dir, a.attempt, a.job_name, a.phase,
@@ -139,4 +153,4 @@ if __name__ == "__main__":
                            a.user_waived_long_preflight,
                            json.loads(a.packing_plan.read_text()) if a.packing_plan else None,
                            json.loads(a.population_plan.read_text()) if a.population_plan else None,
-                           a.prior_job_id)), flush=True)
+                           a.prior_job_id, a.resource_profile)), flush=True)

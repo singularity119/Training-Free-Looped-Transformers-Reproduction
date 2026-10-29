@@ -21,7 +21,7 @@ class MemoryHeadroomError(RuntimeError):
 
 
 def check_memory_headroom(samples, minimum_fraction=.2):
-    require(minimum_fraction == .2, "packing two retains twenty percent whole-card headroom")
+    require(minimum_fraction == .2, "packed workers retain twenty percent whole-card headroom")
     for item in samples:
         if item["memory_used_mib"] > (1 - minimum_fraction) * item["memory_total_mib"]:
             raise MemoryHeadroomError("whole-card memory headroom below twenty percent: " +
@@ -33,24 +33,27 @@ def packing_plan(args):
     if args.packing == 1:
         require(path is None, "packing one must retain its existing allocator policy")
         return None
-    require(args.total_gpus == 8 and args.preflight_specs is None and path is not None,
-            "experimental packing two requires an explicit eight-H20 formal packing plan")
+    require(args.total_gpus in (8, 16) and args.preflight_specs is None and path is not None,
+            "experimental packing requires an explicit authorized formal packing plan")
     from tflt.loopscope.phase12_followup_packing import load_plan
-    return load_plan(path)
+    plan = load_plan(path)
+    require(plan["total_cards"] == args.total_gpus and plan["packing"] == args.packing,
+            "packing plan card count or worker packing differs from launcher")
+    return plan
 
 
 def topology(env, total_gpus):
-    require(total_gpus in (1, 8), "followup allocation must contain one preflight or eight formal H20s")
+    require(total_gpus in (1, 8, 16), "followup allocation must contain one preflight, eight H20s or sixteen A100s")
     world = int(env.get("WORLD_SIZE", "1"))
     rank, local = int(env.get("RANK", "0")), int(env.get("LOCAL_RANK", "0"))
-    require(world == total_gpus and 0 <= rank < world and local == rank,
-            "followup requires one node with the requested rank/card count")
+    require(world == total_gpus and 0 <= rank < world and local == rank % min(total_gpus, 8),
+            "followup requires the requested rank/card topology")
     if "LOCAL_WORLD_SIZE" in env:
-        require(int(env["LOCAL_WORLD_SIZE"]) == total_gpus, "local card topology differs")
+        require(int(env["LOCAL_WORLD_SIZE"]) == min(total_gpus, 8), "local card topology differs")
     return rank, local
 
 
-def select_inventory(raw, mask, expected):
+def select_inventory(raw, mask, expected, gpu_family="H20"):
     """Resolve the actual UUIDs before handing exactly one device to each child."""
     inventory = []
     for line in raw.splitlines():
@@ -77,15 +80,17 @@ def select_inventory(raw, mask, expected):
                 selected.append(matches[0])
     require(len(selected) == expected and len({item["uuid"] for item in selected}) == expected,
             "allocation is not the requested distinct GPU set")
-    require(all("H20" in item["name"].upper() and 90 * 1024 <= item["memory_mib"] <= 100 * 1024
-                for item in selected), "allocation differs from authorized H20 96G family")
+    require(gpu_family in ("H20", "A100"), "unsupported accelerator family")
+    low, high = (75, 85) if gpu_family == "A100" else (90, 100)
+    require(all(gpu_family in item["name"].upper() and low * 1024 <= item["memory_mib"] <= high * 1024
+                for item in selected), "allocation differs from authorized " + gpu_family + " capacity")
     return selected
 
 
-def node_devices(env, expected):
+def node_devices(env, expected, gpu_family="H20"):
     raw = subprocess.check_output(["nvidia-smi", "--query-gpu=uuid,name,memory.total",
         "--format=csv,noheader,nounits"], text=True, timeout=20)
-    devices = select_inventory(raw, env.get("CUDA_VISIBLE_DEVICES"), expected)
+    devices = select_inventory(raw, env.get("CUDA_VISIBLE_DEVICES"), expected, gpu_family)
     count = int(subprocess.check_output([sys.executable, "-c",
         "import torch; print(torch.cuda.device_count())"], text=True, env=dict(env), timeout=60).strip())
     require(count == expected, "CUDA visible device count differs from allocation")
@@ -134,25 +139,30 @@ def worker_command(args, output, rank, slot):
 
 def launch(args):
     rank, local = topology(os.environ, args.total_gpus)
-    require(args.packing in (1, 2), "followup permits independent packing one or two only")
+    require(args.packing in (1, 2, 3), "followup permits only authorized independent worker packing")
     require((args.preflight_specs is not None) == (args.total_gpus == 1),
-            "single GPU is preflight; full acquisition uses eight GPUs")
+            "single GPU is preflight; full acquisition uses the authorized eight or sixteen GPUs")
     require(args.preflight_specs is None or args.packing == 1, "initial preflight must use packing one")
     require(args.timeout_seconds > 0, "operational wall envelope must be positive")
     plan = packing_plan(args)
+    expected_family = plan.get("gpu_family", "H20") if plan else "H20"
+    require(getattr(args, "gpu_family", expected_family) == expected_family,
+            "accelerator flag differs from prepared resource plan")
     if local:
         print(json.dumps({"event": "PLATFORM_NONLEADER_EXIT", "rank": rank, "local_rank": local}), flush=True)
         return
-    root = args.output_dir / "node-00"
+    per_node = min(args.total_gpus, 8)
+    node = rank // per_node
+    root = args.output_dir / ("node-%02d" % node)
     root.mkdir(parents=True, exist_ok=False)
     began, children, peaks = time.monotonic(), [], {}
     sequence = 0
     interval = 10 if plan is not None else 60
     try:
-        devices = node_devices(os.environ, args.total_gpus)
+        devices = node_devices(os.environ, per_node, plan.get("gpu_family", "H20") if plan else "H20")
         uuids = [item["uuid"] for item in devices]
         write_json(root / "topology.json", {"inventory": devices, "world_size": args.total_gpus,
-            "local_world_size": args.total_gpus, "node_index": 0, "packing": args.packing,
+            "local_world_size": per_node, "node_index": node, "packing": args.packing,
             "batch_size": 1, "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
             "packing_plan_status": plan["status"] if plan else None,
             "packing_speedup": plan["speedup"] if plan else None,
@@ -182,7 +192,8 @@ def launch(args):
             # Persist the rejecting sample before starting any additional model process.
             record_sample("before_worker_launch")
         workers = []
-        for worker_rank, device in enumerate(devices):
+        for device_index, device in enumerate(devices):
+            worker_rank = node * per_node + device_index
             for slot in range(args.packing):
                 output = args.output_dir / ("worker-%02d-slot-%02d" % (worker_rank, slot))
                 item = {"rank": worker_rank, "slot": slot, "output_dir": str(output),
@@ -218,7 +229,8 @@ def launch(args):
                     "preflight whole-card sampled peak lacks twenty percent headroom")
         write_json(root / "complete.json", {"status": "WORKERS_COMPLETE", "exit_codes": codes,
             "elapsed_seconds": time.monotonic() - began, "workers": workers, "packing": args.packing,
-            "physical_cards": args.total_gpus, "telemetry_samples": sequence,
+            "physical_cards": per_node, "total_physical_cards": args.total_gpus,
+            "node_index": node, "telemetry_samples": sequence,
             "sampling_interval_seconds": interval, "continuous_peak_verified": False,
             "packing_speedup": plan["speedup"] if plan else None,
             "peak_sampled_memory_used_mib_by_gpu": peaks, "target_gold_loaded": False})
@@ -247,8 +259,9 @@ def parser():
     result = argparse.ArgumentParser(description=__doc__)
     for key in ("inference-dir", "model-dir", "output-dir"):
         result.add_argument("--" + key, type=Path, required=True)
-    result.add_argument("--total-gpus", type=int, choices=(1, 8), required=True)
-    result.add_argument("--packing", type=int, choices=(1, 2), default=1)
+    result.add_argument("--total-gpus", type=int, choices=(1, 8, 16), required=True)
+    result.add_argument("--gpu-family", choices=("H20", "A100"), default="H20")
+    result.add_argument("--packing", type=int, choices=(1, 2, 3), default=1)
     result.add_argument("--packing-plan", type=Path,
                         help="explicit prepared experimental allocator/headroom plan; no measured speedup claim")
     result.add_argument("--preflight-specs", type=Path)

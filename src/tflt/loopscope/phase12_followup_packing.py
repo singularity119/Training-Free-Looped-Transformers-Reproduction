@@ -1,4 +1,4 @@
-"""Prepared packing-two allocator request; neither a GPU test nor submission GO.
+"""Prepared independent-worker allocator request; neither a GPU test nor submission GO.
 
 These controls change process placement and allocator reservations only. They
 do not choose a population, model, sampling rule, seed, output cap or dtype.
@@ -21,7 +21,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def prepared_plan(baseline_measurements=None):
+def prepared_plan(baseline_measurements=None, *, gpu_family="H20", total_cards=8, packing=None):
     """Describe the user's prepare-only request without implying measured safety."""
     result = {"schema": SCHEMA, "status": "PREPARED_UNMEASURED",
         "authority": "direct_user_prepare_only_20261029", "submission_authorized": False,
@@ -35,6 +35,14 @@ def prepared_plan(baseline_measurements=None):
         "whole_card_headroom_status": "UNMEASURED",
         "limitation": "Allocator caps exclude non-PyTorch CUDA/context memory;"
                       "requested expandable segments and speedup are not GPU-validated."}
+    require((gpu_family, total_cards) in (("H20", 8), ("A100", 16)),
+            "unsupported prepared accelerator/card profile")
+    if gpu_family == "A100":
+        result.update(gpu_family="A100", total_cards=16, local_cards=8, packing=3,
+                      per_process_memory_fraction=.23, total_allocator_fraction=.69,
+                      memory_capacity_gib_range=[75, 85])
+    require(packing is None or packing == result["packing"],
+            "requested packing differs from the authorized accelerator profile")
     if baseline_measurements is not None:
         result["baseline_measurements"] = baseline_measurements
     return result
@@ -42,7 +50,11 @@ def prepared_plan(baseline_measurements=None):
 
 def validate_plan(plan):
     require(isinstance(plan, dict), "packing plan must be an object")
-    expected = prepared_plan()
+    family = plan.get("gpu_family", "H20")
+    expected = prepared_plan(gpu_family=family, total_cards=16 if family == "A100" else 8)
+    if family == "A100":
+        require(plan.get("local_cards") == 8 and plan.get("memory_capacity_gib_range") == [75, 85],
+                "A100 preparation requires two eight-card 80GiB nodes")
     for name in ("schema", "status", "authority", "allocator_config",
                  "allocator_settings_verification", "speedup", "whole_card_headroom_status"):
         require(plan.get(name) == expected[name], "prepared packing policy " + name + " differs")
@@ -56,7 +68,8 @@ def validate_plan(plan):
         value = plan.get(name)
         require(type(value) in (int, float) and math.isfinite(value) and value == expected[name],
                 "prepared allocator resource policy differs: " + name)
-    require(plan["total_allocator_fraction"] == plan["packing"] * plan["per_process_memory_fraction"],
+    require(math.isclose(plan["total_allocator_fraction"],
+                         plan["packing"] * plan["per_process_memory_fraction"], rel_tol=0, abs_tol=1e-12),
             "per-process and combined allocator budgets disagree")
     return plan
 
@@ -90,8 +103,13 @@ def configure_allocator(torch, plan):
             "allocator cap requires exactly one visible CUDA device")
     properties = torch.cuda.get_device_properties(0)
     total = int(properties.total_memory)
-    require(90 * 2**30 <= total <= 100 * 2**30,
-            "prepared packing requires the authorized H20 96G capacity")
+    family = plan.get("gpu_family", "H20")
+    low, high = (75, 85) if family == "A100" else (90, 100)
+    require(low * 2**30 <= total <= high * 2**30,
+            "prepared packing device memory differs from authorized " + family + " capacity")
+    if family == "A100":
+        require("A100" in str(getattr(properties, "name", "")).upper(),
+                "prepared packing requires an actual A100 device")
     backend_reader = getattr(torch.cuda, "get_allocator_backend", None)
     if backend_reader is None:
         backend_reader = getattr(getattr(torch.cuda, "memory", None), "get_allocator_backend", None)
@@ -99,23 +117,25 @@ def configure_allocator(torch, plan):
             "prepared per-process cap requires the native CUDA allocator")
     setter = getattr(torch.cuda, "set_per_process_memory_fraction", None)
     require(callable(setter), "required CUDA allocator cap API is unavailable")
-    setter(PROCESS_MEMORY_FRACTION, 0)
+    fraction = plan["per_process_memory_fraction"]
+    setter(fraction, 0)
     getter = getattr(torch.cuda, "get_per_process_memory_fraction", None)
     if getter is None:
         getter = getattr(getattr(torch.cuda, "memory", None), "get_per_process_memory_fraction", None)
     actual = float(getter(0)) if callable(getter) else None
-    require(actual is None or math.isclose(actual, PROCESS_MEMORY_FRACTION, rel_tol=0, abs_tol=1e-9),
+    require(actual is None or math.isclose(actual, fraction, rel_tol=0, abs_tol=1e-9),
             "applied allocator fraction differs from the requested cap")
     return {"plan_schema": SCHEMA, "plan_status": plan["status"],
         "preparation_authority": plan["authority"], "plan_submission_authorized": False,
-        "packing": 2, "physical_cards": 8,
+        "packing": plan["packing"], "physical_cards": plan["total_cards"],
+        "gpu_family": family,
         "allocator_backend": "native", "allocator_config_requested": plan["allocator_config"],
         "expandable_segments_effective_status": "REQUESTED_UNVERIFIED",
-        "per_process_memory_fraction_requested": PROCESS_MEMORY_FRACTION,
+        "per_process_memory_fraction_requested": fraction,
         "per_process_memory_fraction_readback": actual,
         "fraction_readback_status": "PUBLIC_API_READBACK" if actual is not None else "PUBLIC_API_UNAVAILABLE",
         "per_process_cap_applied": True,
-        "total_memory_bytes": total, "per_process_allocator_limit_bytes": int(total * PROCESS_MEMORY_FRACTION),
+        "total_memory_bytes": total, "per_process_allocator_limit_bytes": int(total * fraction),
         "combined_allocator_budget_fraction": plan["total_allocator_fraction"],
         "minimum_whole_card_headroom_fraction": plan["minimum_whole_card_headroom_fraction"],
         "whole_card_headroom_status": "UNMEASURED", "speedup": "UNMEASURED",

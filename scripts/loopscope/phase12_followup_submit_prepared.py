@@ -35,11 +35,14 @@ def main():
     root = args.bundle
     config = json.loads((root / "experiment.json").read_text())
     submission = json.loads((root / "submission.json").read_text())
-    if config["packing"] != 2 or config["planned_records"] != 17035 or submission["gpu_type"] != "H20-8x" or submission["train_node_num"] != 8 or submission["quota_project"] != "h20_agi_large_16":
+    profile = (submission["gpu_type"], submission["train_node_num"], submission["quota_project"], config["packing"])
+    allowed = {("H20-8x", 8, "h20_agi_large_16", 2),
+               ("A100-8x-640G", 16, "a100_agi_large_16", 3)}
+    if config["planned_records"] != 17035 or profile not in allowed:
         raise ValueError("prepared continuation configuration differs")
     if not args.submit:
         print(json.dumps({"status": "PREPARED_ONLY_NOT_SUBMITTED", "records": 17035,
-            "physical_cards": 8, "workers": 16, "prior_jobs_must_be_terminal": config["prior_job_ids"],
+            "physical_cards": submission["train_node_num"], "workers": submission["train_node_num"] * config["packing"], "prior_jobs_must_be_terminal": config["prior_job_ids"],
             "final_missing_selection": "computed from closed raw twice after stop; not frozen now",
             "speedup": "UNMEASURED"}))
         return
@@ -51,7 +54,7 @@ def main():
     cli = str(Path.home() / ".local/bin/ossutil")
     flags = ["-e", "oss-cn-zhangjiakou.aliyuncs.com", "--retry-times", "0", "--connect-timeout", "5", "--read-timeout", "60"]
     readbacks = []
-    for name in ("runtime.tar.gz", "start.py", "experiment.json"):
+    for name in ("runtime.tar.gz", "start.py", "experiment.json", "task_description.txt"):
         destination = config["oss_root"] + name
         subprocess.run([cli, "cp", str(root / name), destination, *flags], check=True, timeout=90)
         check = subprocess.run([cli, "cat", destination, "--quiet", *flags], check=True, capture_output=True, timeout=90)
