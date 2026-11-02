@@ -23,6 +23,12 @@ cosine and rank-r head principal angles (B active rank, otherwise rank1). Zero o
 near-tied boundaries report undefined values using 32*FP32-epsilon relative
 diagnostic tolerance; this tolerance never changes the filter. Decode stores
 only counts, sums and maxima by t, no vectors or per-token spectral refitting.
+The same 48 identities also report `cross_step_t0_t1`: absolute top1 cosine and
+head principal angles between their two unmodified prefill residual fits. All
+loop arms use t0's gamma1 active rank as the fixed comparison rank, and record
+both steps' active ranks. Undefined boundaries at either step remain null.
+This is distinct from each step's before/after `detail`. Temporary full t0
+directions are released after the comparison and on question exit.
 B-MN reports its FP32 counterfactual and matched norms separately from the
 actual post-cast norm. W→R/R→W belongs to later gold-authorized scoring.
 

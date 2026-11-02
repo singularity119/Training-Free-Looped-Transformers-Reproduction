@@ -66,8 +66,14 @@ def spectrum_metadata(s):
 
 def detailed_change(before_s, before_v, after_rows, rank):
     """Compare actual locally modified matrix; ties have no invented direction."""
-    import torch
     after_s, after_v = fit_spectrum(after_rows)
+    return {"spectrum_before": before_s.tolist(), "spectrum_after_actual_row_cast": after_s.tolist(),
+            **direction_comparison(before_s, before_v, after_s, after_v, rank)}
+
+
+def direction_comparison(before_s, before_v, after_s, after_v, rank):
+    """Scalar comparison at a fixed diagnostic rank, with undefined tie boundaries."""
+    import torch
     a, b = before_s.tolist(), after_s.tolist()
     eps = 32 * torch.finfo(torch.float32).eps
 
@@ -81,8 +87,7 @@ def detailed_change(before_s, before_v, after_rows, rank):
     if subspace_ok:
         cosines = torch.linalg.svdvals(before_v[:rank] @ after_v[:rank].T).clamp(0, 1)
         angles = torch.acos(cosines).tolist()
-    return {"spectrum_before": a, "spectrum_after_actual_row_cast": b,
-            "top1_abs_cos": float(torch.abs(torch.dot(before_v[0], after_v[0]))) if top_ok else None,
+    return {"top1_abs_cos": float(torch.abs(torch.dot(before_v[0], after_v[0]))) if top_ok else None,
             "head_rank": rank, "head_principal_angles_radians": angles,
             "direction_status": "defined" if top_ok else "ill_defined_zero_or_near_tie",
             "subspace_status": "defined" if subspace_ok else "ill_defined_boundary_or_zero"}
@@ -100,6 +105,7 @@ class Phase13Runtime:
         self.forward = None
         self.prefill_complete = False
         self._summary = {}
+        self._t0_spectrum = None
 
     @contextmanager
     def question(self, identity, position, valid_positions, token_ids=None):
@@ -113,6 +119,7 @@ class Phase13Runtime:
         self.active = {"identity": identity, "position": position, "positions": positions}
         self.bank = {}
         self.prefill_complete = False
+        self._t0_spectrum = None
         self._summary = {"arm": self.arm, "identity": identity, "prefill": [],
                          "decode": {}, "fit_count": 0, "forward_counts": {"prefill": 0, "decode": 0}}
         manager = self.legacy.question(identity, position, positions, token_ids) if self.legacy else nullcontext()
@@ -123,6 +130,7 @@ class Phase13Runtime:
                     raise RuntimeError("missing K2 prefill")
         finally:
             self.bank = {}
+            self._t0_spectrum = None
             self.active = self.forward = None
             self.prefill_complete = False
 
@@ -167,6 +175,18 @@ class Phase13Runtime:
             rows = delta[0].index_select(0, index)
             s, vh = fit_spectrum(rows)
             effective, tau, weights = spectral_weights(s.tolist())
+            if self.detailed:
+                active_rank = sum(w > 0 for w in weights)
+                if t == 0:
+                    self._t0_spectrum = (s, vh, active_rank)
+                else:
+                    s0, v0, rank0 = self._t0_spectrum
+                    self._summary["cross_step_t0_t1"] = {
+                        "comparison": "own_unmodified_prefill_residuals",
+                        "t0_active_rank_gamma1": rank0,
+                        "t1_active_rank_gamma1": active_rank,
+                        **direction_comparison(s0, v0, s, vh, rank0)}
+                    self._t0_spectrum = None
             if self.arm == "A":
                 basis, coeff = vh[:1], [effective]
             elif self.arm in ("B", "B-MN"):

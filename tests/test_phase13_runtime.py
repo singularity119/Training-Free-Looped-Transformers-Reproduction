@@ -35,6 +35,40 @@ class SpectrumTests(unittest.TestCase):
 
 @unittest.skipIf(torch is None, "torch unavailable; real tensor tests require existing torch environment")
 class TensorTests(unittest.TestCase):
+    def test_cross_step_directions_and_question_cleanup(self):
+        from tflt.loopscope.phase13_runtime import Phase13Runtime
+        runtime = Phase13Runtime("LoopK2", detailed=True)
+        base = torch.diag(torch.tensor([10., 2., 1.]))
+        angle = math.pi / 3
+        rotation = torch.tensor([[math.cos(angle), -math.sin(angle), 0.],
+                                 [math.sin(angle), math.cos(angle), 0.], [0., 0., 1.]])
+        for name, second, cosine in (("same", base, 1.), ("rotated", base @ rotation.T, .5),
+                                     ("tie", torch.diag(torch.tensor([10., 10., 1.])), None)):
+            with runtime.question(name, 2, (0, 1, 2)):
+                self.assertIsNone(runtime._t0_spectrum)
+                with runtime.forward_context("prefill", 3):
+                    runtime(base.unsqueeze(0), 0)
+                    runtime(second.unsqueeze(0), 1)
+                self.assertIsNone(runtime._t0_spectrum)
+            result = runtime.summary()["cross_step_t0_t1"]
+            self.assertEqual(result["head_rank"], 1)
+            self.assertEqual(result["t0_active_rank_gamma1"], 1)
+            if cosine is None:
+                self.assertIsNone(result["top1_abs_cos"])
+                self.assertIsNone(result["head_principal_angles_radians"])
+                self.assertEqual(result["t1_active_rank_gamma1"], 2)
+            else:
+                self.assertAlmostEqual(result["top1_abs_cos"], cosine, places=5)
+                self.assertAlmostEqual(result["head_principal_angles_radians"][0],
+                                       0 if name == "same" else angle, places=5)
+                self.assertAlmostEqual(runtime.summary()["prefill"][1]["detail"]["top1_abs_cos"], 1., places=5)
+            self.assertIsNone(runtime._t0_spectrum)
+        plain = Phase13Runtime("LoopK2")
+        with plain.question("ordinary", 2, (0, 1, 2)), plain.forward_context("prefill", 3):
+            for t in (0, 1):
+                plain(base.unsqueeze(0), t)
+        self.assertNotIn("cross_step_t0_t1", plain.summary())
+
     def test_local_filter_matched_norm_and_tail(self):
         from tflt.loopscope.phase13_runtime import apply_filter, fit_spectrum
         matrix = torch.diag(torch.tensor([10., 9., 1.]))
