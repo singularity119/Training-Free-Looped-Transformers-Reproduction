@@ -12,6 +12,8 @@ from tflt.loopscope.phase13_runner import (
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--panel", type=Path, required=True)
+    p.add_argument("--pairs-json", type=Path,
+        help="explicit JSON list of panel_index, identity, cell_key; omitted means all 3840 pairs")
     p.add_argument("--execute", action="store_true", help="requires separately authorized Gate C")
     for name in ("inference-dir", "gpqa-pool", "model-dir", "output-dir"):
         p.add_argument("--" + name, type=Path)
@@ -24,7 +26,8 @@ def parser():
 
 def run(args):
     panel = load_panel(args.panel)
-    work = assignments(panel, args.world_size, args.rank)
+    pairs = None if args.pairs_json is None else json.loads(args.pairs_json.read_text())
+    work = assignments(panel, args.world_size, args.rank, pairs)
     if not args.execute:
         print(json.dumps({"mode": "INSPECT_ONLY", "identities": len(panel), "detailed": sum(p["detailed_diagnostic"] for p in panel),
             "arms": list(ARMS), "assigned_generations": len(work), "cells": selected_cells()}))
@@ -36,7 +39,9 @@ def run(args):
     root = args.output_dir
     root.mkdir(parents=True, exist_ok=False)
     write_json(root / "command_args.json", {**{k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
-        "cells": selected_cells(), "assigned_count": len(work), "target_gold_loaded": False})
+        "cells": selected_cells(), "assigned_count": len(work), "target_gold_loaded": False,
+        "assigned_pairs": [{"panel_index": p["panel_index"], "identity": p["identity"], "cell_key": arm}
+                           for p, arm in work]})
     start, completed, tokens, item = time.monotonic(), 0, 0, None
     with interrupt_on_termination():
         try:
@@ -51,6 +56,7 @@ def run(args):
                 torch.cuda.synchronize()
                 record = {"schema": "loopscope.phase13.raw.v1", **item, "cell_key": arm,
                     "benchmark": row["benchmark"], "task": row["task"], "status": "OK",
+                    "answer_spec": row.get("answer_spec"),
                     "prompt_token_length": len(row["input_ids"]), "input_token_ids": row["input_ids"],
                     "elapsed_seconds": time.monotonic() - began,
                     "peak_allocated_bytes": int(torch.cuda.max_memory_allocated()),

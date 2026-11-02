@@ -43,10 +43,29 @@ def load_panel(path):
     return panel
 
 
-def assignments(panel, world_size=1, rank=0):
+def assignments(panel, world_size=1, rank=0, pairs=None):
+    """Select explicit frozen pairs before disjoint, canonical-order sharding.
+
+    ``pairs`` is an optional JSON list of panel_index/identity/cell_key records.
+    It is used for preflight, formal canaries and missing-pair fresh attempts.
+    """
     require(type(world_size) is int and world_size > 0 and 0 <= rank < world_size, "invalid sharding")
-    return [(p, arm) for i, p in enumerate(panel) for j, arm in enumerate(ARMS)
-            if (i * len(ARMS) + j) % world_size == rank]
+    work = [(p, arm) for p in panel for arm in ARMS]
+    if pairs is not None:
+        require(isinstance(pairs, list) and len(pairs) > 0, "pair selection must be a nonempty list")
+        by_index = {p["panel_index"]: p for p in panel}
+        selected = set()
+        for pair in pairs:
+            require(isinstance(pair, dict), "pair selection record must be an object")
+            index, arm = pair.get("panel_index"), pair.get("cell_key")
+            require(type(index) is int and index in by_index, "selected panel index missing")
+            require(pair.get("identity") == by_index[index]["identity"], "selected identity differs")
+            require(arm in ARMS, "selected arm differs")
+            key = (index, arm)
+            require(key not in selected, "duplicate selected pair")
+            selected.add(key)
+        work = [(p, arm) for p, arm in work if (p["panel_index"], arm) in selected]
+    return [pair for i, pair in enumerate(work) if i % world_size == rank]
 
 
 def load_selected_inputs(panel, inference_dir, gpqa_pool):

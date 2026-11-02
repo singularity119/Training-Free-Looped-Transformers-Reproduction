@@ -28,6 +28,27 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(config["arms"], list(ARMS))
         self.assertEqual(config["generations"], 3840)
 
+    def test_explicit_pairs_preflight_and_missing_work_sharding(self):
+        panel = load_panel(ROOT / ".planning/phase13/gate_a/panel.jsonl")
+        selected = [{"panel_index": 4, "identity": panel[4]["identity"], "cell_key": arm}
+                    for arm in reversed(ARMS)]
+        selected += [{"panel_index": 639, "identity": panel[639]["identity"], "cell_key": "B"}]
+        expected = [(4, arm) for arm in ARMS] + [(639, "B")]
+        actual = [(p["panel_index"], arm) for p, arm in assignments(panel, pairs=selected)]
+        self.assertEqual(actual, expected)
+        shards = [[(p["panel_index"], arm) for p, arm in assignments(panel, 3, rank, selected)]
+                  for rank in range(3)]
+        flattened = [pair for shard in shards for pair in shard]
+        self.assertEqual(set(flattened), set(expected))
+        self.assertEqual(len(flattened), len(set(flattened)))
+        self.assertEqual(assignments(panel, 8, 7, selected), [])
+        for bad in ([], selected + [selected[0]],
+                    [{**selected[0], "identity": "wrong"}],
+                    [{**selected[0], "panel_index": 640}],
+                    [{**selected[0], "cell_key": "LoopK3"}]):
+            with self.assertRaises(ValueError):
+                assignments(panel, pairs=bad)
+
     def test_gpqa_blind_frozen_parser(self):
         good = extract({"stratum": "gpqa_main"}, "Final answer: (C)")
         bad = extract({"stratum": "gpqa_main"}, "I think C")
