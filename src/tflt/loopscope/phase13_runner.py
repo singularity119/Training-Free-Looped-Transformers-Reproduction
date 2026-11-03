@@ -10,6 +10,10 @@ STRATA = {"gpqa_main": 128, "logiqa2": 256,
           "logical_deduction_five_objects": 64, "tracking_shuffled_objects_five_objects": 64,
           "boolean_expressions": 64, "date_understanding": 64}
 GPQA_POOL_SOURCE = "/jindofs_temp/users/557030/tflt/phase11/d11/20261021T185735Z/inputs/formal/instruct-pool.json"
+GPQA_ID_PREFIX = "github:idavidrein/gpqa@56686c06f5e19865c153de0fdb11be3890014df7:dataset/gpqa_main.csv:"
+# The original development panel's eight GPQA diagnostic identities, unchanged.
+GPQA_DETAILED_SOURCE_INDICES = (1, 9, 10, 12, 20, 28, 30, 35)
+PANEL_MODES = ("development640", "gpqa_full448")
 
 
 def require(ok, message):
@@ -31,8 +35,20 @@ def read_jsonl(path):
     return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
 
 
-def load_panel(path):
+def load_panel(path, panel_mode="development640"):
+    require(panel_mode in PANEL_MODES, "unknown panel mode")
     panel = read_jsonl(path)
+    if panel_mode == "gpqa_full448":
+        require(len(panel) == 448, "expected full GPQA Main448 panel")
+        require([p["panel_index"] for p in panel] == list(range(448)), "GPQA panel order differs")
+        require([p["source_index"] for p in panel] == list(range(448)), "GPQA source order differs")
+        require(all(p["stratum"] == "gpqa_main" for p in panel), "GPQA-only panel required")
+        require([p["identity"] for p in panel] == [GPQA_ID_PREFIX + str(i) for i in range(448)],
+                "GPQA full-source identities differ")
+        require([p["detailed_diagnostic"] for p in panel] ==
+                [i in GPQA_DETAILED_SOURCE_INDICES for i in range(448)],
+                "original eight GPQA diagnostic identities differ")
+        return panel
     require(len(panel) == 640 and len({p["identity"] for p in panel}) == 640, "expected 640 unique identities")
     require([p["panel_index"] for p in panel] == list(range(640)), "panel order differs")
     require(dict(Counter(p["stratum"] for p in panel)) == STRATA, "panel strata differ")
@@ -77,8 +93,9 @@ def load_selected_inputs(panel, inference_dir, gpqa_pool):
     gpqa = pool["rows"]
     require([r["source_index"] for r in gpqa] == list(range(448)), "GPQA original source order differs")
     sources = [dict(r, benchmark="gpqa_main") for r in gpqa]
-    root = Path(inference_dir)
-    sources += read_jsonl(root / "logiqa2.jsonl") + read_jsonl(root / "bbh.jsonl")
+    if any(p["stratum"] != "gpqa_main" for p in panel):
+        root = Path(inference_dir)
+        sources += read_jsonl(root / "logiqa2.jsonl") + read_jsonl(root / "bbh.jsonl")
     by_id = {r["identity"]: r for r in sources}
     require(len(by_id) == len(sources), "source identity collision")
     result = []

@@ -60,6 +60,8 @@ def validate_config(config):
         raise ValueError("mode must be preflight or formal")
     if config["gpu_family"] not in ("A100", "H20"):
         raise ValueError("only authorized GPU families may run")
+    if config.get("panel_mode", "development640") not in ("development640", "gpqa_full448"):
+        raise ValueError("unknown panel_mode")
     cards, packing = config["allocated_gpus"], config["packing"]
     indices, timeout = config["active_gpu_indices"], config["timeout_seconds"]
     if type(cards) is not int or cards < 1 or type(packing) is not int or packing < 1:
@@ -95,7 +97,8 @@ def prepare_inputs(root):
     for name in weights:
         if not (model / name).is_file() or (model / name).stat().st_size == 0:
             raise FileNotFoundError(model / name)
-    panel = load_panel(root / "panel.jsonl")
+    panel_mode = config.get("panel_mode", "development640")
+    panel = load_panel(root / "panel.jsonl", panel_mode=panel_mode)
     rows = load_selected_inputs(panel, config["inference_mount"], config["gpqa_pool_mount"])
     tokenizer = AutoTokenizer.from_pretrained(model, local_files_only=True, trust_remote_code=True)
     inventory = []
@@ -113,7 +116,7 @@ def prepare_inputs(root):
             stream.write(json.dumps(dict(entry, prompt=prepared["prompt"], input_ids=ids), ensure_ascii=False) + "\n")
     shortest = min(inventory, key=lambda row: (row["prompt_token_length"], row["panel_index"]))
     longest = min(inventory, key=lambda row: (-row["prompt_token_length"], row["panel_index"]))
-    if config["mode"] == "preflight":
+    if config["mode"] == "preflight" and not config.get("pairs_file"):
         pairs = [{"panel_index": shortest["panel_index"], "identity": shortest["identity"], "cell_key": arm}
                  for arm in ARMS]
     else:
@@ -124,8 +127,13 @@ def prepare_inputs(root):
     # Validate and canonicalize before dispatch; worker applies the same ordering.
     pairs = [{"panel_index": item["panel_index"], "identity": item["identity"], "cell_key": arm}
              for item, arm in assignments(panel, pairs=pairs)]
+    if config["mode"] == "preflight" and (len(pairs) != len(ARMS) or
+            len({item["identity"] for item in pairs}) != 1 or
+            {item["cell_key"] for item in pairs} != set(ARMS)):
+        raise ValueError("preflight requires all six arms of exactly one declared identity")
     write_json(root / "bootstrap/selected_pairs.json", pairs)
-    write_json(root / "bootstrap/input_inventory.json", {"status": "ALL_640_INPUTS_VALIDATED",
+    write_json(root / "bootstrap/input_inventory.json", {"status": f"ALL_{len(inventory)}_INPUTS_VALIDATED",
+        "panel_mode": panel_mode,
         "source_commit": config["source_commit"], "target_gold_loaded": False,
         "model_revision": "UNVERIFIED_OSS_COPY", "model_mount": str(model),
         "model_weight_files": weights, "model_config": json.loads((model / "config.json").read_text()),
@@ -240,7 +248,8 @@ def main():
         for rank in range(worker_count):
             gpu_index = config["active_gpu_indices"][rank // config["packing"]]
             command = [sys.executable, str(scripts / "phase13_worker.py"), "--execute",
-                "--panel", str(root / "panel.jsonl"), "--pairs-json", str(pairs_path),
+                "--panel", str(root / "panel.jsonl"), "--panel-mode", config.get("panel_mode", "development640"),
+                "--pairs-json", str(pairs_path),
                 "--inference-dir", config["inference_mount"], "--gpqa-pool", config["gpqa_pool_mount"],
                 "--model-dir", config["model_mount"], "--output-dir", str(root / "runs" / f"worker-{rank:03d}"),
                 "--rank", str(rank), "--world-size", str(worker_count),

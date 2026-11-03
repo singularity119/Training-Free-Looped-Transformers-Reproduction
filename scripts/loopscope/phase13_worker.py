@@ -6,14 +6,15 @@ from pathlib import Path
 import time
 
 from tflt.loopscope.phase13_runner import (
-    ARMS, acquire, assignments, load_panel, load_selected_inputs, prepare_row, selected_cells)
+    ARMS, PANEL_MODES, acquire, assignments, load_panel, load_selected_inputs, prepare_row, selected_cells)
 
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--panel", type=Path, required=True)
+    p.add_argument("--panel-mode", choices=PANEL_MODES, default="development640")
     p.add_argument("--pairs-json", type=Path,
-        help="explicit JSON list of panel_index, identity, cell_key; omitted means all 3840 pairs")
+        help="explicit JSON list of panel_index, identity, cell_key; omitted means all panel pairs")
     p.add_argument("--execute", action="store_true", help="requires separately authorized Gate C")
     for name in ("inference-dir", "gpqa-pool", "model-dir", "output-dir"):
         p.add_argument("--" + name, type=Path)
@@ -25,14 +26,17 @@ def parser():
 
 
 def run(args):
-    panel = load_panel(args.panel)
+    panel = load_panel(args.panel, args.panel_mode)
     pairs = None if args.pairs_json is None else json.loads(args.pairs_json.read_text())
     work = assignments(panel, args.world_size, args.rank, pairs)
     if not args.execute:
-        print(json.dumps({"mode": "INSPECT_ONLY", "identities": len(panel), "detailed": sum(p["detailed_diagnostic"] for p in panel),
+        print(json.dumps({"mode": "INSPECT_ONLY", "panel_mode": args.panel_mode, "identities": len(panel), "detailed": sum(p["detailed_diagnostic"] for p in panel),
             "arms": list(ARMS), "assigned_generations": len(work), "cells": selected_cells()}))
         return
-    if any(getattr(args, key) is None for key in ("inference_dir", "gpqa_pool", "model_dir", "output_dir", "source_commit")):
+    required = ["gpqa_pool", "model_dir", "output_dir", "source_commit"]
+    if args.panel_mode == "development640":
+        required.append("inference_dir")
+    if any(getattr(args, key) is None for key in required):
         raise ValueError("execute requires exact input, model, fresh output and source-commit paths")
     from phase12_worker import load_runtime, LayerCalls, persist_record, write_json, interrupt_on_termination
     rows = load_selected_inputs(panel, args.inference_dir, args.gpqa_pool)
