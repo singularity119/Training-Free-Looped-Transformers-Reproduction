@@ -55,6 +55,21 @@ def stop_child(child):
             child.wait()
 
 
+def read_completion(path, timeout_seconds=120, interval_seconds=2):
+    """Allow bounded Jindo visibility delay after a successful child exit."""
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        try:
+            return json.loads(Path(path).read_text())
+        except (FileNotFoundError, json.JSONDecodeError) as exc:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(
+                    f"completion receipt not readable after {timeout_seconds}s: {path}; "
+                    f"last error: {type(exc).__name__}") from exc
+            time.sleep(min(interval_seconds, remaining))
+
+
 def run(root, environment=None, launcher=None):
     environment = dict(os.environ if environment is None else environment)
     node, leader = node_binding(environment)
@@ -96,7 +111,9 @@ def run(root, environment=None, launcher=None):
         code = child.wait(timeout=config["timeout_seconds"] + 30)
         if code:
             raise subprocess.CalledProcessError(code, command)
-        completion = json.loads((node_root / "attempt_complete.json").read_text())
+        completion_wait_started = time.monotonic()
+        completion = read_completion(node_root / "attempt_complete.json")
+        completion_wait_seconds = time.monotonic() - completion_wait_started
         if completion["status"] != "RAW_AND_BLIND_EXTRACTION_COMPLETE":
             raise ValueError("node launcher did not produce a complete attempt receipt")
         write_json(receipt_root / "complete.json", {"status": "NODE_ATTEMPT_COMPLETE",
@@ -104,6 +121,7 @@ def run(root, environment=None, launcher=None):
             "global_world_size": 16, "node_root": str(node_root),
             "source_commit": config["source_commit"], "pair_count": completion["pair_count"],
             "child_exit_code": code, "elapsed_seconds": time.monotonic()-started,
+            "completion_visibility_wait_seconds": completion_wait_seconds,
             "target_gold_loaded": False})
     except BaseException as exc:
         stop_child(child)

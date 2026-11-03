@@ -28,6 +28,32 @@ def environment(rank):
 
 
 class MultinodeTests(unittest.TestCase):
+    def test_delayed_completion_visibility_and_partial_json(self):
+        completion = dict(status="RAW_AND_BLIND_EXTRACTION_COMPLETE", pair_count=960)
+        with patch.object(Path, "read_text", side_effect=[FileNotFoundError("not yet visible"),
+                '{"status":', json.dumps(completion)]) as read, \
+                patch.object(multinode.time, "monotonic", side_effect=[0, 0, 2]), \
+                patch.object(multinode.time, "sleep") as sleep:
+            self.assertEqual(multinode.read_completion(Path("attempt_complete.json")), completion)
+        self.assertEqual(read.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [2, 2])
+
+    def test_missing_completion_times_out(self):
+        with patch.object(Path, "read_text", side_effect=FileNotFoundError("missing")), \
+                patch.object(multinode.time, "monotonic", side_effect=[0, 0, 120]), \
+                patch.object(multinode.time, "sleep") as sleep:
+            with self.assertRaisesRegex(TimeoutError, "not readable after 120s") as raised:
+                multinode.read_completion(Path("attempt_complete.json"))
+        self.assertIsInstance(raised.exception.__cause__, FileNotFoundError)
+        sleep.assert_called_once_with(2)
+
+    def test_completion_io_permission_error_is_not_retried(self):
+        with patch.object(Path, "read_text", side_effect=PermissionError("denied")), \
+                patch.object(multinode.time, "sleep") as sleep:
+            with self.assertRaises(PermissionError):
+                multinode.read_completion(Path("attempt_complete.json"))
+        sleep.assert_not_called()
+
     def test_only_two_consistent_leaders(self):
         self.assertEqual([r for r in range(16) if multinode.node_binding(environment(r))[1]], [0, 8])
         self.assertEqual(multinode.node_binding(environment(8)), (1, True))
