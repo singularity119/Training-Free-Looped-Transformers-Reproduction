@@ -105,6 +105,8 @@ def extract_one(row, raw):
 
 def _logic_extract_worker(connection, benchmark, row, raw):
     """Only our literal/JSON parser runs here; never a candidate or verifier."""
+    from .phase12_parser_resources import snapshot, failure
+    before = snapshot()
     try:
         import resource
         resource.setrlimit(resource.RLIMIT_CPU, (6, 6))
@@ -113,7 +115,8 @@ def _logic_extract_worker(connection, benchmark, row, raw):
         from .phase12_followup_scoring_logic import extract
         connection.send(extract(benchmark, row, raw))
     except Exception as error:
-        connection.send({"extraction_status": "PARSER_ERROR", "exception_type": type(error).__name__})
+        connection.send({"extraction_status": "PARSER_ERROR", "exception_type": type(error).__name__,
+                         "parser_diagnostics": failure(before)})
     finally:
         connection.close()
 

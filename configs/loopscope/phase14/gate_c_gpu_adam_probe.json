@@ -1,0 +1,8 @@
+{
+  "mode": "distributed",
+  "compute_timeout_seconds": 3600,
+  "job_alias": "msprobe_qwen4b_v1_ce_gpuadam8",
+  "description": "LoopScope FULL CE GPU分片FP32主权重与AdamW短测，16卡每卡8累积2，全局256，7个自然批后1个4352长样本压力批，记录显存与利用率。",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [{"name":"gpu_adam_mb8","mode":"gpu_adam_probe","shape":"natural","scope":"FULL","loss":"CE","microbatch":8,"accumulation":2,"lr":0.00001,"beta":0}]
+}

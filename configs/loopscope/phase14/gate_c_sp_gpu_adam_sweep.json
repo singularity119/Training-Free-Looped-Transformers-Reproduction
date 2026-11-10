@@ -1,0 +1,45 @@
+{
+  "mode": "distributed",
+  "compute_timeout_seconds": 7200,
+  "job_alias": "msprobe_qwen4b_v1_sp_gpuadam4to16",
+  "description": "LoopScope FULL SP分片GPU FP32 AdamW短测，16卡依次测试每卡4/8/16，总batch256。按自然批记录利用率与吞吐，以4352长批峰值判断下一档余量。",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "gpu_adam_mb4",
+      "mode": "gpu_adam_probe",
+      "shape": "natural",
+      "scope": "FULL",
+      "loss": "SP",
+      "microbatch": 4,
+      "accumulation": 4,
+      "lr": 0.00001,
+      "beta": 0.029157070459789915,
+      "s_ref": 846.3500939524337
+    },
+    {
+      "name": "gpu_adam_mb8",
+      "mode": "gpu_adam_probe",
+      "shape": "natural",
+      "scope": "FULL",
+      "loss": "SP",
+      "microbatch": 8,
+      "accumulation": 2,
+      "lr": 0.00001,
+      "beta": 0.029157070459789915,
+      "s_ref": 846.3500939524337
+    },
+    {
+      "name": "gpu_adam_mb16",
+      "mode": "gpu_adam_probe",
+      "shape": "natural",
+      "scope": "FULL",
+      "loss": "SP",
+      "microbatch": 16,
+      "accumulation": 1,
+      "lr": 0.00001,
+      "beta": 0.029157070459789915,
+      "s_ref": 846.3500939524337
+    }
+  ]
+}

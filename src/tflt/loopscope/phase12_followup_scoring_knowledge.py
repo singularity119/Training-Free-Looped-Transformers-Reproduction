@@ -290,6 +290,8 @@ def _super_author(row, raw):
 
 
 def _worker(connection, kind, row, raw):
+    from .phase12_parser_resources import snapshot, failure
+    before = snapshot()
     limits = {"cpu_seconds": int(AUTHOR_OUTER_SECONDS) + 1, "address_space_bytes": None,
               "isolation": "bounded_owned_parser_process_not_candidate_code_sandbox"}
     try:
@@ -309,7 +311,8 @@ def _worker(connection, kind, row, raw):
             raise ValueError("unknown parser")
         connection.send({**decision, "process_limits": limits})
     except Exception as exc:
-        connection.send(_decision("PARSER_ERROR", error_type=type(exc).__name__, process_limits=limits))
+        connection.send(_decision("PARSER_ERROR", error_type=type(exc).__name__, process_limits=limits,
+                                  parser_diagnostics=failure(before)))
     finally:
         connection.close()
 

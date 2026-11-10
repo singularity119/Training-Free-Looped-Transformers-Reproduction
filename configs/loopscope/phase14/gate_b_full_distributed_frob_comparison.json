@@ -1,0 +1,35 @@
+{
+  "mode": "distributed",
+  "job_alias": "ms8192_qwen4b_v1_frob2_full",
+  "description": "LoopScope第14阶段B补充4 FULL FROB两档系数比较：用户要求先补系数比较再做全量1epoch训练；Phase13只读OSS Qwen3-4B，DP16每卡16总batch256，LR1e-5，beta原两档，fresh共同前8192条32更新，完整dev1500。与旧b18不同：采用新batch256和共同8192条短日程，不恢复旧任务，不提交正式C。",
+  "compute_timeout_seconds": 21600,
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "full_frob_beta1_gb256",
+      "mode": "distributed_lr",
+      "scope": "FULL",
+      "loss": "FROB",
+      "lr": 0.00001,
+      "beta": 0.013247337533401583,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    },
+    {
+      "name": "full_frob_beta2_gb256",
+      "mode": "distributed_lr",
+      "scope": "FULL",
+      "loss": "FROB",
+      "lr": 0.00001,
+      "beta": 0.13247337533401585,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    }
+  ]
+}

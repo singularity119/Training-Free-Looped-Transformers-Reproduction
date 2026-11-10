@@ -1,0 +1,11 @@
+{
+  "mode":"train",
+  "job_alias":"mslong_qwen4b_v1_ce_resource",
+  "description":"LoopScope第14阶段B上尾资源实测：用户指定Phase13 OSS Qwen3-4B，已验证的LoRA和WINDOW分别对最长train序列执行有效batch32的CE更新及保存；仅工程实测，不计入pilot、不读GPQA。",
+  "compute_timeout_seconds":7200,
+  "format_relative":"gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads":[
+    {"name":"lora_ce_resource","mode":"resource","scope":"LORA","loss":"CE","lr":0.00005,"beta":0,"seed":1401,"checkpoint_layers":true,"ce_chunk_size":64},
+    {"name":"window_ce_resource","mode":"resource","scope":"WINDOW","loss":"CE","lr":0.000005,"beta":0,"seed":1401,"checkpoint_layers":true,"ce_chunk_size":64}
+  ]
+}

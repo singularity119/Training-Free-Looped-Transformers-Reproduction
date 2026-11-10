@@ -1,0 +1,61 @@
+{
+  "mode": "distributed",
+  "job_alias": "ms_qwen4b_v1_dp16mb32_lora",
+  "description": "LoopScope第14阶段B LORA星云训练预检：Phase13只读OSS Qwen3-4B副本，16路DP每卡32累积1总batch512；最长4352的SP两步及CE/FROB完整更新，自然固定前3584条2暖机5计时；LR5e-6，仅资源验证不进入C。",
+  "compute_timeout_seconds": 14400,
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "lora_sp_capacity",
+      "mode": "distributed_resource",
+      "scope": "LORA",
+      "shape": "capacity",
+      "loss": "SP",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0.20143790589467958,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "lora_ce_capacity",
+      "mode": "distributed_resource",
+      "scope": "LORA",
+      "shape": "capacity",
+      "loss": "CE",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "lora_frob_capacity",
+      "mode": "distributed_resource",
+      "scope": "LORA",
+      "shape": "capacity",
+      "loss": "FROB",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0.07945533649846839,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "lora_sp_natural",
+      "mode": "distributed_resource",
+      "scope": "LORA",
+      "shape": "natural",
+      "loss": "SP",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0.20143790589467958,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    }
+  ]
+}

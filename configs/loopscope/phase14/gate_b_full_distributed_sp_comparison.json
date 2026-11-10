@@ -1,0 +1,35 @@
+{
+  "mode": "distributed",
+  "job_alias": "ms8192_qwen4b_v1_sp2_full",
+  "description": "LoopScope第14阶段B补充5 FULL SP两档系数比较：在FULL FROB完成后串行执行；Phase13只读OSS Qwen3-4B，16卡每卡16累积1总batch256、LR1e-5，原SP两beta，各fresh共同前8192条32更新，完整dev1500，输出新配置SP系数选择；与旧batch32比较不同，不恢复旧任务，不提交正式C。",
+  "compute_timeout_seconds": 21600,
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "full_sp_beta1_gb256",
+      "mode": "distributed_lr",
+      "scope": "FULL",
+      "loss": "SP",
+      "lr": 0.00001,
+      "beta": 0.029157070459789915,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    },
+    {
+      "name": "full_sp_beta2_gb256",
+      "mode": "distributed_lr",
+      "scope": "FULL",
+      "loss": "SP",
+      "lr": 0.00001,
+      "beta": 0.2915707045978992,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    }
+  ]
+}

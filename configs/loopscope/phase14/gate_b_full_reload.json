@@ -1,0 +1,1 @@
+{"mode":"reload","job_alias":"synth_qwen4b_v1_full_reload","description":"LoopScope第14阶段B FULL重载修复：保留已保存checkpoint，只读流式复制到云节点scratch后新进程加载，避免OSS随机读取超时；不重复训练，不改源模型。","checkpoint_relative":"gate_b/b4_full_20261105/preflight/FULL/checkpoint"}
