@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Gate C batch-one native trajectory worker; target labels are never loaded."""
 import argparse
+from contextlib import nullcontext
 from collections import Counter
 from dataclasses import asdict
 import functools
@@ -42,7 +43,7 @@ def setup(args):
     runtime = {"python": platform.python_version(), "torch": torch.__version__,
                "transformers": transformers.__version__, "cuda": torch.version.cuda,
                "kernel_policy": args.kernel_policy, "checkpoint": args.checkpoint,
-               "dtype": "bfloat16", "attention": "eager", "batch_size": 1,
+               "dtype": "bfloat16", "attention": args.attention_backend, "batch_size": 1,
                "visible_gpu_count": torch.cuda.device_count(),
                "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
                "worker_index": args.worker_index, "worker_count": args.worker_count}
@@ -78,7 +79,7 @@ def setup(args):
         raise ValueError("tokenizer EOS/pad drift")
     model, info = Qwen3_5ForConditionalGeneration.from_pretrained(
         args.checkpoint, local_files_only=True, dtype=torch.bfloat16,
-        attn_implementation="eager", output_loading_info=True)
+        attn_implementation=args.attention_backend, output_loading_info=True)
     write_json(args.output_dir / "loading_info.json", info)
     if info.get("missing_keys") or info.get("mismatched_keys") or info.get("error_msgs"):
         raise RuntimeError("checkpoint loading did not close")
@@ -88,6 +89,8 @@ def setup(args):
     decoder, layers, norm, head = resolve_text_modules(model)
     if len(layers) != 32 or decoder.config.layer_types != (["linear_attention"] * 3 + ["full_attention"]) * 8:
         raise ValueError("frozen architecture drift")
+    if decoder.config._attn_implementation != args.attention_backend:
+        raise ValueError("full attention backend differs from requested route")
     dispatch = [{"layer": i, "norm": type(layer.linear_attn.norm).__module__ + "." + type(layer.linear_attn.norm).__name__,
                  "chunk": layer.linear_attn.chunk_gated_delta_rule.__module__,
                  "recurrent": layer.linear_attn.recurrent_gated_delta_rule.__module__}
@@ -128,6 +131,7 @@ def acquire(model, tokenizer, probe, row, args, provenance, *, keep_last=False):
                                  atol=0.02, rtol=0.02)
     replay_memory = memory(torch)
     result = {"schema_version": 1, "kernel_policy": args.kernel_policy,
+        "attention_backend": args.attention_backend,
         **{k: row[k] for k in ("identity", "benchmark", "stratum")},
         "input_ids": ids[0].tolist(), "generated_ids": generated["generated_ids"],
         "generated_text": tokenizer.decode(generated["generated_ids"], skip_special_tokens=False,
@@ -198,7 +202,7 @@ def late_shape_check(model, tokenizer, probe, row, record, last, output_dir):
     return result
 
 
-def prior_records(roots, rows, policy):
+def prior_records(roots, rows, policy, attention_backend):
     from tflt.loopscope.phase13_2.acquisition_validation import validate_record
     expected = {row["identity"]: row for row in rows}
     valid, invalid = {}, []
@@ -206,7 +210,7 @@ def prior_records(roots, rows, policy):
         for path in sorted(root.glob("**/records/*.json")):
             try:
                 record = json.loads(path.read_text())
-                validate_record(record, expected[record["identity"]], policy)
+                validate_record(record, expected[record["identity"]], policy, attention_backend)
             except (ValueError, KeyError, TypeError) as error:
                 invalid.append({"path": str(path), "error": str(error)})
                 continue
@@ -217,14 +221,17 @@ def prior_records(roots, rows, policy):
     return valid, invalid
 
 
-def run(args):
+def run(args, attention_trace):
     from tflt.loopscope.phase13_2.acquisition_validation import validate_record, stable_shards
     started = time.monotonic()
     raw = load_rows(args.calibration)
-    prior, invalid = prior_records(args.prior_root, raw, args.kernel_policy)
+    prior, invalid = prior_records(args.prior_root, raw, args.kernel_policy, args.attention_backend)
     write_json(args.output_dir / "resume.json", {"prior_roots": [str(p) for p in args.prior_root],
                "valid_identities": sorted(prior), "invalid_records_preserved": invalid})
     model, tokenizer, probe, runtime, calls = setup(args)
+    if args.mode == "admission" and args.attention_backend == "sdpa":
+        from tflt.loopscope.phase13_2.attention_preflight import verify_sdpa
+        write_json(args.output_dir / "sdpa_preflight.json", verify_sdpa(model, tokenizer, probe))
     rows = measure_rows(raw, tokenizer)
     provenance = {"runtime": runtime, "source_manifest": str(args.calibration),
         "package": json.loads((Path(__file__).resolve().parents[3] / "package_manifest.json").read_text()),
@@ -245,13 +252,14 @@ def run(args):
             shape_record = dict(record, generated_ids=record["generated_ids"][:1])
         else:
             record, last = acquire(model, tokenizer, probe, row, args, provenance, keep_last=True)
-            validate_record(record, row, args.kernel_policy)
+            validate_record(record, row, args.kernel_policy, args.attention_backend)
             write_json(args.output_dir / "records" / f"{indices[row['identity']]:06d}.json", record)
             shape_record = record
         shape = late_shape_check(model, tokenizer, probe, row, shape_record, last, args.output_dir)
         completed.append(row["identity"])
         write_json(args.output_dir / "admission.json", {"status": "ADMISSION_COMPLETE",
-            "kernel_policy": args.kernel_policy, "identity": row["identity"],
+            "kernel_policy": args.kernel_policy, "attention_backend": args.attention_backend,
+            "identity": row["identity"],
             "scientific_record_reused": row["identity"] in prior,
             "prompt_tokens": row["prompt_tokens"], "full_budget": 8192,
             "shape": shape, "workers_per_gpu": 1, "elapsed_seconds": time.monotonic() - started,
@@ -265,7 +273,7 @@ def run(args):
             progress = {"identity": row["identity"], "completed": len(completed), "time_unix": time.time()}
             (args.output_dir / "progress.json").write_text(json.dumps(progress))
             record, _ = acquire(model, tokenizer, probe, row, args, provenance)
-            validate_record(record, row, args.kernel_policy)
+            validate_record(record, row, args.kernel_policy, args.attention_backend)
             write_json(args.output_dir / "records" / f"{indices[row['identity']]:06d}.json", record)
             completed.append(row["identity"])
             gc.collect()
@@ -274,6 +282,10 @@ def run(args):
         if completed:
             raise RuntimeError("required fused dispatch not observed")
     write_json(args.output_dir / "kernel_calls.json", calls)
+    if args.attention_backend == "sdpa":
+        if completed and (not attention_trace["prefill_calls"] or not attention_trace["decode_calls"]):
+            raise RuntimeError("SDPA actual prefill/decode calls were not observed")
+        write_json(args.output_dir / "attention_dispatch.json", attention_trace)
     write_json(args.output_dir / "summary.json", {"status": "COMPLETE", "kernel_policy": args.kernel_policy,
         "completed_identities": completed, "prior_valid_count": len(prior), "oom_count": 0,
         "elapsed_seconds": time.monotonic() - started, "worker_index": args.worker_index})
@@ -285,6 +297,7 @@ def main():
     parser.add_argument("--calibration", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--kernel-policy", choices=["native", "fused"], required=True)
+    parser.add_argument("--attention-backend", choices=["eager", "sdpa"], default="eager")
     parser.add_argument("--worker-index", type=int, default=0)
     parser.add_argument("--worker-count", type=int, default=8)
     parser.add_argument("--mode", choices=["admission", "full"], required=True)
@@ -295,7 +308,9 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=False)
     (args.output_dir / "records").mkdir()
     try:
-        run(args)
+        from tflt.loopscope.phase13_2.attention_preflight import trace_sdpa
+        with trace_sdpa() if args.attention_backend == "sdpa" else nullcontext(None) as trace:
+            run(args, trace)
     except BaseException as error:
         write_json(args.output_dir / "failure.json", {"type": type(error).__name__, "message": str(error),
                    "oom": "out of memory" in str(error).lower(), "time_unix": time.time()})

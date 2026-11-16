@@ -29,6 +29,16 @@ def record(identity="a", policy="native", stratum="s", missing=False):
 
 
 class AcquisitionValidationTests(unittest.TestCase):
+    def test_resume_keeps_eager_and_sdpa_separate(self):
+        eager = record()
+        eager["provenance"] = {"runtime": {"attention": "eager"}}
+        validate_record(eager, row(), "native", "eager")
+        with self.assertRaisesRegex(ValueError, "backend differs"):
+            validate_record(eager, row(), "native", "sdpa")
+        sdpa = record()
+        sdpa["attention_backend"] = "sdpa"
+        validate_record(sdpa, row(), "native", "sdpa")
+
     def test_stable_shards_and_resume(self):
         rows = [row(x) for x in "dcba"]
         self.assertEqual([[r["identity"] for r in s] for s in stable_shards(rows, 3)],

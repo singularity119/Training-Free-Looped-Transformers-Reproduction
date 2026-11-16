@@ -38,7 +38,7 @@ def _probe(value, position, name):
     # max error alone cannot reproduce a relative-tolerance assertion.
 
 
-def validate_record(record, expected_row, policy):
+def validate_record(record, expected_row, policy, attention_backend=None):
     """Return the record after validation; raise ValueError on invalid evidence.
 
     This checks serialization, identity and positions, not the GPU forward or
@@ -48,6 +48,10 @@ def validate_record(record, expected_row, policy):
     _require(isinstance(record, dict), "record must be an object")
     _require(record.get("schema_version") == 1, "unsupported schema version")
     _require(record.get("kernel_policy") == policy, "kernel policy differs")
+    if attention_backend is not None:
+        actual_backend = record.get("attention_backend",
+            record.get("provenance", {}).get("runtime", {}).get("attention"))
+        _require(actual_backend == attention_backend, "full attention backend differs")
     _require(expected_row.get("target_gold_loaded") is False,
              "expected prompt-only calibration row")
     for field in ("identity", "benchmark", "stratum"):

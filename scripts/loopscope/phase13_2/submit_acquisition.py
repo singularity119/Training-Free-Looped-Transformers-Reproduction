@@ -22,7 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--submit", action="store_true")
-    parser.add_argument("--name-tag", choices=["cn", "cf"], required=True)
+    parser.add_argument("--name-tag", choices=["cn", "cf", "sn", "sf"], required=True)
     parser.add_argument("--deadline-seconds", type=int, default=57600, choices=[57600])
     args = parser.parse_args()
     config = json.loads((args.root / "submission_base.json").read_text())

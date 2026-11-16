@@ -37,13 +37,14 @@ class AcquisitionEntryTests(unittest.TestCase):
             entry.remaining_timeout(float("inf"), 1000)
 
     def test_full_workers_inherit_admission_and_resume_roots(self):
-        args = argparse.Namespace(checkpoint=Path("/model"), kernel_policy="native",
+        args = argparse.Namespace(checkpoint=Path("/model"), kernel_policy="native", attention_backend="sdpa",
                                   attempt_dir=Path("/attempt"), prior_root=[Path("/previous")])
         command = entry.worker_command(Path("/bundle"), args, mode="full", index=3,
                                        output_dir=Path("/attempt/workers/3"))
         self.assertIn("/bundle/scripts/loopscope/phase13_2/acquisition.py", command)
         self.assertEqual(command[command.index("--worker-index") + 1], "3")
         self.assertEqual(command[command.index("--worker-count") + 1], "8")
+        self.assertEqual(command[command.index("--attention-backend") + 1], "sdpa")
         self.assertEqual(command[-4:], ["--prior-root", "/previous", "--prior-root", "/attempt/admission"])
         admission = entry.worker_command(Path("/bundle"), args, mode="admission", index=0,
                                          output_dir=Path("/attempt/admission"))

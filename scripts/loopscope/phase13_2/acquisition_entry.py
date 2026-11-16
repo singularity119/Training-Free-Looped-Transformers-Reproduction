@@ -52,6 +52,7 @@ def worker_command(root, args, *, mode, index, output_dir):
         "--checkpoint", str(args.checkpoint),
         "--calibration", str(root / "inputs/calibration.jsonl"),
         "--output-dir", str(output_dir), "--kernel-policy", args.kernel_policy,
+        "--attention-backend", args.attention_backend,
         "--worker-index", str(index), "--worker-count", "8", "--mode", mode]
     prior_roots = list(args.prior_root)
     if mode == "full":
@@ -194,6 +195,7 @@ def main():
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--attempt-dir", type=Path, required=True)
     parser.add_argument("--kernel-policy", choices=["native", "fused"], required=True)
+    parser.add_argument("--attention-backend", choices=["eager", "sdpa"], default="eager")
     parser.add_argument("--deadline-unix", type=float, required=True)
     parser.add_argument("--prior-root", type=Path, action="append", default=[])
     args = parser.parse_args()
@@ -206,7 +208,8 @@ def main():
     started = time.monotonic()
     supervisor = Supervisor(args.attempt_dir, args.deadline_unix)
     write_json(args.attempt_dir / "launch.json", {
-        "kernel_policy": args.kernel_policy, "checkpoint": str(args.checkpoint),
+        "kernel_policy": args.kernel_policy, "attention_backend": args.attention_backend,
+        "checkpoint": str(args.checkpoint),
         "deadline_unix": args.deadline_unix, "ranks": ranks,
         "requested_gpu_count": 8, "workers_after_admission": 8,
         "batch_size": 1, "same_gpu_packing": 1,
