@@ -41,8 +41,10 @@ def assert_cache_equal(a, b, indices=range(8)):
 
 
 @pytest.mark.parametrize("start", [0, 1, 2, 3])
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16])
 @torch.no_grad()
-def test_k1_native_multitoken_and_hook_removal(model, start):
+def test_k1_native_multitoken_and_hook_removal(model, start, dtype):
+    model = model.to(dtype)
     ids = torch.tensor([[5, 9, 11, 7, 6]])
     native_cache, loop_cache = Qwen3_5DynamicCache(model.config), Qwen3_5DynamicCache(model.config)
     baseline = model(ids, past_key_values=native_cache, use_cache=True).logits

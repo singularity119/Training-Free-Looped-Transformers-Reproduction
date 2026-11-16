@@ -113,7 +113,9 @@ class HybridWindowAdapter:
         snapshot = state["snapshot"]
         self.replaying = True
         try:
-            x = x0 + self.step * (output - x0)
+            # K1/step1 is the native identity control. In BF16, subtracting
+            # and adding x0 is not an identity and perturbs downstream logits.
+            x = output if self.k == 1 and self.step == 1.0 else x0 + self.step * (output - x0)
             snapshot.restore()
             for _ in range(1, self.k):
                 y = self._run(x)

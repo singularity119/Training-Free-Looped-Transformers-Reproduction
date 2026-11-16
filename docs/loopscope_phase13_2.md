@@ -138,3 +138,5 @@ Gate B明确在模型构造前选择Transformers5.3.0已有的native torch linea
 用户调整额度：paired两版各A100-4x/4卡、a100_agi_large_16；保持单worker单GPU batch1，不引入TP/DDP。入口跳过非零rank并映射平台首个可见GPU，记录申请4、实际1和设备映射；四卡分配成本不按一卡计算。
 
 用户再次调整：两版各A100-8x-640G/8卡，额度组不变；单worker/实际1卡映射不变，按每任务8卡分配计费。旧四卡任务用户手动终止，未启动。
+
+K1/step1等价对照直接返回首遍原生output，避免BF16的x+(y-x)舍入破坏恒等性；缓存事务和K2阻尼公式不变。FP32与BF16四起点连续decode均验证，不放宽容差。
