@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Submit one authorized A100/default request; never retries or cancels."""
+"""Submit one authorized A100 small-pool request; never retries or cancels."""
 import argparse
 from datetime import datetime
 import json
@@ -24,8 +24,11 @@ def main():
     parser.add_argument("--submit", action="store_true")
     args = parser.parse_args()
     config = json.loads((args.root / "submission_base.json").read_text())
-    if (config["gpu_type"], config["train_node_num"], config["quota_project"]) != ("A100", 1, "default"):
-        raise ValueError("exact single A100/default required")
+    if (config["gpu_type"], config["train_node_num"]) != ("A100", 1) or "quota_project" in config:
+        raise ValueError("single A100 small pool requires quota_project omitted")
+    common = json.loads(config.get("common_config", "{}"))
+    if any(key in common for key in ("quota_project", "quotaProject", "projectName")):
+        raise ValueError("do not inject an equivalent quota field into common_config")
     if os.environ.get("QUAKE_TRAIN_ENV") == "pre":
         raise ValueError("preproduction environment forbidden")
     if len(config["entry_file"].encode()) > 98:
