@@ -22,6 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--submit", action="store_true")
+    parser.add_argument("--name-tag", choices=["pb", "pn", "pf"], default="pb")
     args = parser.parse_args()
     config = json.loads((args.root / "submission_base.json").read_text())
     if (config["gpu_type"], config["train_node_num"]) != ("A100", 1) or "quota_project" in config:
@@ -38,7 +39,7 @@ def main():
         return 0
     started = time.time()
     deadline = started + 1500
-    config["job_name"] = "expr_pb_q35_v1_t_" + datetime.fromtimestamp(started, ZoneInfo("Asia/Shanghai")).strftime("%Y%m%d%H%M%S")
+    config["job_name"] = "expr_" + args.name_tag + "_q35_v1_t_" + datetime.fromtimestamp(started, ZoneInfo("Asia/Shanghai")).strftime("%Y%m%d%H%M%S")
     config["training_start_params"] += " --deadline-unix " + str(deadline)
     if not 8 <= len(config["job_name"]) <= 32:
         raise ValueError("invalid job name length")

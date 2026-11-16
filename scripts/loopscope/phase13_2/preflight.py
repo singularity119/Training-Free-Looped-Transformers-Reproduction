@@ -188,10 +188,20 @@ def run(args):
     probe = RawBoundaryProbe(layers, norm, head)
     ids = render(tokenizer, "Compute 2 + 3. Explain in one short sentence. "
         "End on a new line with Final answer: (A) if it is 5, otherwise Final answer: (B).", "cuda")
+    # One common-input first-step vector supports cross-policy comparison even
+    # if subsequent free generation diverges; no additional forward is run.
+    first_step = []
+    def capture_first(module, inputs, output):
+        if not first_step:
+            first_step.append(True)
+            torch.save(output.logits[:, -1].detach().cpu(), args.output_dir / "common_first_logits.pt")
+            write_json(args.output_dir / "common_first_input.json", ids.detach().cpu().tolist())
+    first_handle = model.register_forward_hook(capture_first)
     torch.cuda.reset_peak_memory_stats()
     short = verify_generation(model, tokenizer, probe, ids, torch.ones_like(ids),
         max_new_tokens=args.short_tokens, eos_id=args.eos_id, pad_id=args.pad_id,
         allowed_letters="AB", atol=args.atol, rtol=args.rtol)
+    first_handle.remove()
     short.update(prompt_tokens=int(ids.shape[1]), memory=memory(torch))
     write_json(args.output_dir / "native_generation.json", short)
     # Teacher-forcing original prompt IDs remains an engineering cache check
