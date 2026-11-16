@@ -96,10 +96,13 @@ python scripts/loopscope/phase13_2/run_bounded.py \
 linear/conv/RMSNorm 扩展实际启用即在模型加载前报错，不卸载或替换 vendor 库。
 平台不设置requirements_path，依赖安装唯一入口为bootstrap_env.py，在外层限时内执行
 `python -m pip --isolated install --no-deps --no-compile --only-binary=:all: --target
-<attempt>/deps --index-url https://mirrors.aliyun.com/pypi/simple/ --timeout 15 --retries 0
+/tmp/p132b_deps_<unique> --index-url https://mirrors.aliyun.com/pypi/simple/ --timeout 15 --retries 0
 -r <bundle>/scripts/loopscope/phase13_2/requirements_gpu.txt`，子步骤上限180秒。
 requirements固定A环境的Transformers默认依赖闭包；无Torch/CUDA/FLA，且no-deps阻止
 自动解析加装。新target覆层与镜像包隔离，安装前后核对Torch import origin未变。
+attempt02真实安装在Jindo/OSS target上于180秒超时、未启动模型；准备修复将大量小文件
+只写容器本地新/tmp目录，OSS仅保存命令/日志等证据。固定依赖和180秒/总deadline不变；
+新包需要planning针对下一attempt明确部署/运行授权，不能由本地修复自动触发重提。
 基础镜像Python<3.11/Torch非2.10.0直接拒绝；没有为适配镜像升级vendor栈。
 
 顺序为：真实 loading_info/32层绑定；短合成题最多128-token原生 `model.generate`；

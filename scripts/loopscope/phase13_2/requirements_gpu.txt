@@ -1,5 +1,5 @@
 # Full default Transformers dependency closure from the Gate A environment.
-# Installed only with --target /fresh-attempt/deps --no-deps --only-binary=:all:.
+# Installed only with --target /tmp/p132b_deps_<unique> --no-deps --only-binary=:all:.
 # No torch, triton, nvidia, FLA or causal-conv packages; vendor stack is untouched.
 transformers==5.3.0
 numpy==2.4.3

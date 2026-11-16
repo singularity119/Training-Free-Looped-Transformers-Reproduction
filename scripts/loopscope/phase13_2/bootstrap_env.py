@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 
 def pip_command(python, target, requirements):
@@ -16,6 +17,12 @@ def pip_command(python, target, requirements):
             "--no-deps", "--no-compile", "--only-binary=:all:", "--target", str(target),
             "--index-url", "https://mirrors.aliyun.com/pypi/simple/",
             "--timeout", "15", "--retries", "0", "-r", str(requirements)]
+
+
+def create_local_dependencies():
+    # pip --target moves thousands of small files after reporting installation
+    # success. Keep that operation off the Jindo/OSS evidence mount.
+    return Path(tempfile.mkdtemp(prefix="p132b_deps_", dir="/tmp"))
 
 
 def main():
@@ -29,19 +36,19 @@ def main():
     torch_spec = importlib.util.find_spec("torch")
     base = {"python": sys.version, "torch_version": importlib.metadata.version("torch"),
             "torch_origin": None if torch_spec is None else torch_spec.origin,
-            "installation_scope": "fresh attempt-local deps target; no vendor uninstall/upgrade"}
+            "installation_scope": "fresh container-local /tmp deps target; no vendor uninstall/upgrade"}
     with (args.attempt_dir / "base_environment.json").open("x") as handle:
         json.dump(base, handle, indent=2)
     if sys.version_info < (3, 11) or base["torch_version"].split("+")[0] != "2.10.0":
         raise RuntimeError("requires image Python>=3.11 and original Torch2.10.0 before install")
-    deps = args.attempt_dir / "deps"
-    if deps.exists():
-        raise FileExistsError(deps)
+    deps = create_local_dependencies()
     requirements = folder / "requirements_gpu.txt"
     command = pip_command(sys.executable, deps, requirements)
     with (args.attempt_dir / "dependency_install.json").open("x") as handle:
         json.dump({"command": command, "timeout_seconds": 180,
-                   "included_in_outer_deadline": True}, handle, indent=2)
+                   "included_in_outer_deadline": True,
+                   "local_dependency_dir": str(deps),
+                   "dependency_files_persisted_to_oss": False}, handle, indent=2)
     # pip output is already captured by the outer launcher. No credentials or
     # user pip config are passed, and native extensions cannot compile here.
     subprocess.run(command, check=True, timeout=180)

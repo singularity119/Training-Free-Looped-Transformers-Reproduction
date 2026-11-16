@@ -48,6 +48,20 @@ def test_installer_uses_overlay_without_dependency_resolution(tmp_path):
     assert not any(name.startswith("nvidia-") for name in names)
 
 
+def test_dependencies_use_fresh_container_local_directory(monkeypatch):
+    module = load("bootstrap_env")
+    calls = []
+    def mkdtemp(**kwargs):
+        calls.append(kwargs)
+        return "/tmp/p132b_deps_fixture"
+    monkeypatch.setattr(module.tempfile, "mkdtemp", mkdtemp)
+    target = module.create_local_dependencies()
+    assert calls == [{"prefix": "p132b_deps_", "dir": "/tmp"}]
+    command = module.pip_command("python", target, SCRIPTS / "requirements_gpu.txt")
+    assert command[command.index("--target") + 1] == "/tmp/p132b_deps_fixture"
+    assert not any("jindofs" in arg for arg in command)
+
+
 def test_timeout_terminates_owned_group_and_never_claims_platform_release(tmp_path, monkeypatch):
     module = load("run_bounded")
     waits, signals = [], []
