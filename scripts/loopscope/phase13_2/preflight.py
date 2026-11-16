@@ -10,9 +10,15 @@ import time
 
 
 def write_json(path, value):
+    def encode_set(item):
+        if isinstance(item, (set, frozenset)) and all(isinstance(x, str) for x in item):
+            return sorted(item)
+        raise TypeError("unsupported evidence value: " + type(item).__name__)
+    # TF5.3 loading info uses sets. Encode before opening so failures cannot
+    # leave a partial JSON file; do not stringify or drop diagnostic fields.
+    encoded = json.dumps(value, indent=2, ensure_ascii=False, default=encode_set)
     with path.open("x", encoding="utf-8") as handle:
-        json.dump(value, handle, indent=2, ensure_ascii=False)
-        handle.write("\n")
+        handle.write(encoded + "\n")
 
 
 def inspect_vendor_kernels(implementation):

@@ -28,3 +28,14 @@ def test_preserves_vendor_dispatch_and_binds_exact_interfaces():
     impl.chunk_gated_delta_rule = update
     with pytest.raises(TypeError):
         load().inspect_vendor_kernels(impl)
+
+
+def test_loading_info_sets_preserve_diagnostics(tmp_path):
+    import json
+    p = tmp_path / "loading_info.json"
+    load().write_json(p, {"missing_keys": set(), "unexpected_keys": {"mtp.b", "mtp.a"}})
+    assert json.loads(p.read_text()) == {"missing_keys": [], "unexpected_keys": ["mtp.a", "mtp.b"]}
+    invalid = tmp_path / "invalid.json"
+    with pytest.raises(TypeError):
+        load().write_json(invalid, {"value": object()})
+    assert not invalid.exists()
