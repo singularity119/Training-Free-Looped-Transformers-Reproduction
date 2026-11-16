@@ -26,7 +26,7 @@ def main():
     args = parser.parse_args()
     config = json.loads((args.root / "submission_base.json").read_text())
     small = (config["gpu_type"], config["train_node_num"]) == ("A100", 1) and "quota_project" not in config
-    large = (config["gpu_type"], config["train_node_num"], config.get("quota_project")) == ("A100-4x", 4, "a100_agi_large_16")
+    large = (config["gpu_type"], config["train_node_num"], config.get("quota_project")) in (("A100-4x", 4, "a100_agi_large_16"), ("A100-8x-640G", 8, "a100_agi_large_16"))
     if not (small or large):
         raise ValueError("outside authorized A100 single-small or four-large allocation")
     common = json.loads(config.get("common_config", "{}"))

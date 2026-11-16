@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,9 +86,10 @@ def test_timeout_terminates_owned_group_and_never_claims_platform_release(tmp_pa
     assert launch["install_included"] and not launch["platform_allocation_bound"]
 
 
-def test_four_gpu_entry_maps_first_platform_device_without_distributed_work(monkeypatch):
+@pytest.mark.parametrize("allocation", [4, 8])
+def test_four_gpu_entry_maps_first_platform_device_without_distributed_work(monkeypatch, allocation):
     module = load("cloud_entry")
-    monkeypatch.setattr(sys, "argv", ["entry", "--checkpoint", "/model", "--attempt-dir", "/unused", "--deadline-unix", "1", "--allocated-gpus", "4", "--kernel-policy", "fused"])
+    monkeypatch.setattr(sys, "argv", ["entry", "--checkpoint", "/model", "--attempt-dir", "/unused", "--deadline-unix", "1", "--allocated-gpus", str(allocation), "--kernel-policy", "fused"])
     for key in ("RANK", "LOCAL_RANK", "OMPI_COMM_WORLD_RANK"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "3,4,5,6")
@@ -95,7 +97,7 @@ def test_four_gpu_entry_maps_first_platform_device_without_distributed_work(monk
     monkeypatch.setattr(module.subprocess, "call", lambda cmd, env: calls.append((cmd, env)) or 0)
     assert module.main() == 0
     assert calls[0][1]["CUDA_VISIBLE_DEVICES"] == "3"
-    assert calls[0][1]["P132_ALLOCATED_GPUS"] == "4"
+    assert calls[0][1]["P132_ALLOCATED_GPUS"] == str(allocation)
     assert calls[0][0][-2:] == ["--kernel-policy", "fused"]
     monkeypatch.setenv("LOCAL_RANK", "1")
     assert module.main() == 0

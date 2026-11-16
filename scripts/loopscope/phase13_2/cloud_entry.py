@@ -13,7 +13,7 @@ def main():
     parser.add_argument("--attempt-dir", required=True)
     parser.add_argument("--deadline-unix", required=True)
     parser.add_argument("--kernel-policy", choices=["native", "fused"], default="native")
-    parser.add_argument("--allocated-gpus", type=int, choices=[1, 4], default=1)
+    parser.add_argument("--allocated-gpus", type=int, choices=[1, 4, 8], default=1)
     args = parser.parse_args()
     ranks = {name: int(os.environ[name]) for name in
              ("RANK", "LOCAL_RANK", "OMPI_COMM_WORLD_RANK") if name in os.environ}
@@ -27,7 +27,7 @@ def main():
         "--representatives", str(root / "inputs/representatives.jsonl")]
     command.extend(["--kernel-policy", args.kernel_policy])
     env = dict(os.environ, P132_ALLOCATED_GPUS=str(args.allocated_gpus))
-    if args.allocated_gpus == 4:
+    if args.allocated_gpus in (4, 8):
         visible = env.get("CUDA_VISIBLE_DEVICES")
         if visible is not None and not visible.strip():
             raise RuntimeError("empty platform CUDA_VISIBLE_DEVICES")
