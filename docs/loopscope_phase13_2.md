@@ -130,3 +130,7 @@ exact补充前不上传、不push、不提交。包根entry.py为短平台入口
 Gate A 不运行正式推理、选窗、outcome 或评分，不声明真实4B/GPU路径通过。
 
 Gate B明确在模型构造前选择Transformers5.3.0已有的native torch linear dispatch：记录镜像原有可选fused符号，再将本进程五个可选符号设None并关闭fast-path标志；不卸载或修改镜像包。构造后数值验证仍使用原容差。
+
+2026-11-17用户覆盖：Gate B使用官方镜像自带fused linear kernels，保留eager full attention。先前强制native dispatch方案未运行，现撤销；保留历史包。检查五个符号、实际调用签名与来源/包版本，不替换Torch/CUDA/vendor包；实际GPU执行和缓存数值仍须真实预检，接口可绑定不等于数值已通过。
+
+用户最新配对预检：同包显式--kernel-policy fused/native各一版，单卡A100。两版输入/容差/预算相同，分别留实际dispatch与调用证据。

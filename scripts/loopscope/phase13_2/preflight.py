@@ -14,19 +14,39 @@ def write_json(path, value):
         handle.write("\n")
 
 
-def select_native_linear_kernels(implementation):
-    """Select the pinned implementation's existing torch dispatch before construction.
-
-    Vendor packages remain installed; this process explicitly uses the frozen
-    native path regardless of optional kernels bundled into the official image.
-    """
+def inspect_vendor_kernels(implementation):
+    """Check the exact TF5.3 call interfaces without replacing vendor kernels."""
+    import inspect
+    import importlib.metadata
     names = ("causal_conv1d_fn", "causal_conv1d_update", "chunk_gated_delta_rule",
              "fused_recurrent_gated_delta_rule", "FusedRMSNormGated")
-    before = {name: getattr(implementation, name) is not None for name in names}
-    for name in names:
-        setattr(implementation, name, None)
-    implementation.is_fast_path_available = False
-    return before
+    functions = {name: getattr(implementation, name) for name in names}
+    if any(value is None for value in functions.values()):
+        raise RuntimeError("authorized vendor fused path requires all five functions")
+    if not implementation.is_fast_path_available:
+        raise RuntimeError("Transformers did not enable the vendor fast path")
+    # Bind only: the GPU numerical checks remain part of the real preflight.
+    calls = {
+        "causal_conv1d_fn": ((), dict(x=None, weight=None, bias=None, activation="silu", seq_idx=None)),
+        "causal_conv1d_update": ((None, None, None, None, "silu"), {}),
+        "chunk_gated_delta_rule": ((None, None, None), dict(g=None, beta=None, initial_state=None, output_final_state=True, use_qk_l2norm_in_kernel=True)),
+        "fused_recurrent_gated_delta_rule": ((None, None, None), dict(g=None, beta=None, initial_state=None, output_final_state=True, use_qk_l2norm_in_kernel=True)),
+        "FusedRMSNormGated": ((128,), dict(eps=1e-6, activation="silu", device=0, dtype=None)),
+    }
+    report = {}
+    for name, fn in functions.items():
+        signature = inspect.signature(fn)
+        args, kwargs = calls[name]
+        signature.bind(*args, **kwargs)
+        report[name] = dict(module=fn.__module__, signature=str(signature), source=inspect.getfile(fn))
+    versions = {}
+    for name in ("flash-linear-attention", "causal-conv1d", "triton"):
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = "distribution metadata absent; see imported module source"
+    return dict(functions=report, versions=versions, interfaces_bound=True,
+                gpu_execution_validated=False)
 
 
 def render(tokenizer, text, device):
@@ -107,9 +127,7 @@ def run(args):
     started = time.monotonic()
     optional = ("causal_conv1d_fn", "causal_conv1d_update", "chunk_gated_delta_rule",
                 "fused_recurrent_gated_delta_rule", "FusedRMSNormGated")
-    available_fused = select_native_linear_kernels(implementation)
-    runtime = {"available_fused_functions_before_selection": available_fused,
-        "kernel_policy": "explicit native torch dispatch; vendor packages unchanged", "python": platform.python_version(), "torch": torch.__version__,
+    runtime = {"kernel_policy": args.kernel_policy, "python": platform.python_version(), "torch": torch.__version__,
         "transformers": transformers.__version__, "cuda": torch.version.cuda,
         "visible_gpu_count": torch.cuda.device_count(),
         "optional_fused_functions": {name: getattr(implementation, name) is not None for name in optional},
@@ -123,8 +141,27 @@ def run(args):
         raise RuntimeError("requires pinned torch2.10.0/transformers5.3.0")
     if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
         raise RuntimeError("authorized preflight requires exactly one visible CUDA GPU")
-    if any(runtime["optional_fused_functions"].values()):
-        raise RuntimeError("optional fused kernels present; native torch fallback environment required")
+    if args.kernel_policy == "fused":
+        compatibility = inspect_vendor_kernels(implementation)
+    else:
+        compatibility = {"policy": "native", "available_before_selection": runtime["optional_fused_functions"]}
+        for name in optional:
+            setattr(implementation, name, None)
+        implementation.is_fast_path_available = False
+    write_json(args.output_dir / "kernel_compatibility.json", compatibility)
+    # Count real calls, preserving original signatures and numerical functions.
+    import functools
+    calls = {}
+    if args.kernel_policy == "fused":
+        for name in optional[:-1]:
+            original = getattr(implementation, name)
+            def counted(*a, _fn=original, _name=name, **kw):
+                calls[_name] = calls.get(_name, 0) + 1
+                write_path = args.output_dir / "kernel_calls.json"
+                if calls[_name] == 1:
+                    write_path.write_text(json.dumps(calls))
+                return _fn(*a, **kw)
+            setattr(implementation, name, functools.wraps(original)(counted))
     tokenizer = AutoTokenizer.from_pretrained(args.checkpoint, local_files_only=True)
     if tokenizer.eos_token_id != args.eos_id or tokenizer.pad_token_id != args.pad_id:
         raise ValueError("tokenizer EOS/pad differ from planning binding")
@@ -140,6 +177,14 @@ def run(args):
     decoder, layers, norm, head = resolve_text_modules(model)
     if len(layers) != 32 or decoder.config.layer_types != (["linear_attention"] * 3 + ["full_attention"]) * 8:
         raise ValueError("checkpoint differs from frozen 32-layer architecture")
+    dispatch = []
+    for index, layer in enumerate(layers):
+        if hasattr(layer, "linear_attn"):
+            linear = layer.linear_attn
+            dispatch.append({"layer": index, "norm": type(linear.norm).__module__ + "." + type(linear.norm).__name__,
+                "chunk": linear.chunk_gated_delta_rule.__module__,
+                "recurrent": linear.recurrent_gated_delta_rule.__module__})
+    write_json(args.output_dir / "constructed_dispatch.json", dispatch)
     probe = RawBoundaryProbe(layers, norm, head)
     ids = render(tokenizer, "Compute 2 + 3. Explain in one short sentence. "
         "End on a new line with Final answer: (A) if it is 5, otherwise Final answer: (B).", "cuda")
@@ -179,6 +224,7 @@ def run(args):
             "No complete 8192-token generation/cache demand was measured.",
             "No formal input or outcome was accessed; no packing recommendation.",
             "Missing semantic anchor cannot be replaced with an engineering replay index."]}
+    (args.output_dir / "kernel_calls.json").write_text(json.dumps(calls))
     write_json(args.output_dir / "summary.json", summary)
     print(json.dumps(summary))
     return 0 if semantic_closed else 2
@@ -195,6 +241,7 @@ def main():
     parser.add_argument("--representative-tokens", type=int, default=128, choices=[128])
     parser.add_argument("--atol", type=float, default=0.02, choices=[0.02])
     parser.add_argument("--rtol", type=float, default=0.02, choices=[0.02])
+    parser.add_argument("--kernel-policy", choices=["native", "fused"], default="native")
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=False)
     try:

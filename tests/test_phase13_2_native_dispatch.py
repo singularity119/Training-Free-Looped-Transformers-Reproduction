@@ -1,28 +1,30 @@
+"""Check fused interface validation neither patches functions nor hides mismatch."""
 import importlib.util
 from pathlib import Path
+from types import SimpleNamespace
+import pytest
 
 
-def test_vendor_fused_presence_still_constructs_native_layer():
-    from transformers.models.qwen3_5 import modeling_qwen3_5 as impl
-    from transformers.models.qwen3_5.configuration_qwen3_5 import Qwen3_5TextConfig
+def load():
     spec = importlib.util.spec_from_file_location("preflight", Path(__file__).resolve().parents[1] / "scripts/loopscope/phase13_2/preflight.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    names = ("causal_conv1d_fn", "causal_conv1d_update", "chunk_gated_delta_rule", "fused_recurrent_gated_delta_rule", "FusedRMSNormGated", "is_fast_path_available")
-    saved = {n: getattr(impl, n) for n in names}
-    def forbidden(*args, **kwargs):
-        raise AssertionError("vendor fused path selected")
-    try:
-        for n in names[:-1]:
-            setattr(impl, n, forbidden)
-        impl.is_fast_path_available = True
-        assert all(module.select_native_linear_kernels(impl).values())
-        layer = impl.Qwen3_5GatedDeltaNet(Qwen3_5TextConfig(hidden_size=32, linear_num_value_heads=2, linear_num_key_heads=2, linear_key_head_dim=8, linear_value_head_dim=8), layer_idx=0)
-        assert isinstance(layer.norm, impl.Qwen3_5RMSNormGated)
-        assert layer.causal_conv1d_fn is None
-        assert layer.causal_conv1d_update is impl.torch_causal_conv1d_update
-        assert layer.chunk_gated_delta_rule is impl.torch_chunk_gated_delta_rule
-        assert layer.recurrent_gated_delta_rule is impl.torch_recurrent_gated_delta_rule
-    finally:
-        for n, value in saved.items():
-            setattr(impl, n, value)
+    return module
+
+
+def conv(x, weight, bias, activation, seq_idx): pass
+def update(x, state, weight, bias, activation): pass
+def delta(q, k, v, g, beta, initial_state, output_final_state, use_qk_l2norm_in_kernel): pass
+def norm(size, eps, activation, device, dtype): pass
+
+
+def test_preserves_vendor_dispatch_and_binds_exact_interfaces():
+    impl = SimpleNamespace(causal_conv1d_fn=conv, causal_conv1d_update=update,
+        chunk_gated_delta_rule=delta, fused_recurrent_gated_delta_rule=delta,
+        FusedRMSNormGated=norm, is_fast_path_available=True)
+    before = vars(impl).copy()
+    assert load().inspect_vendor_kernels(impl)["interfaces_bound"]
+    assert vars(impl) == before
+    impl.chunk_gated_delta_rule = update
+    with pytest.raises(TypeError):
+        load().inspect_vendor_kernels(impl)

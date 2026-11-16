@@ -29,6 +29,7 @@ def main():
     parser.add_argument("--attempt-dir", type=Path, required=True)
     parser.add_argument("--deadline-unix", type=float, required=True,
                         help="absolute timestamp frozen before submission; not a scheduler timeout")
+    parser.add_argument("--kernel-policy", choices=["native", "fused"], default="native")
     args = parser.parse_args()
     args.attempt_dir.mkdir(parents=True, exist_ok=False)
     root = Path(__file__).resolve().parents[3]
@@ -36,6 +37,7 @@ def main():
     command = [sys.executable, str(Path(__file__).with_name("bootstrap_env.py")),
         "--checkpoint", str(args.checkpoint), "--representatives", str(args.representatives),
         "--attempt-dir", str(args.attempt_dir)]
+    command.extend(["--kernel-policy", args.kernel_policy])
     started = time.monotonic()
     timeout = remaining_timeout(args.deadline_unix, time.time())
     receipt = {"command": command, "entry_timeout_seconds": timeout,

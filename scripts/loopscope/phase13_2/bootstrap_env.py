@@ -30,6 +30,7 @@ def main():
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--representatives", required=True)
     parser.add_argument("--attempt-dir", type=Path, required=True)
+    parser.add_argument("--kernel-policy", choices=["native", "fused"], default="native")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[3]
     folder = Path(__file__).resolve().parent
@@ -61,6 +62,7 @@ def main():
     command = [sys.executable, str(folder / "preflight.py"),
         "--checkpoint", args.checkpoint, "--representatives", args.representatives,
         "--output-dir", str(args.attempt_dir / "evidence")]
+    command.extend(["--kernel-policy", args.kernel_policy])
     return subprocess.call(command, env=env)
 
 
