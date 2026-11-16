@@ -75,24 +75,39 @@ LogiQA 经用户2026-11-16修订：官方 dev1569 原始行先剔除与正式256
 另有14对同内容不同ID，均保留原始行身份，不擅自去重；重复权重是数据局限。
 原始冲突诊断永久保留，不把早期 verifier exit1 隐藏成一次成功。
 
-## B 最早真实预检入口（尚未执行）
+## B 真实预检准备包（未执行 GPU）
 
 以下仅在 B 获得明确 GPU/环境/数据路径授权后运行；没有 scheduler 提交逻辑。
 
 ```bash
-PYTHONPATH=src python scripts/loopscope/phase13_2/preflight.py \
+python scripts/loopscope/phase13_2/run_bounded.py \
   --checkpoint /authorized/local/Qwen3.5-4B \
-  --eos-id 248046 --pad-id 248044 \
-  --output /authorized/fresh-run/short_preflight.json
+  --representatives .planning/phase13_2/gate_b/inputs_v3/representatives.jsonl \
+  --attempt-dir /authorized/fresh-run/attempt01
 ```
 
-此命令加载本地 BF16 权重、检查 loading_info/32层结构、关闭 thinking、执行短 synthetic
-native/P0/replay 和四相位 K1/K2 cache-first 检查，写计时、显存与明确局限。
-输出是 engineering replay 位置，不是科学 Panswer 或校准数据。
-原生 torch fallback、eager 路径的短测试估计含加载5–15分钟；并非测量。
-初次建议至少24 GiB可用显存，48/80 GiB更利于长 prompt；实际显存/吞吐必须测量。
-短路径通过后，B 仍需实际模板下的答案定位、代表性最长 prompt/激活、原生 step/logits
-闭合和成本测量；不可用这个短输入配置正式 packing。所有非正式 debug/preflight 必须
-遵守获权平台与小于30分钟限制。本阶段没有继承 SSH、HPC、GPU 或云写入权限。
+当前入口在新的 attempt 目录记录命令/日志，1740 秒超时先 TERM 后 KILL，仅针对自己
+创建的子进程组，不自动重试。权重由已获权挂载提供，代码不下载或修改模型。
+环境固定 Torch2.10.0、Transformers5.3.0、BF16、eager，单条无 padding；发现 fused
+linear/conv/RMSNorm 扩展实际启用即在模型加载前报错，不卸载或替换 vendor 库。
+`requirements_gpu.txt` 只列文本 loader 依赖，不替换镜像 Torch/CUDA。
+
+顺序为：真实 loading_info/32层绑定；短合成题最多128-token原生 `model.generate`；
+独立采集手写循环与每个原生step的raw logits/greedy IDs比较；语义Panswer anchor的
+cache-aligned replay；四相位start10..13的K1/step1、K2/step0.5及两步连续decode。
+缓存oracle直接在首次物理遍历、adapter rollback前克隆，不调用被测snapshot原语；
+逐步记录KV/conv/recurrent差异、初始化、逻辑长度、真实每层调用次数。
+容差预先固定atol=0.02、rtol=0.02，argmax须一致，不在看结果后放宽。
+Panswer缺失保留为missing；engineering replay不能代替语义闭合，summary返回非零。
+
+校准366条只读prompt经实际tokenizer测得111–1914 tokens、P95=1250。每benchmark
+最短/最长共8条代表在inputs_v3；真实测量只取全局111与1914两条，分别最多128新token，
+记录P0、必要的语义replay、计时/吞吐/峰值显存。未实现8192生成cache的上尾需求，
+不外推formal packing，不把prompt长度当生成长度或GPU实测。
+
+单卡H20 96GB为资源提案，历史官方quake Torch2.10/CUDA12.8镜像配置有据，但实时
+额度、当前镜像列表/可拉取性和实装Python/依赖未闭合。预算提案含加载与运行约15–25分钟，
+单次上限<0.5 GPU-hour；环境安装/容器初始化另有平台耗时，实际计费不能由本地计时确认。
+exact补充前不上传、不push、不提交。包根entry.py为短平台入口，调用同一run_bounded。
 
 Gate A 不运行正式推理、选窗、outcome 或评分，不声明真实4B/GPU路径通过。

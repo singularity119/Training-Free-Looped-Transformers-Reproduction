@@ -119,6 +119,7 @@ class RawBoundaryProbe:
                 entropy = -(p * logp).sum(dim=-1)
                 kl = (p * (logp - logp[-1])).sum(dim=-1)
             return output, {"entropy": entropy.cpu(), "kl_to_final": kl.cpu(),
+                            "projection_max_abs": float((logits[-1].float() - native.float()).abs().max()),
                             "native_logits": native.cpu(), "raw_boundaries": boundaries}
         finally:
             for handle in handles:
@@ -141,7 +142,7 @@ def _reset_native_state(model):
 
 
 def generate_native_with_p0(model, probe, input_ids, attention_mask, *,
-                            max_new_tokens, eos_token_ids, **tolerances):
+                            max_new_tokens, eos_token_ids, step_observer=None, **tolerances):
     """Greedy native generation, direct P0 and original generated IDs.
 
     Cache is fresh per call and no loop adapter may be active. Generation uses
@@ -158,6 +159,8 @@ def generate_native_with_p0(model, probe, input_ids, attention_mask, *,
             last_attention_valid(attention_mask), **tolerances)
         generated, mask = [], attention_mask
         for _ in range(max_new_tokens):
+            if step_observer is not None:
+                step_observer(len(generated), output.logits[:, -1])
             token = int(output.logits[0, -1].argmax())
             generated.append(token)
             if token in eos_token_ids:

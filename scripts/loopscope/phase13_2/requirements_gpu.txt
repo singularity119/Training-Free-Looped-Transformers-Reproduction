@@ -1,0 +1,6 @@
+# No torch/CUDA/vendor kernel replacements. Check actual versions before load.
+transformers==5.3.0
+numpy==2.4.3
+tokenizers==0.22.2
+huggingface_hub==1.33.0
+safetensors==0.8.0
