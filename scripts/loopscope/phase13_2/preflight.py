@@ -14,6 +14,21 @@ def write_json(path, value):
         handle.write("\n")
 
 
+def select_native_linear_kernels(implementation):
+    """Select the pinned implementation's existing torch dispatch before construction.
+
+    Vendor packages remain installed; this process explicitly uses the frozen
+    native path regardless of optional kernels bundled into the official image.
+    """
+    names = ("causal_conv1d_fn", "causal_conv1d_update", "chunk_gated_delta_rule",
+             "fused_recurrent_gated_delta_rule", "FusedRMSNormGated")
+    before = {name: getattr(implementation, name) is not None for name in names}
+    for name in names:
+        setattr(implementation, name, None)
+    implementation.is_fast_path_available = False
+    return before
+
+
 def render(tokenizer, text, device):
     # Transformers 5.3 defaults to BatchEncoding, not a tensor.
     return tokenizer.apply_chat_template(
@@ -92,7 +107,9 @@ def run(args):
     started = time.monotonic()
     optional = ("causal_conv1d_fn", "causal_conv1d_update", "chunk_gated_delta_rule",
                 "fused_recurrent_gated_delta_rule", "FusedRMSNormGated")
-    runtime = {"python": platform.python_version(), "torch": torch.__version__,
+    available_fused = select_native_linear_kernels(implementation)
+    runtime = {"available_fused_functions_before_selection": available_fused,
+        "kernel_policy": "explicit native torch dispatch; vendor packages unchanged", "python": platform.python_version(), "torch": torch.__version__,
         "transformers": transformers.__version__, "cuda": torch.version.cuda,
         "visible_gpu_count": torch.cuda.device_count(),
         "optional_fused_functions": {name: getattr(implementation, name) is not None for name in optional},

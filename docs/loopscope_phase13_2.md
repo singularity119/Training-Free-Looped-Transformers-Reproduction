@@ -128,3 +128,5 @@ Panswer缺失保留为missing；engineering replay不能代替语义闭合，sum
 exact补充前不上传、不push、不提交。包根entry.py为短平台入口，调用同一run_bounded。
 
 Gate A 不运行正式推理、选窗、outcome 或评分，不声明真实4B/GPU路径通过。
+
+Gate B明确在模型构造前选择Transformers5.3.0已有的native torch linear dispatch：记录镜像原有可选fused符号，再将本进程五个可选符号设None并关闭fast-path标志；不卸载或修改镜像包。构造后数值验证仍使用原容差。
