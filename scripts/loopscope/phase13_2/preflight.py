@@ -5,6 +5,7 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 import platform
+import os
 import time
 
 
@@ -132,7 +133,9 @@ def run(args):
         "visible_gpu_count": torch.cuda.device_count(),
         "optional_fused_functions": {name: getattr(implementation, name) is not None for name in optional},
         "checkpoint": str(args.checkpoint), "atol": args.atol, "rtol": args.rtol,
-        "dtype": "bfloat16", "attention": "eager", "requested_gpu_count": 1}
+        "dtype": "bfloat16", "attention": "eager", "requested_gpu_count": int(os.environ.get("P132_ALLOCATED_GPUS", "1")),
+        "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+        "platform_cuda_visible_devices": os.environ.get("P132_PLATFORM_CUDA_VISIBLE_DEVICES")}
     if torch.cuda.is_available():
         runtime.update(gpu=torch.cuda.get_device_name(),
                        total_memory_bytes=torch.cuda.get_device_properties(0).total_memory)

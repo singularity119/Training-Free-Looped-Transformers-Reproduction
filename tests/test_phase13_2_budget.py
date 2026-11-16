@@ -83,3 +83,20 @@ def test_timeout_terminates_owned_group_and_never_claims_platform_release(tmp_pa
     assert signals == [(12345, module.signal.SIGTERM), (12345, module.signal.SIGKILL)]
     launch = json.loads((tmp_path / "attempt/launch.json").read_text())
     assert launch["install_included"] and not launch["platform_allocation_bound"]
+
+
+def test_four_gpu_entry_maps_first_platform_device_without_distributed_work(monkeypatch):
+    module = load("cloud_entry")
+    monkeypatch.setattr(sys, "argv", ["entry", "--checkpoint", "/model", "--attempt-dir", "/unused", "--deadline-unix", "1", "--allocated-gpus", "4", "--kernel-policy", "fused"])
+    for key in ("RANK", "LOCAL_RANK", "OMPI_COMM_WORLD_RANK"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "3,4,5,6")
+    calls = []
+    monkeypatch.setattr(module.subprocess, "call", lambda cmd, env: calls.append((cmd, env)) or 0)
+    assert module.main() == 0
+    assert calls[0][1]["CUDA_VISIBLE_DEVICES"] == "3"
+    assert calls[0][1]["P132_ALLOCATED_GPUS"] == "4"
+    assert calls[0][0][-2:] == ["--kernel-policy", "fused"]
+    monkeypatch.setenv("LOCAL_RANK", "1")
+    assert module.main() == 0
+    assert len(calls) == 1

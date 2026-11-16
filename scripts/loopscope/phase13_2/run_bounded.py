@@ -44,7 +44,10 @@ def main():
                "submission_deadline_unix": args.deadline_unix,
                "termination_grace_seconds": 5, "install_included": True,
                "platform_allocation_bound": False,
-               "requested_gpu_count": 1, "submission_performed": False}
+               "requested_gpu_count": int(os.environ.get("P132_ALLOCATED_GPUS", "1")),
+               "worker_gpu_count": 1, "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+               "platform_cuda_visible_devices": os.environ.get("P132_PLATFORM_CUDA_VISIBLE_DEVICES"),
+               "submission_performed": False}
     with (args.attempt_dir / "launch.json").open("x") as handle:
         json.dump(receipt, handle, indent=2)
     if timeout <= 0:

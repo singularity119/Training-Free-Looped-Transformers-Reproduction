@@ -25,8 +25,10 @@ def main():
     parser.add_argument("--name-tag", choices=["pb", "pn", "pf"], default="pb")
     args = parser.parse_args()
     config = json.loads((args.root / "submission_base.json").read_text())
-    if (config["gpu_type"], config["train_node_num"]) != ("A100", 1) or "quota_project" in config:
-        raise ValueError("single A100 small pool requires quota_project omitted")
+    small = (config["gpu_type"], config["train_node_num"]) == ("A100", 1) and "quota_project" not in config
+    large = (config["gpu_type"], config["train_node_num"], config.get("quota_project")) == ("A100-4x", 4, "a100_agi_large_16")
+    if not (small or large):
+        raise ValueError("outside authorized A100 single-small or four-large allocation")
     common = json.loads(config.get("common_config", "{}"))
     if any(key in common for key in ("quota_project", "quotaProject", "projectName")):
         raise ValueError("do not inject an equivalent quota field into common_config")
