@@ -1,0 +1,71 @@
+"""CPU checks of application deadline and dependency installation boundaries."""
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts/loopscope/phase13_2"
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS / (name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_deadline_reduces_budget_after_queue_or_init():
+    remaining = load("run_bounded").remaining_timeout
+    assert remaining(2500, 1000) == 1440
+    assert remaining(2500, 2200) == 295
+    assert remaining(2500, 2498) == 0
+    assert remaining(2500, 2600) == 0
+
+
+def test_expired_entry_starts_no_pip_or_model(tmp_path):
+    result = subprocess.run([sys.executable, str(SCRIPTS / "run_bounded.py"),
+        "--checkpoint", "/does/not/exist", "--representatives", "/does/not/exist",
+        "--attempt-dir", str(tmp_path / "attempt"), "--deadline-unix", "1"],
+        capture_output=True, text=True, timeout=10)
+    assert result.returncode == 124
+    state = json.loads((tmp_path / "attempt/process_exit.json").read_text())
+    assert state["child_started"] is False
+    assert not (tmp_path / "attempt/deps").exists()
+
+
+def test_installer_uses_overlay_without_dependency_resolution(tmp_path):
+    command = load("bootstrap_env").pip_command("python", tmp_path / "deps", SCRIPTS / "requirements_gpu.txt")
+    assert command[command.index("--target") + 1] == str(tmp_path / "deps")
+    assert "--no-deps" in command and "--isolated" in command
+    assert "--only-binary=:all:" in command
+    names = {line.split("==")[0].lower().replace("_", "-")
+             for line in (SCRIPTS / "requirements_gpu.txt").read_text().splitlines()
+             if line and not line.startswith("#")}
+    assert not names.intersection({"torch", "triton", "flash-linear-attention", "causal-conv1d"})
+    assert not any(name.startswith("nvidia-") for name in names)
+
+
+def test_timeout_terminates_owned_group_and_never_claims_platform_release(tmp_path, monkeypatch):
+    module = load("run_bounded")
+    waits, signals = [], []
+    class Child:
+        pid = 12345
+        def wait(self, timeout=None):
+            waits.append(timeout)
+            if len(waits) <= 2:
+                raise subprocess.TimeoutExpired("fixture", timeout)
+            return -9
+    monkeypatch.setattr(module.subprocess, "Popen", lambda *args, **kwargs: Child())
+    monkeypatch.setattr(module.os, "killpg", lambda pid, sig: signals.append((pid, sig)))
+    monkeypatch.setattr(module.time, "time", lambda: 2200)
+    monkeypatch.setattr(sys, "argv", ["run_bounded.py", "--checkpoint", "/unused",
+        "--representatives", "/unused", "--attempt-dir", str(tmp_path / "attempt"),
+        "--deadline-unix", "2500"])
+    assert module.main() == 124
+    assert waits == [295, 5, None]
+    assert signals == [(12345, module.signal.SIGTERM), (12345, module.signal.SIGKILL)]
+    launch = json.loads((tmp_path / "attempt/launch.json").read_text())
+    assert launch["install_included"] and not launch["platform_allocation_bound"]

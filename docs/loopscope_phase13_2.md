@@ -83,14 +83,24 @@ LogiQA 经用户2026-11-16修订：官方 dev1569 原始行先剔除与正式256
 python scripts/loopscope/phase13_2/run_bounded.py \
   --checkpoint /authorized/local/Qwen3.5-4B \
   --representatives .planning/phase13_2/gate_b/inputs_v3/representatives.jsonl \
-  --attempt-dir /authorized/fresh-run/attempt01
+  --attempt-dir /authorized/fresh-run/attempt01 \
+  --deadline-unix <在提交前固定的提交时间加1500秒>
 ```
 
-当前入口在新的 attempt 目录记录命令/日志，1740 秒超时先 TERM 后 KILL，仅针对自己
-创建的子进程组，不自动重试。权重由已获权挂载提供，代码不下载或修改模型。
+当前入口在新的 attempt 目录记录命令/日志，先执行bootstrap_env依赖准备，再执行模型
+预检。两者共用min(1440秒, absolute deadline剩余时间-5秒)的程序预算；超时先TERM、
+5秒后KILL，仅针对自己创建的子进程组，不自动重试。排队/启动晚到使剩余预算缩短，
+过截止才进入时不安装、不加载。此机制不能停止尚未启动入口的Pod，也不保证平台释放时间。
+权重由已获权挂载提供，代码不下载或修改模型。
 环境固定 Torch2.10.0、Transformers5.3.0、BF16、eager，单条无 padding；发现 fused
 linear/conv/RMSNorm 扩展实际启用即在模型加载前报错，不卸载或替换 vendor 库。
-`requirements_gpu.txt` 只列文本 loader 依赖，不替换镜像 Torch/CUDA。
+平台不设置requirements_path，依赖安装唯一入口为bootstrap_env.py，在外层限时内执行
+`python -m pip --isolated install --no-deps --no-compile --only-binary=:all: --target
+<attempt>/deps --index-url https://mirrors.aliyun.com/pypi/simple/ --timeout 15 --retries 0
+-r <bundle>/scripts/loopscope/phase13_2/requirements_gpu.txt`，子步骤上限180秒。
+requirements固定A环境的Transformers默认依赖闭包；无Torch/CUDA/FLA，且no-deps阻止
+自动解析加装。新target覆层与镜像包隔离，安装前后核对Torch import origin未变。
+基础镜像Python<3.11/Torch非2.10.0直接拒绝；没有为适配镜像升级vendor栈。
 
 顺序为：真实 loading_info/32层绑定；短合成题最多128-token原生 `model.generate`；
 独立采集手写循环与每个原生step的raw logits/greedy IDs比较；语义Panswer anchor的
@@ -107,7 +117,11 @@ Panswer缺失保留为missing；engineering replay不能代替语义闭合，sum
 
 单卡H20 96GB为资源提案，历史官方quake Torch2.10/CUDA12.8镜像配置有据，但实时
 额度、当前镜像列表/可拉取性和实装Python/依赖未闭合。预算提案含加载与运行约15–25分钟，
-单次上限<0.5 GPU-hour；环境安装/容器初始化另有平台耗时，实际计费不能由本地计时确认。
+**原“单次<0.5、两次≤1GPU-hour硬上限”提案已撤回**：它漏算平台初始化和释放。
+程序入口后依赖/预检预算最多24分钟加5秒终止宽限；完整分配时间及价格须实测。
+已见客户端common_config.expireMinutes字段，但起算点/服务端释放上界未核实，
+未找到可验证停止API；不能据此宣称整次分配硬截止。更新建议先单次受监督准入、
+无自动重试，若用户要求严格资源硬上限则在平台截止/停止能力补齐前不提交。
 exact补充前不上传、不push、不提交。包根entry.py为短平台入口，调用同一run_bounded。
 
 Gate A 不运行正式推理、选窗、outcome 或评分，不声明真实4B/GPU路径通过。
