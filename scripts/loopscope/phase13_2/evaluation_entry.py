@@ -16,7 +16,7 @@ def node_binding(env):
     rank, local, world, local_world = (int(env[k]) for k in
         ("RANK", "LOCAL_RANK", "WORLD_SIZE", "LOCAL_WORLD_SIZE"))
     if world != 16 or local_world != 8 or not 0 <= rank < 16 or local != rank % 8:
-        raise ValueError("Gate E requires two eight-A100 nodes")
+        raise ValueError("Gate E requires two eight-GPU nodes")
     return rank // 8, local == 0
 
 
@@ -45,6 +45,7 @@ def worker_command(root, args, mode, output, index=0, count=1):
            "--inputs", str(root / "inputs/formal.jsonl"), "--window-start", str(args.window_start),
            "--mode", mode, "--output-dir", str(output),
            "--worker-index", str(index), "--worker-count", str(count)]
+    cmd.extend(["--gpu-model", getattr(args, "gpu_model", "A100")])
     for prior in args.prior_root:
         cmd.extend(["--prior-root", str(prior)])
     if mode == "full":
@@ -55,6 +56,7 @@ def worker_command(root, args, mode, output, index=0, count=1):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--checkpoint", type=Path, required=True)
+    p.add_argument("--gpu-model", choices=["A100", "H20"], default="A100")
     p.add_argument("--attempt-dir", type=Path, required=True)
     p.add_argument("--window-start", type=int, choices=[15, 13], required=True)
     p.add_argument("--deadline-unix", type=float, required=True)

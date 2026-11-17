@@ -26,8 +26,10 @@ def main():
     parser.add_argument("--deadline-seconds", type=int, required=True)
     args = parser.parse_args()
     config = json.loads((args.root / "submission_base.json").read_text())
-    if (config["gpu_type"], config["train_node_num"], config.get("quota_project")) != ("A100-8x-640G", 16, "a100_agi_large_16"):
-        raise ValueError("outside authorized Gate E sixteen-A100 window allocation")
+    expected = (("A100-8x-640G", 16, "a100_agi_large_16") if args.name_tag == "e1"
+                else ("H20-8x-960G", 16, "h20_agi_large_16"))
+    if (config["gpu_type"], config["train_node_num"], config.get("quota_project")) != expected:
+        raise ValueError("outside authorized Gate E window allocation")
     common = json.loads(config.get("common_config", "{}"))
     if any(key in common for key in ("quota_project", "quotaProject", "projectName")):
         raise ValueError("do not inject an equivalent quota field into common_config")

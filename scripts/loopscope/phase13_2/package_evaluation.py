@@ -20,7 +20,7 @@ def main():
         raise ValueError("dedicated branch required")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
     output.mkdir(parents=True, exist_ok=False)
-    scripts = ["evaluation_entry.py", "evaluation_worker.py", "acquisition_entry.py", "acquisition.py",
+    scripts = ["evaluation_entry.py", "evaluation_worker.py", "evaluation_setup.py", "acquisition_entry.py", "acquisition.py",
                "preflight.py", "prepare_preflight_inputs.py", "bootstrap_env.py", "requirements_gpu.txt"]
     files = {"scripts/loopscope/phase13_2/" + f: repo / "scripts/loopscope/phase13_2" / f for f in scripts}
     files.update({"entry.py": repo / "scripts/loopscope/phase13_2/evaluation_entry.py",
@@ -69,7 +69,7 @@ def main():
     record = dict(kind="GATE_E_TWO_WINDOW_PACKAGE", branch=branch, commit=commit,
         files={k: str(v) for k,v in files.items()}, target_gold_loaded=False,
         windows=[[15,19],[13,17]], pairs_per_window=38574, generation_budget=8192,
-        resource="16 A100; two eight-GPU nodes; independent batch1; measured packing",
+        resource="16 GPUs; A100 first window/H20 second window; independent batch1; device-local measured packing",
         deadline="submission outer ceiling; inner full-budget estimate from live packing probe",
         executor="01a1e770-1fbf-7452-9325-636ddff46680")
     (output / "package_manifest.json").write_text(json.dumps(record, ensure_ascii=False, indent=2)+"\n")

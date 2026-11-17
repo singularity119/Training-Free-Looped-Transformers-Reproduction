@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 import time
 
-from acquisition import setup
+from evaluation_setup import setup
 from preflight import memory, render, write_json
 
 
@@ -331,6 +331,7 @@ def run(args, trace):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--gpu-model", choices=["A100", "H20"], default="A100")
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
