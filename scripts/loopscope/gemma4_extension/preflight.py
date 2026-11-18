@@ -20,7 +20,7 @@ def write(directory, name, data):
 
 
 def close(actual, expected):
-    torch.testing.assert_close(actual, expected, atol=.02, rtol=.02)
+    torch.testing.assert_close(actual.float(), expected.float(), atol=.02, rtol=.02)
     return (actual.float() - expected.float()).abs().max().item()
 
 
