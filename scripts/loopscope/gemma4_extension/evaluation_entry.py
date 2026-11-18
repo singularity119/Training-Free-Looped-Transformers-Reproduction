@@ -24,10 +24,12 @@ def node_binding(env):
 def read_when_ready(path, failure_paths, deadline):
     while time.time() < deadline:
         for failure in failure_paths:
-            if failure.exists():
+            try:
                 state = json.loads(failure.read_text())
-                if state.get("exit_code", 0):
-                    raise RuntimeError(f"peer failed: {failure}")
+            except (FileNotFoundError, json.JSONDecodeError):
+                continue
+            if state.get("exit_code", 0):
+                raise RuntimeError(f"peer failed: {failure}")
         try:
             return json.loads(path.read_text())
         except (FileNotFoundError, json.JSONDecodeError):
@@ -63,6 +65,8 @@ def main():
     p.add_argument("--deadline-unix", type=float, required=True)
     p.add_argument("--prior-root", type=Path, action="append", default=[])
     args = p.parse_args()
+    if not math.isfinite(args.deadline_unix) or args.deadline_unix <= time.time():
+        raise ValueError("finite future absolute deadline required")
     node, leader = node_binding(os.environ)
     if not leader:
         return 0

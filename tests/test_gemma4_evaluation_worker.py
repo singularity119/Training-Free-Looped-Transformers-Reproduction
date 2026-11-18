@@ -94,3 +94,14 @@ def test_forced_steps_stash_and_shared_output_cpu(tiny_gemma, monkeypatch):
     assert report['measured_cache_tokens'] == 8
     assert report['spectral']['decode_refits'] == 0
     assert report['spectral']['bank_released']
+
+
+def test_native_greedy_matches_transformers_cpu(tiny_gemma):
+    import torch
+    ids = torch.tensor([[3, 4, 5, 6, 7, 8]])
+    with torch.inference_mode():
+        expected = tiny_gemma.generate(input_ids=ids, attention_mask=torch.ones_like(ids),
+            do_sample=False, max_new_tokens=8, eos_token_id=[1, 106, 50], pad_token_id=0,
+            suppress_tokens=None, use_cache=True)
+    actual = worker.greedy_generate(tiny_gemma, ids, max_new_tokens=8)
+    assert actual['generated_ids'] == expected[0, ids.shape[1]:].tolist()
