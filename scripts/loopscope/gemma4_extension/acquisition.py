@@ -128,7 +128,7 @@ def setup(args, binding):
         torch=torch.__version__, transformers=transformers.__version__, cuda=torch.version.cuda,
         gpu=torch.cuda.get_device_name(), total_memory_bytes=torch.cuda.get_device_properties(0).total_memory,
         visible_gpu_count=1, cuda_visible_devices=os.environ.get("CUDA_VISIBLE_DEVICES"),
-        worker_index=args.worker_index, worker_count=8, batch_size=1, dtype="bfloat16", attention="eager")
+        worker_index=args.worker_index, worker_count=args.worker_count, batch_size=1, dtype="bfloat16", attention="eager")
     write(args.output_dir / "runtime.json", runtime)
     tokenizer = transformers.AutoTokenizer.from_pretrained(args.checkpoint, local_files_only=True)
     cls = getattr(transformers, binding["loader_class"])
@@ -289,7 +289,7 @@ def run(args):
         mode=args.mode,max_new_tokens=8192,enable_thinking=False,do_sample=False,
         eos_token_id=binding["eos_token_id"],pad_token_id=0,atol=.02,rtol=.02)
     indexed = list(enumerate(rows))
-    assigned = [min(indexed,key=lambda x:(-x[1]["prompt_tokens"],x[0]))] if args.mode=="admission" else indexed[args.worker_index::8]
+    assigned = [min(indexed,key=lambda x:(-x[1]["prompt_tokens"],x[0]))] if args.mode=="admission" else indexed[args.worker_index::args.worker_count]
     completed = []
     for index,row in assigned:
         reused = row["identity"] in prior
@@ -331,8 +331,8 @@ def main():
     parser.add_argument("--mode",choices=["admission","full"],required=True)
     parser.add_argument("--prior-root",type=Path,action="append",default=[])
     args = parser.parse_args()
-    if args.worker_count != 8 or not 0 <= args.worker_index < 8:
-        raise ValueError("requires eight independent fixed shards")
+    if args.worker_count not in (8, 16) or not 0 <= args.worker_index < args.worker_count:
+        raise ValueError("requires independent fixed shards across the allocation")
     args.output_dir.mkdir(parents=True,exist_ok=False)
     (args.output_dir/"records").mkdir()
     try:

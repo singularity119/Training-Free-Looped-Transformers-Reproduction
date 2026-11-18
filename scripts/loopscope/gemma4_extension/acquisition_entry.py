@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Gemma Gate C eight-GPU supervisor, packaged at bundle root as entry.py.
+"""Gemma Gate C node supervisor, packaged at bundle root as entry.py.
 
-One GPU first establishes long-shape admission. Only then are eight independent
-batch-one workers launched. The absolute deadline bounds this process tree, not
+Node zero first establishes long-shape admission. Only then does each node launch
+eight independent batch-one workers. The absolute deadline bounds this process tree, not
 the platform allocation or release time.
 """
 import argparse
@@ -30,6 +30,29 @@ def platform_ranks(environment):
             ("RANK", "LOCAL_RANK", "OMPI_COMM_WORLD_RANK") if name in environment}
 
 
+def node_binding(environment, allocated_gpus):
+    """Lingjing starts each node leader at global rank 0 or 8, not node rank 1.
+
+    Same topology as the successful phase13_multinode_start entry. Nonleader
+    platform processes exit before touching shared output paths.
+    """
+    if allocated_gpus not in (8, 16):
+        raise ValueError("requires one or two eight-GPU nodes")
+    keys = ("RANK", "LOCAL_RANK", "WORLD_SIZE", "LOCAL_WORLD_SIZE")
+    if allocated_gpus == 8 and not any(key in environment for key in keys):
+        return 0, True
+    rank, local, world, local_world = (int(environment[key]) for key in keys)
+    if (world != allocated_gpus or local_world != 8 or not 0 <= rank < world
+            or local != rank % 8):
+        raise ValueError("platform topology differs from the requested eight-GPU nodes")
+    return rank // 8, local == 0
+
+
+def admission_root(args):
+    return (args.attempt_dir / "node-0" if getattr(args, "allocated_gpus", 8) == 16
+            else args.attempt_dir) / "admission"
+
+
 def gpu_devices(environment, actual_count):
     if actual_count != 8:
         raise RuntimeError(f"Gate C requires eight visible GPUs; observed {actual_count}")
@@ -53,19 +76,46 @@ def worker_command(root, args, *, mode, index, output_dir):
         "--checkpoint", str(args.checkpoint),
         "--calibration", str(root / "inputs/calibration.jsonl"),
         "--output-dir", str(output_dir), "--model", args.model,
-        "--worker-index", str(index), "--worker-count", "8", "--mode", mode]
+        "--worker-index", str(index), "--worker-count", str(getattr(args, "allocated_gpus", 8)), "--mode", mode]
     prior_roots = list(args.prior_root)
     if mode == "full":
-        prior_roots.append(args.attempt_dir / "admission")
+        prior_roots.append(admission_root(args))
     for prior in prior_roots:
         command.extend(["--prior-root", str(prior)])
     return command
 
 
-def worker_environment(base, device):
-    return dict(base, CUDA_VISIBLE_DEVICES=device,
+def worker_environment(base, device, allocated_gpus=8, node=0):
+    # These workers are independent single-GPU processes, not distributed ranks.
+    env = {key: value for key, value in base.items() if not key.startswith("TORCHELASTIC_")
+           and key not in {"RANK", "LOCAL_RANK", "WORLD_SIZE", "LOCAL_WORLD_SIZE", "GROUP_RANK",
+                           "ROLE_RANK", "ROLE_WORLD_SIZE", "MASTER_ADDR", "MASTER_PORT",
+                           "OMPI_COMM_WORLD_RANK", "OMPI_COMM_WORLD_LOCAL_RANK", "OMPI_COMM_WORLD_SIZE"}}
+    return dict(env, CUDA_VISIBLE_DEVICES=device,
                 G4_PLATFORM_CUDA_VISIBLE_DEVICES=base.get("CUDA_VISIBLE_DEVICES", "unset"),
-                G4_ALLOCATED_GPUS="8")
+                G4_PLATFORM_RANK=base.get("RANK", "unset"), G4_NODE_INDEX=str(node),
+                G4_ALLOCATED_GPUS=str(allocated_gpus))
+
+
+def wait_for_admission(path, node_zero_status, deadline):
+    """Bounded shared-Jindo barrier; tolerate only visibility/partial-write delay."""
+    while remaining_timeout(deadline, time.time()) > 0:
+        try:
+            admission = json.loads(path.read_text())
+        except (FileNotFoundError, json.JSONDecodeError):
+            admission = None
+        if admission is not None:
+            if admission.get("status") != "ADMISSION_COMPLETE":
+                raise RuntimeError("node zero did not close long-shape admission")
+            return admission
+        try:
+            state = json.loads(node_zero_status.read_text())
+        except (FileNotFoundError, json.JSONDecodeError):
+            state = None
+        if state is not None and state.get("exit_code", 0) != 0:
+            raise RuntimeError("node zero failed before shared admission")
+        time.sleep(2)
+    raise TimeoutError("absolute deadline waiting for node-zero admission")
 
 
 def stop_children(children):
@@ -139,13 +189,13 @@ class Supervisor:
         return [{**record, "exit_code": child.returncode} for child, record in self.attempts]
 
 
-def run(args, root, supervisor):
+def run(args, root, supervisor, node):
     admission_end = time.monotonic() + 1770
     torch_spec = importlib.util.find_spec("torch")
     base = {"python": sys.version, "torch_version": importlib.metadata.version("torch"),
             "torch_origin": None if torch_spec is None else torch_spec.origin,
             "installation_scope": "fresh /tmp overlay; vendor Torch/CUDA unchanged"}
-    write_json(args.attempt_dir / "base_environment.json", base)
+    write_json(supervisor.root / "base_environment.json", base)
     if sys.version_info < (3, 11) or base["torch_version"].split("+")[0] != "2.10.0":
         raise RuntimeError("requires image Python>=3.11 and original Torch2.10.0")
     deps = Path(tempfile.mkdtemp(dir="/tmp", prefix="gemma4c_"))
@@ -154,7 +204,7 @@ def run(args, root, supervisor):
         "--only-binary=:all:", "--no-compile", "--target", str(deps),
         "--index-url", "https://mirrors.aliyun.com/pypi/simple/",
         "-r", str(root / "requirements.txt")]
-    write_json(args.attempt_dir / "dependency_install.json", {
+    write_json(supervisor.root / "dependency_install.json", {
         "command": command, "timeout_seconds": 180, "included_in_absolute_deadline": True,
         "local_dependency_dir": str(deps)})
     supervisor.wait_one(supervisor.launch("dependency_install", command, dict(os.environ)),
@@ -166,27 +216,32 @@ def run(args, root, supervisor):
         raise RuntimeError("dependency overlay changed Torch origin")
     import torch
     devices = gpu_devices(os.environ, torch.cuda.device_count())
-    write_json(args.attempt_dir / "gpu_visibility.json", {
+    write_json(supervisor.root / "gpu_visibility.json", {
         "actual_gpu_count": torch.cuda.device_count(), "devices": devices,
         "torch_version": torch.__version__, "cuda": torch.version.cuda})
     env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(deps), str(root / "src"))),
                TOKENIZERS_PARALLELISM="false", PYTHONUNBUFFERED="1",
                OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
-    admission_dir = args.attempt_dir / "admission"
-    command = worker_command(root, args, mode="admission", index=0, output_dir=admission_dir)
-    admission_remaining = admission_end - time.monotonic()
-    if admission_remaining <= 0:
-        raise TimeoutError("installation consumed the long-shape admission budget")
-    supervisor.wait_one(supervisor.launch("admission", command,
-        worker_environment(env, devices[0])), admission_remaining)
-    admission = json.loads((admission_dir / "admission.json").read_text())
-    if admission.get("status") != "ADMISSION_COMPLETE":
-        raise RuntimeError("worker did not close long-shape admission")
+    admission_dir = admission_root(args)
+    if node == 0:
+        command = worker_command(root, args, mode="admission", index=0, output_dir=admission_dir)
+        admission_remaining = admission_end - time.monotonic()
+        if admission_remaining <= 0:
+            raise TimeoutError("installation consumed the long-shape admission budget")
+        supervisor.wait_one(supervisor.launch("admission", command,
+            worker_environment(env, devices[0], args.allocated_gpus, node)), admission_remaining)
+    wait_for_admission(admission_dir / "admission.json", admission_dir.parent / "status.json",
+                       args.deadline_unix)
+    write_json(supervisor.root / "admission_barrier.json", {
+        "status": "SHARED_ADMISSION_OBSERVED", "source": str(admission_dir / "admission.json"),
+        "node_index": node, "observed_unix": time.time()})
     workers = []
-    for index, device in enumerate(devices):
+    for local_index, device in enumerate(devices):
+        index = node * 8 + local_index
         command = worker_command(root, args, mode="full", index=index,
-                                 output_dir=args.attempt_dir / "workers" / str(index))
-        workers.append(supervisor.launch(f"worker_{index}", command, worker_environment(env, device)))
+                                 output_dir=supervisor.root / "workers" / str(index))
+        workers.append(supervisor.launch(f"worker_{index}", command,
+            worker_environment(env, device, args.allocated_gpus, node)))
     supervisor.wait_all(workers)
 
 
@@ -196,21 +251,29 @@ def main():
     parser.add_argument("--attempt-dir", type=Path, required=True)
     parser.add_argument("--model", choices=["e4b"], required=True)
     parser.add_argument("--deadline-unix", type=float, required=True)
+    parser.add_argument("--allocated-gpus", type=int, choices=[8, 16], default=16)
     parser.add_argument("--prior-root", type=Path, action="append", default=[])
     args = parser.parse_args()
     ranks = platform_ranks(os.environ)
-    if any(rank > 0 for rank in ranks.values()):
-        print("Gate C supervisor runs only on platform rank zero", ranks)
+    node, leader = node_binding(os.environ, args.allocated_gpus)
+    if not leader:
+        print("Gate C supervisor runs only on each node's local rank zero", ranks)
         return 0
-    args.attempt_dir.mkdir(parents=True, exist_ok=False)
+    node_root = args.attempt_dir / f"node-{node}" if args.allocated_gpus == 16 else args.attempt_dir
+    node_root.mkdir(parents=True, exist_ok=False)
     root = Path(__file__).resolve().parent
     started = time.monotonic()
-    supervisor = Supervisor(args.attempt_dir, args.deadline_unix)
-    write_json(args.attempt_dir / "launch.json", {
+    supervisor = Supervisor(node_root, args.deadline_unix)
+    write_json(node_root / "launch.json", {
         "model": args.model, "attention_backend": "eager",
         "checkpoint": str(args.checkpoint),
         "deadline_unix": args.deadline_unix, "ranks": ranks,
-        "requested_gpu_count": 8, "workers_after_admission": 8,
+        "requested_gpu_count": args.allocated_gpus, "node_gpu_count": 8,
+        "node_index": node, "hostname": os.uname().nodename,
+        "workers_after_admission": args.allocated_gpus,
+        "worker_indices": list(range(node * 8, (node + 1) * 8)),
+        "platform_environment": {key: os.environ.get(key) for key in
+            ("RANK", "LOCAL_RANK", "WORLD_SIZE", "LOCAL_WORLD_SIZE", "CUDA_VISIBLE_DEVICES")},
         "batch_size": 1, "same_gpu_packing": 1,
         "platform_allocation_bound": False, "prior_roots": [str(p) for p in args.prior_root]})
     def interrupted(signum, frame):
@@ -221,7 +284,7 @@ def main():
     try:
         if remaining_timeout(args.deadline_unix, time.time()) <= 0:
             raise TimeoutError("entry deadline already expired; no installation/model work")
-        run(args, root, supervisor)
+        run(args, root, supervisor, node)
         status.update(status="WORKERS_COMPLETE", exit_code=0)
     except BaseException as error:
         status.update(error_type=type(error).__name__, error=str(error),
@@ -231,7 +294,8 @@ def main():
             signal.signal(signum, signal.SIG_IGN)
         status.update(children=supervisor.close(), elapsed_seconds=time.monotonic() - started,
                       platform_release_verified=False, result_validation="executor_readback_required")
-        write_json(args.attempt_dir / "status.json", status)
+        status["node_index"] = node
+        write_json(node_root / "status.json", status)
     return status["exit_code"]
 
 
