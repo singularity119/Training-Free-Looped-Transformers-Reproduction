@@ -1,0 +1,28 @@
+{
+  "group": "SP",
+  "gpu_type": "A100-8x-640G",
+  "train_node_num": 8,
+  "quota_project": "a100_agi_large_32",
+  "packing_cap": 4,
+  "max_new_tokens": 8192,
+  "model_dir": "/jindofs_temp/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507",
+  "checkpoint_dir": "/jindofs_temp/users/557030/tflt/phase14/train/gate_c/c8_epoch_sp_adam8/formal_full_sp_epoch1/checkpoint",
+  "gpqa_pool": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d3_sp_precision_20261108/instruct-pool.json",
+  "output_dir": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d3_sp_precision_20261108/sp/output",
+  "attempt_id": "formal1",
+  "source_commit": "014cb577e387fde976bf9b649d066f3577686c9b",
+  "code_root": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d3_sp_precision_20261108/sp/code",
+  "bootstrap_evidence_dir": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d3_sp_precision_20261108/sp/bootstrap",
+  "runtime_dir": "/tmp/phase14-gpqa-sp-20261108011827",
+  "base_python": "bootstrap_interpreter",
+  "wall_seconds": 604800,
+  "preflight_wall_seconds": 1700,
+  "preflight_only": false,
+  "score_panel": {
+    "ce_root": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d1_20261108/ce/output",
+    "sp_root": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d3_sp_precision_20261108/sp/output",
+    "frob_root": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d1_20261108/frob/output",
+    "gold": "/jindofs_temp/users/557030/tflt/phase11/d11/20261021T185735Z/inputs/formal/sealed/gpqa_main-gold.jsonl",
+    "output": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d3_sp_precision_20261108/sp/scoring"
+  }
+}

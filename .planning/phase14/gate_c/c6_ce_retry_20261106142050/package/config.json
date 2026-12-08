@@ -1,0 +1,49 @@
+{
+  "run_id": "c6_ce_retry_20261106142050",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 8,
+  "compute_timeout_seconds": 7200,
+  "scopes": [
+    "FULL"
+  ],
+  "description": "LoopScope FULL CE单任务逐档测试每卡4/8/16，总batch256，GPU分片FP32 AdamW；比较全卡自然批利用率、吞吐和4352长批显存，按余量升级。替代c5单档探针。 本次按原配置重提C6短测，独立输出。",
+  "mode": "distributed",
+  "job_alias": "msprobe_qwen4b_v1_ce_gpuadam4to16",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "gpu_adam_mb4",
+      "mode": "gpu_adam_probe",
+      "shape": "natural",
+      "scope": "FULL",
+      "loss": "CE",
+      "microbatch": 4,
+      "accumulation": 4,
+      "lr": 1e-05,
+      "beta": 0
+    },
+    {
+      "name": "gpu_adam_mb8",
+      "mode": "gpu_adam_probe",
+      "shape": "natural",
+      "scope": "FULL",
+      "loss": "CE",
+      "microbatch": 8,
+      "accumulation": 2,
+      "lr": 1e-05,
+      "beta": 0
+    },
+    {
+      "name": "gpu_adam_mb16",
+      "mode": "gpu_adam_probe",
+      "shape": "natural",
+      "scope": "FULL",
+      "loss": "CE",
+      "microbatch": 16,
+      "accumulation": 1,
+      "lr": 1e-05,
+      "beta": 0
+    }
+  ],
+  "gate": "c"
+}

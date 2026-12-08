@@ -1,0 +1,8 @@
+{
+  "task": 5007747,
+  "image_address": "hub.docker.alibaba-inc.com/cro-aispace/quake:torch-2.10-cuda128-cudnn9-rocky9-train-v2.0-20260820",
+  "model_task_desc": "LoopScope五基准CPU盲封存重提：修复PyTorch隐式导入与512MiB地址空间冲突，固定Python哈希种子并增加工程失败阻断；同镜像预检通过，复用全部17035 raw，CPU-8六并行，不推理不评分，旧失败产物保留。",
+  "gpu_type": "CPU-8",
+  "scheduler_status": "NEW",
+  "verified": "platform visible task detail; exact match"
+}

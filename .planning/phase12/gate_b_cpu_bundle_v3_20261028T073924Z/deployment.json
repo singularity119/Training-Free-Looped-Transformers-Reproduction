@@ -1,0 +1,104 @@
+[
+  {
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v3_20261028T073924Z/start.py",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v3_20261028T073924Z/start.py",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "10"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v3_20261028T073924Z/payload.tar.gz",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v3_20261028T073924Z/payload.tar.gz",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "10"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v3_20261028T073924Z/submission.json",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v3_20261028T073924Z/submission.json",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "10"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v3_20261028T073924Z/repair_scope.json",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v3_20261028T073924Z/repair_scope.json",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "10"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v3_20261028T073924Z/start.py",
+      ".planning/phase12/gate_b_cpu_bundle_v3_20261028T073924Z/readback_start.py",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "10"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v3_20261028T073924Z/payload.tar.gz",
+      ".planning/phase12/gate_b_cpu_bundle_v3_20261028T073924Z/readback_payload.tar.gz",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "10"
+    ],
+    "exit_code": 0
+  }
+]

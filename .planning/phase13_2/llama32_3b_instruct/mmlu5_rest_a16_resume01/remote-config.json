@@ -1,0 +1,181 @@
+{
+  "mode": "formal",
+  "cards": 8,
+  "packing": 1,
+  "root": "/jindofs_temp/users/557030/tflt/l32m5r16a01",
+  "output": "/jindofs_temp/users/557030/tflt/l32m5r16a01/output",
+  "model_dir": "/jindofs_temp/users/557030/tflt/frozen_ckpts/meta-llama/Llama-3.2-3B-Instruct",
+  "cells": [
+    {
+      "group_id": "Native",
+      "policy": "native",
+      "k": 1
+    },
+    {
+      "group_id": "Loop_K2",
+      "policy": "loop",
+      "k": 2
+    },
+    {
+      "group_id": "Loop_K3",
+      "policy": "loop",
+      "k": 3
+    },
+    {
+      "group_id": "sfa_fixed_t0_m1_l1.0",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 1,
+      "strength": 1.0,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m2_l1.0",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 2,
+      "strength": 1.0,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m2_l1.0",
+      "policy": "current_t",
+      "k": 2,
+      "m": 2,
+      "strength": 1.0,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m1_l1.0",
+      "policy": "current_t",
+      "k": 2,
+      "m": 1,
+      "strength": 1.0,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m1_l0.1",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 1,
+      "strength": 0.1,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m1_l0.5",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 1,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m1_l0.9",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 1,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m2_l0.1",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 2,
+      "strength": 0.1,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m2_l0.5",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 2,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m2_l0.9",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 2,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m1_l0.1",
+      "policy": "current_t",
+      "k": 2,
+      "m": 1,
+      "strength": 0.1,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m1_l0.5",
+      "policy": "current_t",
+      "k": 2,
+      "m": 1,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m1_l0.9",
+      "policy": "current_t",
+      "k": 2,
+      "m": 1,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m2_l0.1",
+      "policy": "current_t",
+      "k": 2,
+      "m": 2,
+      "strength": 0.1,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m2_l0.5",
+      "policy": "current_t",
+      "k": 2,
+      "m": 2,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m2_l0.9",
+      "policy": "current_t",
+      "k": 2,
+      "m": 2,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    }
+  ],
+  "windows": [
+    [
+      15,
+      19
+    ],
+    [
+      12,
+      16
+    ]
+  ],
+  "shots": 5,
+  "target_count": 13614,
+  "logical_results": 517332,
+  "resume_sources": [
+    {
+      "root": "/jindofs_temp/users/557030/tflt/l32m5rest01",
+      "ranks": 8
+    },
+    {
+      "root": "/jindofs_temp/users/557030/tflt/l32m5r4p01",
+      "ranks": 4
+    },
+    {
+      "root": "/jindofs_temp/users/557030/tflt/l32m5r32a01",
+      "ranks": 8
+    }
+  ]
+}
+0.197312(s) elapsed

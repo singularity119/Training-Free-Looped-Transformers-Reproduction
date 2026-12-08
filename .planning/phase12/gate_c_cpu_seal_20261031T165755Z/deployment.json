@@ -1,0 +1,7 @@
+{
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_c/cpu_seal_20261031T165755Z/",
+  "entry_config_sources_readback": "EXACT_MATCH",
+  "raw_records": 17035,
+  "source_aggregates": 34,
+  "target_gold_loaded": false
+}

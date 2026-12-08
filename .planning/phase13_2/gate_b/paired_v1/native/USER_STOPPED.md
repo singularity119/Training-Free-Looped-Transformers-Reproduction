@@ -1,0 +1,1 @@
+User explicitly confirmed manual termination. Live query STOPPED, trainingStartTime and trainingEndTime null. Not a code failure. New allocation explicitly authorized: a100_agi_large_16, 4 A100 per policy.

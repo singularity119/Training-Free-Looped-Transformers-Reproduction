@@ -1,0 +1,6 @@
+{
+  "run_id": "b_cpu1_20261104T182500Z",
+  "cpu_sku": "CPU-32",
+  "code_oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase14/gate_b/b_cpu1_20261104T182500Z",
+  "data_root": "/jindofs_temp/users/557030/tflt/phase14/data/a5_jinja_20261104T165600Z"
+}

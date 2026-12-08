@@ -1,0 +1,5 @@
+# Gate C packing continuation
+
+Executor 01a19b92-06a7-77c0-8653-d58f961f6915; planning 01a19b71-a6dc-7bb1-aaba-c3e385861a4c. Observe exact receipt in active.json, probe 1800s including queue. Terminal pauses cloud observation, resumes executor, waits for ack. No resubmission by monitor. If relay unavailable report AUTOMATION_RELAY_REQUIRED to planning.
+
+On completion independently read back four formal records, env, summary and completion; verify coverage with phase13_coverage.py, original8192, runtime/diagnostics, same A10080GB and memory/throughput. Combine with canary1 four successful pairs; preflight excluded. Choose bounded packing for remaining3832 pairs using direct capacity/time evidence and fresh resource snapshot. Same revision/runtime/science; no gold. Report resource estimate to planning before formal full submission. Failure preserve and repair within handoff; no blind retries or user-stop revival. Verify old monitor PID/lock stopped before replacement. Host sleep pauses checks; no reboot persistence.

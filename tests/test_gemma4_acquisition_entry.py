@@ -2,6 +2,8 @@ import argparse
 import importlib.util
 from pathlib import Path
 import unittest
+import json
+import tempfile
 from unittest.mock import Mock, patch
 
 
@@ -28,6 +30,23 @@ class AcquisitionEntryTests(unittest.TestCase):
         self.assertEqual(entry.platform_ranks({"RANK": "0", "LOCAL_RANK": "0"}),
                          {"RANK": 0, "LOCAL_RANK": 0})
         self.assertTrue(any(x > 0 for x in entry.platform_ranks({"RANK": "1"}).values()))
+
+    def test_two_node_platform_leaders(self):
+        for rank in range(16):
+            env = dict(RANK=str(rank), LOCAL_RANK=str(rank % 8), WORLD_SIZE="16", LOCAL_WORLD_SIZE="8")
+            self.assertEqual(entry.node_binding(env, 16), (rank // 8, rank in (0, 8)))
+        with self.assertRaises(ValueError):
+            entry.node_binding(dict(RANK="1", LOCAL_RANK="0", WORLD_SIZE="16", LOCAL_WORLD_SIZE="8"), 16)
+        self.assertEqual(entry.node_binding({}, 8), (0, True))
+
+    def test_independent_workers_drop_distributed_environment(self):
+        env = entry.worker_environment(dict(RANK="8", LOCAL_RANK="0", WORLD_SIZE="16",
+            LOCAL_WORLD_SIZE="8", MASTER_ADDR="host", TORCHELASTIC_RUN_ID="run", CUDA_VISIBLE_DEVICES="0,1,2,3,4,5,6,7"), "3", 16, 1)
+        self.assertEqual(env["G4_ALLOCATED_GPUS"], "16")
+        self.assertEqual(env["G4_PLATFORM_RANK"], "8")
+        self.assertEqual(env["G4_NODE_INDEX"], "1")
+        for key in ("RANK", "LOCAL_RANK", "WORLD_SIZE", "MASTER_ADDR", "TORCHELASTIC_RUN_ID"):
+            self.assertNotIn(key, env)
 
     def test_deadline_not_bounded_by_old_preflight_25_minutes(self):
         self.assertEqual(entry.remaining_timeout(40000, 1000), 38995)
@@ -63,6 +82,32 @@ class AcquisitionEntryTests(unittest.TestCase):
                 supervisor.wait_all([failed, healthy])
         self.assertEqual(healthy.poll.call_count, 2)
         sleep.assert_called_once_with(1)
+
+    def test_global_worker_indices_and_shared_admission(self):
+        args = argparse.Namespace(checkpoint=Path("/model"), model="e4b", allocated_gpus=16,
+            attempt_dir=Path("/attempt"), prior_root=[])
+        indices = []
+        for node in (0, 1):
+            for local in range(8):
+                command = entry.worker_command(Path("/bundle"), args, mode="full", index=node*8+local,
+                    output_dir=Path(f"/attempt/node-{node}/workers/{node*8+local}"))
+                self.assertEqual(command[command.index("--worker-count")+1], "16")
+                self.assertEqual(command[-2:], ["--prior-root", "/attempt/node-0/admission"])
+                indices.append(int(command[command.index("--worker-index")+1]))
+        self.assertEqual(indices, list(range(16)))
+
+    def test_shared_admission_barrier_success_and_peer_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            admission, status = root / "admission.json", root / "status.json"
+            with patch.object(entry.time, "time", return_value=1000):
+                status.write_text(json.dumps({"exit_code": 1}))
+                with self.assertRaisesRegex(RuntimeError, "node zero failed"):
+                    entry.wait_for_admission(admission, status, 2000)
+                admission.write_text(json.dumps({"status": "ADMISSION_COMPLETE"}))
+                self.assertEqual(entry.wait_for_admission(admission, status, 2000)["status"], "ADMISSION_COMPLETE")
+                with self.assertRaises(TimeoutError):
+                    entry.wait_for_admission(admission, status, 1000)
 
 
 if __name__ == "__main__":

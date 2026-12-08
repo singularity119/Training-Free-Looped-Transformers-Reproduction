@@ -1,0 +1,15 @@
+{
+  "objects": {
+    "runtime.tar.gz": {
+      "oss": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/ppu1519/20261125141737/runtime.tar.gz",
+      "sha256": "1818f8445bf562414bc50384cb734bc8c3cb3f51c61bc0119666820558cc9070"
+    },
+    "boot.py": {
+      "oss": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/ppu1519/20261125141737/boot.py",
+      "sha256": "4401bb69859493d3348919f47d531b90c8f6e7eecfe0b0b9838eb8db375d982a"
+    }
+  },
+  "source_branch": "hxt-tflt",
+  "branch_sha": "c5aae933dcf4e47649cb9486562c30a30e16a538",
+  "output": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/ppu1519/20261125141737/output"
+}

@@ -1,0 +1,12 @@
+# Successful package comparison — formal3 retained
+
+User requested reuse of the previous successful submission package with minimal changes. Comparison on 2026-11-04 used `gpqa_full/expand_20261103T024500Z/repair8_r3`: task5018957/job4445874, recorded COMPLETED with RAW_AND_BLIND_EXTRACTION_COMPLETE, 8 GPUs, packing6, 48 workers. This is evidence for its orchestration, not proof of the new cu121/18-group run.
+
+- Old `start.py:187–206` uses LOCAL_RANK0 as the only coordinator and checks single-node world size. Current formal3 `package/bootstrap.py` already adopts that mechanism after formal1 failed. No additional launcher rewrite is needed.
+- Formal2 failed before generation because `str.splitlines()` split valid U+2028 characters inside JSON strings. Formal3 worker now iterates actual file lines; the existing regression verified 448 records with unchanged text/token content. Old input representation did not exercise this new JSONL parser.
+- Both actual model-loading paths use the existing OSS model with AutoModelForCausalLM, BF16, `.to('cuda').eval()`. Old trust_remote_code is not a demonstrated requirement for native Qwen3.
+- Old CUDA_VISIBLE_DEVICES token mapping is more portable than numeric indices. Formal2 startup records CUDA_VISIBLE_DEVICES=null with eight GPUs, so no observed current blocker warrants changing the submitted package.
+- Preserve current regular-file staging and isolated cu121. Copying the old package wholesale would also import its cu128/global environment, Python tar extraction assumption, six-group routing and old prompt. These are not the requested minimal scientific changes.
+- Process cleanup differs coherently: old workers own separate process groups; current workers share the coordinator group, which bootstrap terminates on failure. Do not copy one side of the old process-group scheme in isolation.
+
+Decision: retain submitted formal3, task5025974/job4451458. No cloud files changed, cancellation, duplicate submission or further code rewrite for this comparison. At 2026-11-04T09:27:58Z the bounded live query returned NEW with trainingStartTime=null; no current GPU model-load or generation evidence. Sole monitor PID21361 remains active with its process identity and exclusive lock verified; interval600 seconds. Continue the existing Gate F collection and exception/completion route. Future necessary repairs should start from the proven orchestration and remain minimal; do not replace the frozen 18-group implementation or science.

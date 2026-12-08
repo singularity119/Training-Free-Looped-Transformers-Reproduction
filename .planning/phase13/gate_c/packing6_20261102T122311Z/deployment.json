@@ -1,0 +1,55 @@
+{
+  "attempt": "packing6_20261102T122311Z",
+  "source_commit": "bf308cecf7551a66615523d5b446416d57549d9b",
+  "local_root": "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase13/gate_c/packing6_20261102T122311Z",
+  "cloud_root": "/jindofs_temp/users/557030/tflt/phase13/gate_c/packing6_20261102T122311Z",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase13/gate_c/packing6_20261102T122311Z",
+  "mode": "formal_retainable_capacity_canary",
+  "expected_pairs": 24,
+  "selection_rule": "four longest remaining GPQA inputs excluding completed88; input-only task/length selection; all six arms",
+  "selected_inputs": [
+    {
+      "panel_index": 57,
+      "identity": "github:idavidrein/gpqa@56686c06f5e19865c153de0fdb11be3890014df7:dataset/gpqa_main.csv:218",
+      "stratum": "gpqa_main",
+      "detailed_diagnostic": false,
+      "prompt_token_length": 810
+    },
+    {
+      "panel_index": 82,
+      "identity": "github:idavidrein/gpqa@56686c06f5e19865c153de0fdb11be3890014df7:dataset/gpqa_main.csv:320",
+      "stratum": "gpqa_main",
+      "detailed_diagnostic": false,
+      "prompt_token_length": 622
+    },
+    {
+      "panel_index": 52,
+      "identity": "github:idavidrein/gpqa@56686c06f5e19865c153de0fdb11be3890014df7:dataset/gpqa_main.csv:202",
+      "stratum": "gpqa_main",
+      "detailed_diagnostic": false,
+      "prompt_token_length": 561
+    },
+    {
+      "panel_index": 10,
+      "identity": "github:idavidrein/gpqa@56686c06f5e19865c153de0fdb11be3890014df7:dataset/gpqa_main.csv:50",
+      "stratum": "gpqa_main",
+      "detailed_diagnostic": false,
+      "prompt_token_length": 548
+    }
+  ],
+  "prior_valid_pairs": 8,
+  "estimated_minutes": [
+    30,
+    45
+  ],
+  "estimated_gpu_hours": [
+    2,
+    3
+  ],
+  "program_gpu_hours_cap": 6,
+  "allocated_gpus": 4,
+  "packing": 6,
+  "quota_project": "a100_agi_large_32",
+  "resource_snapshot": "FBI20:18 a100_agi_large_32 free24; refresh before submit",
+  "user_steering": "尽量吃满显存在不oom的前提下"
+}

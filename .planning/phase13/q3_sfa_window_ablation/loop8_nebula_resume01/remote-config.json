@@ -1,0 +1,108 @@
+{
+  "mode": "formal",
+  "cards": 8,
+  "packing": 5,
+  "root": "/data/oss_bucket_0/deltalake/other_sample/users/557030/tflt/q3loop8ab01r1",
+  "output": "/data/oss_bucket_0/deltalake/other_sample/users/557030/tflt/q3loop8ab01r1/output",
+  "missing_only": false,
+  "max_new_tokens": 8192,
+  "base_seed": 20261118,
+  "model_seed": 20261104,
+  "model_source": "existing_phase13_oss",
+  "model_dir": "/data/oss_bucket_0/deltalake/other_sample/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507",
+  "iteration_mode": "block",
+  "cache_strategy": "first",
+  "decode_mode": "full",
+  "target_gold_loaded": false,
+  "groups": [
+    {
+      "window": [
+        12,
+        16
+      ],
+      "config": {
+        "group_id": "LoopK2",
+        "policy": "loop",
+        "k": 2
+      }
+    },
+    {
+      "window": [
+        12,
+        16
+      ],
+      "config": {
+        "group_id": "LoopK3",
+        "policy": "loop",
+        "k": 3
+      }
+    },
+    {
+      "window": [
+        21,
+        25
+      ],
+      "config": {
+        "group_id": "LoopK2",
+        "policy": "loop",
+        "k": 2
+      }
+    },
+    {
+      "window": [
+        21,
+        25
+      ],
+      "config": {
+        "group_id": "LoopK3",
+        "policy": "loop",
+        "k": 3
+      }
+    },
+    {
+      "window": [
+        20,
+        24
+      ],
+      "config": {
+        "group_id": "LoopK2",
+        "policy": "loop",
+        "k": 2
+      }
+    },
+    {
+      "window": [
+        20,
+        24
+      ],
+      "config": {
+        "group_id": "LoopK3",
+        "policy": "loop",
+        "k": 3
+      }
+    },
+    {
+      "window": [
+        13,
+        17
+      ],
+      "config": {
+        "group_id": "LoopK2",
+        "policy": "loop",
+        "k": 2
+      }
+    },
+    {
+      "window": [
+        13,
+        17
+      ],
+      "config": {
+        "group_id": "LoopK3",
+        "policy": "loop",
+        "k": 3
+      }
+    }
+  ],
+  "prior_root": "/data/oss_bucket_0/deltalake/other_sample/users/557030/tflt/q3loop8ab01"
+}

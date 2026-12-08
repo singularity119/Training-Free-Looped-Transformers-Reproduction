@@ -1,0 +1,75 @@
+{
+  "run_id": "b30_full_dp16_mb16gb256_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 8,
+  "compute_timeout_seconds": 14400,
+  "scopes": [
+    "FULL"
+  ],
+  "description": "LoopScope Gate B FULL training preflight: user explicitly changes to DP16, microbatch16, accumulation1, global256 after mb32 OOM. Same model/data/loss/LR5e-6. Longest4352 SP two updates, CE/FROB one each; natural prefix1792 two warmup and five timed updates.",
+  "mode": "distributed",
+  "job_alias": "ms_qwen4b_v1_dp16mb16_full",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "full_sp_capacity",
+      "mode": "distributed_resource",
+      "scope": "FULL",
+      "shape": "capacity",
+      "loss": "SP",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0.2915707045978992,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    },
+    {
+      "name": "full_ce_capacity",
+      "mode": "distributed_resource",
+      "scope": "FULL",
+      "shape": "capacity",
+      "loss": "CE",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    },
+    {
+      "name": "full_frob_capacity",
+      "mode": "distributed_resource",
+      "scope": "FULL",
+      "shape": "capacity",
+      "loss": "FROB",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0.13247337533401585,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    },
+    {
+      "name": "full_sp_natural",
+      "mode": "distributed_resource",
+      "scope": "FULL",
+      "shape": "natural",
+      "loss": "SP",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0.2915707045978992,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    }
+  ]
+}

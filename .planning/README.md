@@ -1,3 +1,11 @@
+> 2026-11-24：[第十五阶段 LoopScope-Router](phase15/router/control.md)。第十四阶段为[谱正则训练](phase14/loopscope_phase14_control.md)。
+
+> 2026-11-04：新增 [Phase14规划入口](phase14/loopscope_phase14_control.md) / [阶段计划](phase14/loopscope_phase14_plan.md) / [合同 v1](phase14/loopscope_phase14_contract_v1.md)。当前已派发 [Gate A 数据准备](phase14/loopscope_phase14_gate_a_handoff.md)，Astra/low、灵境 CPU；后续训练和评测 Gate 未授权。其他阶段仍按各自 control 管理。
+
+> 2026-11-02：新增 [Phase13控制](phase13/loopscope_phase13_control.md) / [阶段计划](phase13/loopscope_phase13_plan.md)。谱间距与联合头部局部滤波开发实验；仅当前Gate获权，不继承其他阶段资源。
+
+> 2026-10-26：新增并行独立 [Phase12控制](phase12/loopscope_phase12_control.md) / [阶段计划](phase12/loopscope_phase12_plan.md)。Phase11 D14保持其原控制与执行权；两阶段不共享资源授权。
+
 > 2026-10-20入口：[Phase11 control](phase11/loopscope_phase11_control.md)／[D8 GPQA thinking](phase11/loopscope_phase11_gate_d8_handoff.md)／[D8接续说明](../docs/loopscope_phase11_d8.md)。D7保持[原独立绑定](phase11/loopscope_phase11_gate_d7_handoff.md)，不由D8接管。下方较早“当前”措辞为历史；精确权限以control和对应handoff为准。
 
 > 2026-10-16：Gate D-6已PASS，5376记录及探索性统计已验收；无活动实验授权，等待用户讨论，MMLU-Pro暂停。见[验收](phase11/loopscope_phase11_gate_d6_acceptance.md)。下文当前措辞为历史。
@@ -95,3 +103,5 @@ D8接续机器绑定见 [replacement execution](phase11/gate_d8_replacement_exec
 
 
 2026-09-10：Gate G已PASS，4B15–18窗口9完整配置无可靠谱衰减增益；普通Loop K2=73.6932%，高于Native仅描述。新增报告见外层资产/报告/phase8/gate_g；G执行权限关闭、timer继续关闭。F终态交付收尾待单独完成。
+
+Phase14最新：Gate B PASS；Gate C FULL CE全train124619/1epoch已授权并独立绑定，当前入口[control](phase14/loopscope_phase14_control.md)，[C handoff](phase14/loopscope_phase14_gate_c_full_ce_handoff.md)。其他正式组及D未派发。

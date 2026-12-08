@@ -1,0 +1,41 @@
+{
+  "run_id": "b19_mb2_canary_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 1,
+  "compute_timeout_seconds": 3600,
+  "scopes": [
+    "LORA"
+  ],
+  "description": "LoopScope第14阶段B单卡microbatch新路径canary：LoRA真实权重合成不等长及尾batch三loss梯度对齐，再以最长train序列mb2/累积16做SP两次非零LR完整更新，验证padding和容量；不改原pilot或提交多卡。",
+  "mode": "train",
+  "job_alias": "synthlong_qwen4b_v1_mb2_canary",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "lora_mb2_alignment",
+      "mode": "microbatch_check",
+      "scope": "LORA",
+      "microbatch": 2,
+      "s_ref": 846.3500939524337,
+      "betas": {
+        "SP": 0.20143790589467958,
+        "FROB": 0.07945533649846839
+      },
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "lora_sp_mb2_capacity",
+      "mode": "microbatch_probe",
+      "probe_shape": "capacity",
+      "scope": "LORA",
+      "loss": "SP",
+      "lr": 0.0001,
+      "beta": 0.20143790589467958,
+      "s_ref": 846.3500939524337,
+      "microbatch": 2,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    }
+  ]
+}

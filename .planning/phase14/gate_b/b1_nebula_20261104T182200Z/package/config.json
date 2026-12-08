@@ -1,0 +1,10 @@
+{
+  "run_id": "b1_nebula_20261104T182200Z",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 1,
+  "compute_timeout_seconds": 1800,
+  "scopes": [
+    "LORA"
+  ],
+  "description": "LoopScope第14阶段B星云单卡短预检：固定Qwen3-4B-Instruct-2507版本，合成序列核验K2共享权重、缓存位置、三损失梯度与保存重载；不运行正式训练或GPQA。"
+}

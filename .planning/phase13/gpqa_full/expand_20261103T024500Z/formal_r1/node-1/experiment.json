@@ -1,0 +1,23 @@
+{
+  "mode": "formal",
+  "source_commit": "fbe7f044db79d8c0861405a864ab34ac0378d720",
+  "model_mount": "/jindofs_temp/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507",
+  "inference_mount": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_20261026T0910Z/inference",
+  "gpqa_pool_mount": "/jindofs_temp/users/557030/tflt/phase11/d11/20261021T185735Z/inputs/formal/instruct-pool.json",
+  "allocated_gpus": 8,
+  "active_gpu_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "packing": 6,
+  "timeout_seconds": 21600,
+  "gpu_family": "A100",
+  "pairs_file": "pairs.json",
+  "panel_mode": "gpqa_full448"
+}

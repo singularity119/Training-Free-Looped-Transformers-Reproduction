@@ -1,0 +1,14 @@
+{
+  "d4_manifest_checked": 18,
+  "d2048_source_config_checked": 18,
+  "d3_pilot_checked": 18,
+  "d5_repeats_and_reference_checked": 15,
+  "d6_checked": 12,
+  "d8_checked": 3,
+  "d4_appendix_views_joined": 54,
+  "score_rows_equal": 72,
+  "paired_rows_equal": 101,
+  "duplicate_config_names_within_batch_prompt": 0,
+  "phase14_checkpoint_paths_checked": 3,
+  "no_gold_or_scoring_rerun": true
+}

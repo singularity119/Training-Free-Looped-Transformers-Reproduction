@@ -249,7 +249,7 @@ def preflight(model, tokenizer, manifest, output_dir):
     errors = []
     def compare(step, logits):
         expected = reference.logits[step]
-        torch.testing.assert_close(logits, expected, atol=.02, rtol=.02)
+        torch.testing.assert_close(logits.float(), expected.float(), atol=.02, rtol=.02)
         errors.append(float((logits.float() - expected.float()).abs().max()))
     actual_generation = greedy_generate(model, ids, max_new_tokens=32, observer=compare)
     if actual_generation["generated_ids"] != reference.sequences[0, ids.shape[1]:].tolist():
@@ -382,7 +382,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
-    parser.add_argument("--gpu-model", choices=["A100", "H20"], default="A100")
+    parser.add_argument("--gpu-model", choices=["A100"], default="A100")
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)

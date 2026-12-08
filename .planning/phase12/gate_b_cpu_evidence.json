@@ -1,0 +1,107 @@
+{
+  "gate": "B",
+  "source_commit": "c8fad86370a1c441f1c9a8850d8060e8231b21ff",
+  "starting_commit": "d85154c44ef9e0b8da67d5df6338094e75907886",
+  "accepted_gate_a_commit": "71ba4b519efe7eac119f5fc71bcc9003fb674a05",
+  "tests": {
+    "command": "PYTHONPATH=src <gate_b_venv>/bin/python -m pytest -q tests/test_phase12_pipeline.py tests/test_phase12_scoring.py tests/test_phase12_worker.py",
+    "exit_code": 0,
+    "passed": 20,
+    "subtests": 17
+  },
+  "tokenizer": {
+    "schema": "loopscope.phase12.tokenizer_validation.v1",
+    "target_gold_loaded": false,
+    "model_forward_performed": false,
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "UNVERIFIED_OSS_COPY",
+    "tokenizer_source": "oss://sampool-bucket/deltalake/other_sample/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507/",
+    "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {{- '<|im_start|>system\\n' + messages[0].content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" and message.content is string and not(message.content.startswith('<tool_response>') and message.content.endswith('</tool_response>')) %}\n        {%- set ns.multi_step_tool = false %}\n        {%- set ns.last_query_index = index %}\n    {%- endif %}\n{%- endfor %}\n{%- for message in messages %}\n    {%- if message.content is string %}\n        {%- set content = message.content %}\n    {%- else %}\n        {%- set content = '' %}\n    {%- endif %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- if loop.index0 > ns.last_query_index %}\n            {%- if loop.last or (not loop.last and reasoning_content) %}\n                {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content.strip('\\n') + '\\n</think>\\n\\n' + content.lstrip('\\n') }}\n            {%- else %}\n                {{- '<|im_start|>' + message.role + '\\n' + content }}\n            {%- endif %}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        {%- if message.tool_calls %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if (loop.first and content) or (not loop.first) %}\n                    {{- '\\n' }}\n                {%- endif %}\n                {%- if tool_call.function %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {{- '<tool_call>\\n{\"name\": \"' }}\n                {{- tool_call.name }}\n                {{- '\", \"arguments\": ' }}\n                {%- if tool_call.arguments is string %}\n                    {{- tool_call.arguments }}\n                {%- else %}\n                    {{- tool_call.arguments | tojson }}\n                {%- endif %}\n                {{- '}\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}",
+    "single_user_role": true,
+    "add_generation_prompt": true,
+    "input_truncation": false,
+    "max_new_tokens": 8192,
+    "max_length": 262144,
+    "five_cell_input_identity": "one prepared input shared by all five cells",
+    "lengths": {
+      "logiqa2": {
+        "n": 1572,
+        "min": 92,
+        "max": 582,
+        "mean": 225.9472010178117,
+        "p50": 223.0,
+        "p90": 292.0,
+        "p95": 317.0,
+        "p99": 372.8699999999999
+      },
+      "math500": {
+        "n": 500,
+        "min": 41,
+        "max": 824,
+        "mean": 103.94,
+        "p50": 83.0,
+        "p90": 174.10000000000002,
+        "p95": 234.0999999999999,
+        "p99": 375.05999999999995
+      },
+      "bbh": {
+        "n": 6511,
+        "min": 225,
+        "max": 2451,
+        "mean": 917.6224850253417,
+        "p50": 861.0,
+        "p90": 1278.0,
+        "p95": 1599.0,
+        "p99": 2360.0
+      }
+    },
+    "total_n": 8583,
+    "all_input_plus_8192_within_capacity": true
+  },
+  "shards": {
+    "configuration_samples": 42915,
+    "unique_configuration_samples": 42915,
+    "world_size": 16,
+    "rank_counts": {
+      "0": 2683,
+      "1": 2683,
+      "2": 2683,
+      "3": 2682,
+      "4": 2682,
+      "5": 2682,
+      "6": 2682,
+      "7": 2682,
+      "8": 2682,
+      "9": 2682,
+      "10": 2682,
+      "11": 2682,
+      "12": 2682,
+      "13": 2682,
+      "14": 2682,
+      "15": 2682
+    },
+    "complete_disjoint": true,
+    "rank_rule": "(canonical_index*5+cell_index)%world_size",
+    "seed_rule": "20261026+canonical_index; same seed for all five cells"
+  },
+  "resource_submission": {
+    "emp_id": "557030",
+    "demand_id": "10923",
+    "code_url": "git@gitlab.alibaba-inc.com:Yufeng_Intern/Big_Model_Intern.git hxt",
+    "training_image_path": "reg.docker.alibaba-inc.com/algorithm/quake:torch-2.10-cuda128-cudnn9-rocky9-train-v2.0",
+    "gpu_type": "H20",
+    "train_node_num": 1,
+    "train_node_shared_mem": 16,
+    "train_node_disk_size": 128,
+    "framework": "pytorch",
+    "region": "zhangbei",
+    "training_inputs": "[\"/jindofs_temp:jindo:jindo-lake3:/other_sample\"]",
+    "job_name": "expr_sy_i4_b1_r_20261026170632",
+    "entry_file": "/jindofs_temp/users/557030/tflt/phase12/gate_b/b1_20261026T090632Z/start.py",
+    "training_start_params": " --root /jindofs_temp/users/557030/tflt/phase12/gate_b/b1_20261026T090632Z --timeout-seconds 1740"
+  },
+  "job_id": 4413527,
+  "target_gold_loaded": false,
+  "formal_model_forward_performed": false,
+  "protected_runtime_changed": false
+}

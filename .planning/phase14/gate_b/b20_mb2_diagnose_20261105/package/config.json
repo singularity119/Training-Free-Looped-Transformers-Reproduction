@@ -1,0 +1,28 @@
+{
+  "run_id": "b20_mb2_diagnose_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 1,
+  "compute_timeout_seconds": 3600,
+  "scopes": [
+    "LORA"
+  ],
+  "description": "LoopScope第14阶段B mb2 canary梯度差诊断：保留b19失败，固定LORA初始权重和合成CE，比较2/3/32样本BF16原累积与仅诊断FP32求和；不更新参数、不放宽容差、不跑容量或pilot。",
+  "mode": "train",
+  "job_alias": "synth_qwen4b_v1_mb2_grad_diagnose",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "lora_mb2_gradient_diagnosis",
+      "mode": "microbatch_diagnose",
+      "scope": "LORA",
+      "microbatch": 2,
+      "s_ref": 846.3500939524337,
+      "betas": {
+        "SP": 0.20143790589467958,
+        "FROB": 0.07945533649846839
+      },
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    }
+  ]
+}

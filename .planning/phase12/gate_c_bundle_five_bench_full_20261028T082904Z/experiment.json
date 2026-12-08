@@ -1,0 +1,60 @@
+{
+  "phase": "formal",
+  "source_commit": "89592aca2312a6808cfe0b40356ea61afa04a7c3",
+  "cloud_root": "/jindofs_temp/users/557030/tflt/phase12/gate_c/five_bench_full_20261028T082904Z",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_c/five_bench_full_20261028T082904Z/",
+  "model_mount": "/jindofs_temp/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "model_revision": "UNVERIFIED_OSS_COPY",
+  "target_gold_loaded": false,
+  "total_cards": 8,
+  "packing": 1,
+  "quota_project": "h20_agi_large_16",
+  "gpu_family": "H20",
+  "gpu_memory_gib": 96,
+  "timeout_seconds": 604800,
+  "preflight_root": null,
+  "preflight_status": "USER_WAIVED_LONG_PREFLIGHT",
+  "preflight_waiver": {
+    "authority": "direct_user_instruction_20261028",
+    "instruction": "不要预检，直接挂全量8卡，原遇见任务我已经中断",
+    "long_budget_memory_and_throughput": "UNMEASURED"
+  },
+  "preflight_specs": [],
+  "prior_roots": [],
+  "inference_files": {
+    "autologi": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_followup_20261027T045509Z/inference/autologi.jsonl",
+    "aime2025": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_followup_20261027T045509Z/inference/aime2025.jsonl",
+    "zebralogic": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_followup_20261027T045509Z/inference/zebralogic.jsonl",
+    "livecodebench": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_followup_20261027T045509Z/inference/livecodebench.jsonl",
+    "supergpqa": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_qwen_alignment_20261027T065936Z/inference/supergpqa_5shot_cot.jsonl"
+  },
+  "planned_records": 160370,
+  "max_new_tokens": {
+    "default": 32768,
+    "aime2025": 38912
+  },
+  "rollouts_per_question": {
+    "default": 1,
+    "aime2025": 64
+  },
+  "sampling": {
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "presence_penalty": 1.5,
+    "presence_scope": "generated_only_unique_additive_before_warpers",
+    "repetition_penalty": 1.0,
+    "num_beams": 1,
+    "use_cache": true
+  },
+  "seed_rule": "20261026+64*canonical_index+rollout_index; paired across five cells",
+  "name_aliases": {
+    "p5": "AutoLogi2458/AIME2025_30x64/Zebra1000/LCB167/Super26529",
+    "i4": "Qwen/Qwen3-4B-Instruct-2507",
+    "v1": "fivebench nativechat + Super5shot overlay",
+    "r": "complete raw text/token/runtime; no scoring"
+  },
+  "walltime_note": "Operational attempt deadline, not a scientific generation cutoff or cost estimate"
+}

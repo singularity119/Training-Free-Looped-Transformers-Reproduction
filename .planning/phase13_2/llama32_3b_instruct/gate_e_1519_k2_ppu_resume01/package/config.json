@@ -1,0 +1,26 @@
+{
+  "mode": "formal",
+  "cards": 8,
+  "packing": 1,
+  "root": "/jindofs_temp/users/557030/tflt/ll32k2p02",
+  "output": "/jindofs_temp/users/557030/tflt/ll32k2p02/output",
+  "model_dir": "/jindofs_temp/users/557030/tflt/frozen_ckpts/meta-llama/Llama-3.2-3B-Instruct",
+  "window": [
+    15,
+    19
+  ],
+  "cells": [
+    {
+      "group_id": "Loop_K2",
+      "policy": "loop",
+      "k": 2
+    }
+  ],
+  "verified_sha256": {
+    "0002.json": "69d418c3d6d7bc6046145143e20e3be18fbcc14073d33955ced8bab57e7537bb",
+    "0003.json": "fee8c6bbe8923fe6112311d26a2aef2e9943afb9bc8e2bd5d55f170e34a36765",
+    "0004.json": "295f25324cbf74684f09da291a4eb97cbb8646fcb77443a708da3d42922d2f4d",
+    "0007.json": "9c5f1d530b56b66460a83022091112921112e1f3e7a5aeab340a270b97ad90cd",
+    "0010.json": "89a13c5ed0f07ecb336bc85370fcf8b22a160fdedf87f2cc9d6066a89765d216"
+  }
+}

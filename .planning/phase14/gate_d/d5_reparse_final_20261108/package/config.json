@@ -1,0 +1,12 @@
+{
+  "cpu_sku": "CPU-8",
+  "roots": {
+    "CE": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d1_20261108/ce/output",
+    "SP": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d3_sp_precision_20261108/sp/output",
+    "FROB": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d1_20261108/frob/output"
+  },
+  "oldscore_root": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d3_sp_precision_20261108/sp/scoring",
+  "output": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d5_reparse_final_20261108/output",
+  "runner": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d5_reparse_final_20261108/runner.py",
+  "bootstrap_evidence_dir": "/jindofs_temp/users/557030/tflt/phase14/gpqa/d5_reparse_final_20261108/bootstrap"
+}

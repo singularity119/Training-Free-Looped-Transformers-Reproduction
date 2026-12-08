@@ -1,0 +1,10 @@
+{
+  "thread_id": "01a1b6d8-48ac-7261-b455-1f4170cbb7b4",
+  "codex": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+  "checker": ["/usr/bin/python3", "/Users/singularity/Desktop/tflt_digai/tflt/scripts/loopscope/phase14_gpqa_check.py", "--active", "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase14/gate_d/d4_reparse_20261108/monitor/active.json"],
+  "interval_seconds": 600,
+  "check_timeout_seconds": 100,
+  "query_error_threshold": 3,
+  "completion": "stop_pending",
+  "notify_completion": true
+}

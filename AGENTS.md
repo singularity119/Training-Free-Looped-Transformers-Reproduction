@@ -8,6 +8,10 @@
 
 # LoopScope 项目操作约定
 
+## 灵境与星云仓库入口（用户长期约定，2026-11-16）
+
+本项目后续灵境、星云任务需要拉取仓库时，统一使用 `git@code.alibaba-inc.com:Yufeng_Intern/Big_Model_Intern.git` 的 `hxt-tflt` 分支。该分支是云任务入口，不要求上传完整项目；实际执行代码与资产来源按各任务配置指定。本地开发继续遵循 `loopscope` 分支约定。
+
 > 本文件只适用于 LoopScope 专用 clone 的 `loopscope` 分支。它定义 LoopScope 第一阶段及后续阶段增量实现、HPC2 验证和实验的长期强制边界；阶段进度与动态授权分别记录在对应 control 文件中。原有本地/HPC2 固定复现 checkout 均为只读参照。发现本文件与用户最新明确指令冲突时，以用户最新指令为准并先暂停报告。
 
 ## 新阶段适用规则

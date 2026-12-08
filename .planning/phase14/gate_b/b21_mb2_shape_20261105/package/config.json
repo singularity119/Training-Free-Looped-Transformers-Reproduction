@@ -1,0 +1,24 @@
+{
+  "run_id": "b21_mb2_shape_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 1,
+  "compute_timeout_seconds": 3600,
+  "scopes": [
+    "LORA"
+  ],
+  "description": "LoopScope第14阶段B梯度差第二步隔离诊断：b20已排除主要累积舍入，固定合成CE对比BF16统一padding与仅诊断FP32模型/禁TF32；不更新参数、不改变生产精度和容差。",
+  "mode": "train",
+  "job_alias": "synth_qwen4b_v1_mb2_shape_diagnose",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "lora_mb2_shape_diagnosis",
+      "mode": "microbatch_shape_diagnose",
+      "scope": "LORA",
+      "microbatch": 2,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    }
+  ]
+}

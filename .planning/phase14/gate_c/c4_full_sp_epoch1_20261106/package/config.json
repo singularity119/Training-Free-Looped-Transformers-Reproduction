@@ -1,0 +1,38 @@
+{
+  "run_id": "c4_full_sp_epoch1_20261106",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 8,
+  "compute_timeout_seconds": 86400,
+  "scopes": [
+    "FULL"
+  ],
+  "description": "LoopScope第14阶段C：Phase13只读OSS Qwen3-4B初始模型，FULL SP全训练集124619条1epoch，16卡global256，LR1e-5。预检满批与尾批后重新初始化，交付487步正式checkpoint与完整dev1500。",
+  "mode": "distributed",
+  "job_alias": "ms124619_qwen4b_v1_sp_full_epoch1",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "preflight_full_sp",
+      "mode": "epoch_preflight",
+      "scope": "FULL",
+      "loss": "SP",
+      "lr": 1e-05,
+      "beta": 0.029157070459789915,
+      "microbatch": 16,
+      "accumulation": 1,
+      "s_ref": 846.3500939524337
+    },
+    {
+      "name": "formal_full_sp_epoch1",
+      "mode": "full_epoch",
+      "scope": "FULL",
+      "loss": "SP",
+      "lr": 1e-05,
+      "beta": 0.029157070459789915,
+      "microbatch": 16,
+      "accumulation": 1,
+      "s_ref": 846.3500939524337
+    }
+  ],
+  "gate": "c"
+}

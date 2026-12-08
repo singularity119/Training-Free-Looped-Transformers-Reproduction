@@ -1,0 +1,6 @@
+{
+  "exit_code": -15,
+  "receipt_observed": true,
+  "local_status_wait_stopped": true,
+  "cloud_cancellation_called": false
+}

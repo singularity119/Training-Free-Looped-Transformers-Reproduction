@@ -1,0 +1,5 @@
+# Post-hoc reparse and rescore
+
+User explicitly authorized script diagnosis of unresolved answers and extraction of clear final choices, no new inference. CPU8 only, no GPU; all old raw and strict scores unchanged. Runtime config points to original successful CE/SP/FROB outputs and previous score root. Parser version EXPLICIT_FINAL_CHOICE_POSTHOC_V1; freeze new extraction before reading gold-bearing old scored records. Counts only visible to agent; no raw examples.
+
+On terminal event, ACK exact event, read bootstrap failure metadata if failed. On success read output/summary.json and output/seal.json only, verify old strict counts149/241/58,133/196/119,132/199/117 and all denominators448. Report old-U reason counts, recovered correct/wrong, remaining-U causes, strict_conflicts and posthoc status. Do not tune parser using correctness or regenerate outputs. Update external report with a separate posthoc section, retain strict comparison, then stop monitor. Existing d1 observer has been stopped and lock released; d4 is the only observer. Every600 seconds, healthy silent; notification to exact executor01a1b6d8-48ac-7261-b455-1f4170cbb7b4.

@@ -1,0 +1,21 @@
+{
+  "vendor_root": "/jindofs_temp/users/557030/tflt/phase12/gate_b/v1_20261028T070002Z/vendor",
+  "inference_files": {
+    "autologi": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_followup_20261027T045509Z/inference/autologi.jsonl",
+    "aime2025": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_followup_20261027T045509Z/inference/aime2025.jsonl",
+    "zebralogic": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_followup_20261027T045509Z/inference/zebralogic.jsonl",
+    "livecodebench": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_followup_20261027T045509Z/inference/livecodebench.jsonl",
+    "supergpqa": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_qwen_alignment_20261027T065936Z/inference/supergpqa_5shot_cot.jsonl"
+  },
+  "seal": "/jindofs_temp/users/557030/tflt/phase12/gate_c/cpu_repair_20261101T0258_formal/sealed/blind_seal.json",
+  "records": "/jindofs_temp/users/557030/tflt/phase12/gate_c/cpu_repair_20261101T0258_formal/sealed/raw_and_extractions.jsonl",
+  "scoring_root": "/jindofs_temp/users/557030/tflt/phase12/data/gate_a_followup_20261027T045509Z/scoring",
+  "executor": "01a19744-72df-74f0-a538-38bf02592fcd",
+  "purpose": "AutoLogi1000/LCB167 ×5，消费封存决定，namespace隔离评分，无GPU/重推/重提取",
+  "workers": 4,
+  "source_commit": "eedccbc92a4a4836909b7117c67828494cb52b5a",
+  "source_overlay": [
+    "src/tflt/loopscope/phase12_subset_scoring.py",
+    "scripts/loopscope/phase12_subset_score.py"
+  ]
+}

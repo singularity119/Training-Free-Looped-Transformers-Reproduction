@@ -1,0 +1,7 @@
+{
+  "package": "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase13/logiqa_bbh18_20261110/repair2_20261110174044/package",
+  "mount_root": "/jindofs_temp/users/557030/tflt/phase13/logiqa_bbh18_20261110/repair2_20261110174044",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase13/logiqa_bbh18_20261110/repair2_20261110174044",
+  "new_pairs": 3072,
+  "reused_pairs": "old formal1 firstwave3072 + live node1 wave2 up to3072"
+}

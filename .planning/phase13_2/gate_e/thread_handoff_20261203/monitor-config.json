@@ -1,0 +1,19 @@
+{
+  "thread_id": "01a237ac-ff78-7750-9e06-ecca9c9b6d4e",
+  "codex": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+  "checker": [
+    "/usr/bin/python3",
+    "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase13_2/gate_e/thread_handoff_20261203/check.py"
+  ],
+  "interval_seconds": 300,
+  "check_timeout_seconds": 45,
+  "query_error_threshold": 3,
+  "completion": "stop_pending",
+  "notify_completion": false,
+  "receipts": {
+    "5167767": "phase13_2/qwen35_9b/gate_e_w15_19_19/h20_resume24",
+    "5168971": "phase13_2/qwen35_9b/gate_e_w13_17_19/h20_autotune01",
+    "5169121": "phase13_2/q35_sfa_window_ablation/lj_loop_adapt_a100_01",
+    "5169149": "phase13/q3_sfa_window_ablation/lj_loop_adapt_h20_02"
+  }
+}

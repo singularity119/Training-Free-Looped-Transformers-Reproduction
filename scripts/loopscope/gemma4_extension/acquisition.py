@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gemma E4B Native calibration: original-order shards and cached dual probes."""
+"""Gemma Native calibration: original-order shards and cached dual probes."""
 import argparse
 from dataclasses import asdict
 import gc
@@ -28,9 +28,13 @@ def answer_arguments(row):
     return {"answer_kind": "letter", "allowed_letters": "".join(labels)}
 
 
+MODEL_NAMES = {"e4b": "gemma-4-E4B-it", "12b": "gemma-4-12B-it"}
+BOUNDARIES = {"e4b": 43, "12b": 49}
+
+
 def validate_record(record, row, binding):
     """Serialization/identity checks; numerical forward assertions run on GPU."""
-    if record.get("schema_version") != 1 or record.get("model") != "e4b":
+    if record.get("schema_version") != 1 or MODEL_NAMES.get(record.get("model")) != binding["model_name"]:
         raise ValueError("record schema/model drift")
     for key in ("identity", "benchmark", "stratum"):
         if record.get(key) != row[key]:
@@ -78,8 +82,8 @@ def validate_record(record, row, binding):
             raise ValueError("probe position drift")
         for metric in ("entropy", "kl_to_final"):
             numbers = value[metric]
-            if len(numbers) != 43 or any(type(x) not in (int,float) or not math.isfinite(x) for x in numbers):
-                raise ValueError("probe must have 43 finite boundaries")
+            if len(numbers) != BOUNDARIES[record["model"]] or any(type(x) not in (int,float) or not math.isfinite(x) for x in numbers):
+                raise ValueError(f"probe must have {BOUNDARIES[record['model']]} finite boundaries")
         if not math.isfinite(value["projection_max_abs"]) or value["projection_max_abs"] < 0:
             raise ValueError("invalid projection error")
     if not isinstance(record.get("resources"), dict) or not isinstance(record.get("provenance"), dict):
@@ -120,9 +124,9 @@ def setup(args, binding):
         raise RuntimeError("frozen runtime differs")
     if torch.cuda.device_count() != 1 or "A100" not in torch.cuda.get_device_name():
         raise RuntimeError("each worker requires one visible A100")
-    if args.checkpoint.name != binding["model_name"] or binding["model_name"] != "gemma-4-E4B-it":
+    if args.checkpoint.name != binding["model_name"] or binding["model_name"] != MODEL_NAMES[args.model]:
         raise ValueError("frozen checkpoint binding differs")
-    if binding["eos_token_id"] != [1,106,50] or binding["pad_token_id"] != 0 or binding["suppress_tokens"] != []:
+    if binding["eos_token_id"] != [1,106,50] or binding["pad_token_id"] != 0 or binding["suppress_tokens"] != ([] if args.model == "e4b" else [258883, 258882]):
         raise ValueError("frozen generation binding differs")
     runtime = dict(model=args.model, checkpoint=str(args.checkpoint), python=platform.python_version(),
         torch=torch.__version__, transformers=transformers.__version__, cuda=torch.version.cuda,
@@ -140,7 +144,7 @@ def setup(args, binding):
     model.cuda().eval()
     decoder, layers, norm, head = resolve_text_modules(model)
     profile = bind_profile(model.config, binding["model_name"])
-    if len(layers) != 42 or decoder.config._attn_implementation != "eager":
+    if len(layers) + 1 != BOUNDARIES[args.model] or decoder.config._attn_implementation != "eager":
         raise ValueError("actual model depth/attention differs")
     write(args.output_dir / "profile.json", profile)
     return model, tokenizer, RawBoundaryProbe(layers,norm,head,30), runtime
@@ -174,7 +178,7 @@ def acquire(model, tokenizer, probe, row, binding, provenance, keep_last=False):
     replay_start = time.monotonic()
     replay = replay_answer_probe(model,probe,ids,mask,tokens,anchor,atol=.02,rtol=.02)
     replay_memory = memory(torch)
-    record = dict(schema_version=1,model="e4b",model_name=binding["model_name"],
+    record = dict(schema_version=1,model=provenance["runtime"]["model"],model_name=binding["model_name"],
         **{k:row[k] for k in ("identity","benchmark","stratum")}, input_ids=ids[0].tolist(),prompt_tokens=int(ids.shape[1]),
         generated_ids=tokens,generated_text=tokenizer.decode(tokens,skip_special_tokens=False,
             clean_up_tokenization_spaces=False),stop_reason=generated["stop_reason"],
@@ -309,21 +313,21 @@ def run(args):
         completed.append(row["identity"])
         if args.mode=="admission":
             shape = late_shape_check(model,tokenizer,probe,record,last,binding,args.output_dir)
-            write(args.output_dir/"admission.json",dict(status="ADMISSION_COMPLETE",model="e4b",
+            write(args.output_dir/"admission.json",dict(status="ADMISSION_COMPLETE",model=args.model,
                 identity=row["identity"],manifest_index=index,prompt_tokens=row["prompt_tokens"],
                 full_budget=8192,scientific_record_reused=reused,shape=shape,workers_per_gpu=1,
                 elapsed_seconds=time.monotonic()-started,
                 remaining_worst_case_worker_hours=365*(shape["reference_seconds"]+shape["replay_seconds"])/3600,
                 limitation="One independent worker per A100; concurrent packing not validated"))
         gc.collect()
-    write(args.output_dir/"summary.json",dict(status="COMPLETE",model="e4b",mode=args.mode,
+    write(args.output_dir/"summary.json",dict(status="COMPLETE",model=args.model,mode=args.mode,
         worker_index=args.worker_index,assigned_count=len(assigned),completed_identities=completed,
         prior_valid_count=len(prior),elapsed_seconds=time.monotonic()-started,oom_count=0))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model",choices=["e4b"],required=True)
+    parser.add_argument("--model",choices=list(MODEL_NAMES),required=True)
     for key in ("checkpoint","calibration","output-dir"):
         parser.add_argument("--"+key,type=Path,required=True)
     parser.add_argument("--worker-index",type=int,default=0)

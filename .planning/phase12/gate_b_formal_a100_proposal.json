@@ -1,0 +1,28 @@
+{
+  "status": "GATE_C_PROPOSAL_REQUIRES_A100_ADAPTATION_NOT_SUBMITTED",
+  "user_latest_resources": {
+    "gpu_type": "A100-8x-640G",
+    "train_node_num": 16,
+    "quota_project": "a100_agi_large_16",
+    "expected_nodes": 2,
+    "gpus_per_node": 8,
+    "packing": 1,
+    "batch_size": 1
+  },
+  "submission_base": {
+    "emp_id": "557030",
+    "demand_id": "10923",
+    "code_url": "git@gitlab.alibaba-inc.com:Yufeng_Intern/Big_Model_Intern.git hxt",
+    "training_image_path": "reg.docker.alibaba-inc.com/algorithm/quake:torch-2.10-cuda128-cudnn9-rocky9-train-v2.0",
+    "gpu_type": "A100-8x-640G",
+    "train_node_num": 16,
+    "quota_project": "a100_agi_large_16",
+    "train_node_shared_mem": 16,
+    "train_node_disk_size": 128,
+    "framework": "pytorch",
+    "region": "zhangbei",
+    "training_inputs": "[\"/jindofs_temp:jindo:jindo-lake3:/other_sample\"]",
+    "benchmark": "odps://sec_large_dev/tables/xinghe_llm_benchmark/ds=20231225"
+  },
+  "note": "benchmark is historical A100 platform metadata, not Phase12 task input. C must allocate fresh code/output/entry/job name; no default H20/smoke start reuse. Current API resource/permission/shape not verified. No formal command executed. User waived GPU-preflight PASS prerequisite."
+}

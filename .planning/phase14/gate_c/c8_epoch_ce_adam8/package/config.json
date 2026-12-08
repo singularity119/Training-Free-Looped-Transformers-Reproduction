@@ -1,0 +1,28 @@
+{
+  "run_id": "c8_epoch_ce_adam8",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 8,
+  "compute_timeout_seconds": 86400,
+  "scopes": [
+    "FULL"
+  ],
+  "description": "Phase14 CE GPU分片AdamW，每卡8累积2，全局256。全量124619样本训练一个epoch，保存并独立重载。 每100个优化器更新保存独立模型checkpoint。",
+  "mode": "distributed",
+  "job_alias": "ms124619_qwen4b_v1_ce_adam8_epoch",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "formal_full_ce_epoch1",
+      "mode": "full_epoch",
+      "scope": "FULL",
+      "loss": "CE",
+      "lr": 1e-05,
+      "beta": 0,
+      "microbatch": 8,
+      "accumulation": 2,
+      "optimizer": "sharded_gpu_adamw",
+      "save_steps": 100
+    }
+  ],
+  "gate": "c"
+}

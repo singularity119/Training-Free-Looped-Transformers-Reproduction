@@ -1,0 +1,6 @@
+{
+  "task": 5007653,
+  "image_address": "hub.docker.alibaba-inc.com/cro-aispace/quake:torch-2.10-cuda128-cudnn9-rocky9-train-v2.0-20260820",
+  "model_task_desc": "LoopScope解析修复预检：同5006886镜像、CPU-8/六并行，验证轻量导入、512MiB限制、固定Python哈希种子及失败阻断；复用17035 raw校验身份，仅抽样盲解析，不推理不评分。",
+  "source": "platform visible task detail; exact description and image matched"
+}

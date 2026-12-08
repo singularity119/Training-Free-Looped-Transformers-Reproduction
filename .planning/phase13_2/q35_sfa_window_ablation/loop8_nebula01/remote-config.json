@@ -1,0 +1,24 @@
+{
+  "checkpoint": "/data/oss_bucket_0/deltalake/other_sample/users/270228/huggingface/Qwen/Qwen3.5-4B",
+  "output": "/data/oss_bucket_0/deltalake/other_sample/users/557030/tflt/q35loop8ab01/output",
+  "model_seed": 20261104,
+  "cells": [
+    {
+      "group_id": "LoopK2",
+      "policy": "loop",
+      "k": 2
+    },
+    {
+      "group_id": "LoopK3",
+      "policy": "loop",
+      "k": 3
+    }
+  ],
+  "windows": [
+    18,
+    17,
+    11,
+    10
+  ],
+  "workers": 32
+}

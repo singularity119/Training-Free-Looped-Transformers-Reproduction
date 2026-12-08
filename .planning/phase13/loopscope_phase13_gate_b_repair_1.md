@@ -1,0 +1,11 @@
+# Gate B 轻量验收：PASS_WITH_FIXES — 2026-11-02
+
+绑定executor仍01a19b83-c291-7ff1-84bb-5ed24a48a69a。审阅对象commit2762a7b16099e7a0d693a5cd7e66fb681aad0502。直接阅读runtime、runner、worker、config与两个测试文件及evidence。算子完整谱阈值、局部更新、bank与C2旧路径、六组固定配置均有实现/针对性测试支持，不重复全套测试。
+
+唯一材料性缺陷：phase13_runtime.detailed_change比较当前prefill步的before/after，__call__没有比较t0与t1未干预残差的谱方向；question结束还会释放bank。正常完整实验会因此永久缺少计划规定的跨循环步稳定性证据，无法用该诊断回答近重根方向不稳定问题。不是要求新科学实验或防御性加固。
+
+最小修复：仅48个detailed身份，在prefill暂存t0拟合的完整谱/右方向，到t1计算两次各自未干预残差之间的top1绝对cos与头部子空间主角；同一步before/after诊断继续保留且字段区分。固定用于比较的秩为t0在gamma1下的active rank（所有loop组统一诊断参照），同时记录t0/t1各自active rank；在同一固定秩边界若任一谱退化/为零则标不适定，不把基旋转当不稳定。该秩仅用于诊断，不改任何组干预。只保留输出标量/角度，题结束清理临时完整向量，decode不新增SVD。Native仍N/A。
+
+测试用不同t0/t1右方向的合成残差验证跨步值与同一步值不同，覆盖相同方向、已知旋转以及重根不适定；检查两个question不泄漏。保持C2输出精确一致、旧零能量报错，原相关测试继续通过。只改phase13 runtime与相关测试/docs/evidence，可单独本地修复commit，无push、GPU、数据/配置变化。
+
+本次为唯一合并验收修复轮。完成后回送GATE_B_FINAL_AUDIT修复版至原规划线程并确认投递；这是同Gate修复交付，不新建executor。规划只复核此缺陷/相关回归；下一Gate仍锁定。

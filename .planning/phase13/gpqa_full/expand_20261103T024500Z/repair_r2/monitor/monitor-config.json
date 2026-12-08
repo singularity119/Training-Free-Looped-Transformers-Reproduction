@@ -1,0 +1,13 @@
+{
+  "thread_id": "01a19b92-06a7-77c0-8653-d58f961f6915",
+  "codex": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+  "checker": [
+    "/usr/bin/python3",
+    "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase13/gpqa_full/expand_20261103T024500Z/repair_r2/monitor/check.py"
+  ],
+  "interval_seconds": 3600,
+  "check_timeout_seconds": 180,
+  "query_error_threshold": 3,
+  "completion": "stop_pending",
+  "notify_completion": true
+}

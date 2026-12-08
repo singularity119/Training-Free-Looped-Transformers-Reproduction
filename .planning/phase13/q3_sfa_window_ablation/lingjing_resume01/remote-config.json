@@ -1,0 +1,322 @@
+{
+  "mode": "formal",
+  "cards": 8,
+  "packing": 5,
+  "root": "/jindofs_temp/users/557030/tflt/q3ab22lj01",
+  "output": "/jindofs_temp/users/557030/tflt/q3ab22lj01/output",
+  "missing_only": false,
+  "max_new_tokens": 8192,
+  "base_seed": 20261118,
+  "model_seed": 20261104,
+  "model_source": "existing_phase13_oss",
+  "model_dir": "/jindofs_temp/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507",
+  "iteration_mode": "block",
+  "cache_strategy": "first",
+  "decode_mode": "full",
+  "target_gold_loaded": false,
+  "groups": [
+    {
+      "window": [
+        18,
+        22
+      ],
+      "config": {
+        "group_id": "LoopK2",
+        "k": 2,
+        "policy": "loop"
+      }
+    },
+    {
+      "window": [
+        18,
+        22
+      ],
+      "config": {
+        "group_id": "LoopK3",
+        "k": 3,
+        "policy": "loop"
+      }
+    },
+    {
+      "window": [
+        12,
+        16
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m1_l1.0",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 1,
+        "strength": 1.0,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        12,
+        16
+      ],
+      "config": {
+        "group_id": "sfa_current_t_m2_l0.5",
+        "policy": "current_t",
+        "k": 2,
+        "m": 2,
+        "strength": 0.5,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        12,
+        16
+      ],
+      "config": {
+        "group_id": "sfa_current_t_m1_l0.9",
+        "policy": "current_t",
+        "k": 2,
+        "m": 1,
+        "strength": 0.9,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        12,
+        16
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m2_l0.5",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 2,
+        "strength": 0.5,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        12,
+        16
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m2_l0.1",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 2,
+        "strength": 0.1,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        21,
+        25
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m1_l1.0",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 1,
+        "strength": 1.0,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        21,
+        25
+      ],
+      "config": {
+        "group_id": "sfa_current_t_m2_l0.5",
+        "policy": "current_t",
+        "k": 2,
+        "m": 2,
+        "strength": 0.5,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        21,
+        25
+      ],
+      "config": {
+        "group_id": "sfa_current_t_m1_l0.9",
+        "policy": "current_t",
+        "k": 2,
+        "m": 1,
+        "strength": 0.9,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        21,
+        25
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m2_l0.5",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 2,
+        "strength": 0.5,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        21,
+        25
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m2_l0.1",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 2,
+        "strength": 0.1,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        20,
+        24
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m1_l1.0",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 1,
+        "strength": 1.0,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        20,
+        24
+      ],
+      "config": {
+        "group_id": "sfa_current_t_m2_l0.5",
+        "policy": "current_t",
+        "k": 2,
+        "m": 2,
+        "strength": 0.5,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        20,
+        24
+      ],
+      "config": {
+        "group_id": "sfa_current_t_m1_l0.9",
+        "policy": "current_t",
+        "k": 2,
+        "m": 1,
+        "strength": 0.9,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        20,
+        24
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m2_l0.5",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 2,
+        "strength": 0.5,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        20,
+        24
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m2_l0.1",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 2,
+        "strength": 0.1,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        13,
+        17
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m1_l1.0",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 1,
+        "strength": 1.0,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        13,
+        17
+      ],
+      "config": {
+        "group_id": "sfa_current_t_m2_l0.5",
+        "policy": "current_t",
+        "k": 2,
+        "m": 2,
+        "strength": 0.5,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        13,
+        17
+      ],
+      "config": {
+        "group_id": "sfa_current_t_m1_l0.9",
+        "policy": "current_t",
+        "k": 2,
+        "m": 1,
+        "strength": 0.9,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        13,
+        17
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m2_l0.5",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 2,
+        "strength": 0.5,
+        "direction_estimator": "sfa_power"
+      }
+    },
+    {
+      "window": [
+        13,
+        17
+      ],
+      "config": {
+        "group_id": "sfa_fixed_t0_m2_l0.1",
+        "policy": "fixed_t0",
+        "k": 2,
+        "m": 2,
+        "strength": 0.1,
+        "direction_estimator": "sfa_power"
+      }
+    }
+  ],
+  "prior_root": "/jindofs_temp/users/557030/tflt/q3ab22_20261201035535"
+}

@@ -1,0 +1,11 @@
+{
+  "thread_id": "01a19744-72df-74f0-a538-38bf02592fcd",
+  "codex": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+  "checker": ["/usr/bin/python3", "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase12/gate_f_20261101T1400/check.py"],
+  "interval_seconds": 120,
+  "check_timeout_seconds": 95,
+  "query_error_threshold": 3,
+  "completion": "validate",
+  "notify_completion": true,
+  "continuation": "Gate F only. On completion acknowledge event, stop exact monitor, review small summary/probe and combine with local pure results, then GATE_F_FINAL_AUDIT to planning 01a1774a-a09f-7100-834a-6aa8a756f91d. On failure diagnose within same CPU scope and preserve successes; no mechanical resubmit, no inference or re-extraction. Cloud scored detail remains cloud."
+}

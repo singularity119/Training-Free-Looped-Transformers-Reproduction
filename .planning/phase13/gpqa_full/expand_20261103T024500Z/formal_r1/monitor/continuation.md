@@ -1,0 +1,1 @@
+GPQA448六组正式补1920，保留旧768。用户跳过GPU预检；单任务双机16A100 packing6。完成回读两node输出/实际全局rank/环境与旧兼容性；旧raw不改，identity+arm映射，不读gold不评分。最终GPQA_FULL_FINAL回规划01a19b71-a6dc-7bb1-aaba-c3e385861a4c。

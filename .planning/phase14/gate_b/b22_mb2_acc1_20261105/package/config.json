@@ -1,0 +1,29 @@
+{
+  "run_id": "b22_mb2_acc1_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 1,
+  "compute_timeout_seconds": 3600,
+  "scopes": [
+    "LORA"
+  ],
+  "description": "LoopScope第14阶段B容量入口：按最新覆盖授权，LoRA单卡mb2/accum1/effective2，最长4352及SP64位置，两次恒定非零LR完整更新；资源测量与原数值对齐检查解耦，原失败保留。",
+  "mode": "train",
+  "job_alias": "long_qwen4b_v1_mb2_acc1_entry",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "lora_sp_mb2_acc1",
+      "mode": "microbatch_probe",
+      "probe_shape": "capacity",
+      "scope": "LORA",
+      "loss": "SP",
+      "lr": 0.0001,
+      "beta": 0.20143790589467958,
+      "s_ref": 846.3500939524337,
+      "microbatch": 2,
+      "engineering_batch_size": 2,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    }
+  ]
+}

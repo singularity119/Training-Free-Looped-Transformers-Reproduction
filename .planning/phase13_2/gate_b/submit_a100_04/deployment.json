@@ -1,0 +1,8 @@
+{
+  "prefix": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/p132b3/",
+  "bundle": "bundle_v3",
+  "commit": "83a472f6c3c28fc56f98feaaed0d99eeab5c6f45",
+  "files_uploaded": 19,
+  "key_files_readback_equal": true,
+  "git_push": false
+}

@@ -1,0 +1,36 @@
+{
+  "run_id": "c2_full_ce_scratch_reload_20261106",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 8,
+  "compute_timeout_seconds": 86400,
+  "scopes": [
+    "FULL"
+  ],
+  "description": "LoopScope第14阶段C：Phase13只读OSS Qwen3-4B初始模型，FULL CE全train124619条1epoch，16卡每卡16累积1/global256、LR1e-5、K2窗口15–18步长1/2；先隔离满256及尾203真实训练/保存重载预检，再fresh正式487更新，输出最终checkpoint及完整dev1500验证。不运行GPQA。",
+  "mode": "distributed",
+  "job_alias": "ms124619_qwen4b_v1_ce_full_epoch1",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "preflight_full_ce",
+      "mode": "epoch_preflight",
+      "scope": "FULL",
+      "loss": "CE",
+      "lr": 1e-05,
+      "beta": 0,
+      "microbatch": 16,
+      "accumulation": 1
+    },
+    {
+      "name": "formal_full_ce_epoch1",
+      "mode": "full_epoch",
+      "scope": "FULL",
+      "loss": "CE",
+      "lr": 1e-05,
+      "beta": 0,
+      "microbatch": 16,
+      "accumulation": 1
+    }
+  ],
+  "gate": "c"
+}

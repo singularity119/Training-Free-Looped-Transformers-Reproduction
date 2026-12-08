@@ -1,0 +1,305 @@
+{
+  "mode": "formal",
+  "cards": 16,
+  "packing": 5,
+  "root": "/data/oss_bucket_0/deltalake/other_sample/users/557030/tflt/q4w18g39_neb_20261123103121_resume01",
+  "output": "/data/oss_bucket_0/deltalake/other_sample/users/557030/tflt/q4w18g39_neb_20261123103121_resume01/output",
+  "cells": [
+    {
+      "group_id": "sfa_fixed_t0_m1_l1.0",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 1,
+      "strength": 1.0,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m1_l0.9",
+      "policy": "current_t",
+      "k": 2,
+      "m": 1,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_all_m1_l1.0",
+      "policy": "fixed_t0_all",
+      "k": 2,
+      "m": 1,
+      "strength": 1.0,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "B",
+      "k": 2,
+      "policy": "joint_head",
+      "gamma": 1
+    },
+    {
+      "group_id": "K3_current_t_lambda0.5",
+      "k": 3,
+      "policy": "current_t",
+      "strength": 0.5
+    },
+    {
+      "group_id": "C2",
+      "k": 2,
+      "policy": "current_t",
+      "strength": 0.5
+    },
+    {
+      "group_id": "A",
+      "k": 2,
+      "policy": "gap_limited",
+      "lambda0": 0.5
+    },
+    {
+      "group_id": "B-MN",
+      "k": 2,
+      "policy": "own_counterfactual_matched_norm",
+      "gamma": 1
+    },
+    {
+      "group_id": "K2_fixed_t0_lambda0.1",
+      "k": 2,
+      "policy": "fixed_t0",
+      "strength": 0.1
+    },
+    {
+      "group_id": "K2_fixed_t0_lambda0.5",
+      "k": 2,
+      "policy": "fixed_t0",
+      "strength": 0.5
+    },
+    {
+      "group_id": "K2_fixed_t0_lambda0.9",
+      "k": 2,
+      "policy": "fixed_t0",
+      "strength": 0.9
+    },
+    {
+      "group_id": "K2_current_t_lambda0.1",
+      "k": 2,
+      "policy": "current_t",
+      "strength": 0.1
+    },
+    {
+      "group_id": "K2_current_t_lambda0.9",
+      "k": 2,
+      "policy": "current_t",
+      "strength": 0.9
+    },
+    {
+      "group_id": "K3_fixed_t0_lambda0.1",
+      "k": 3,
+      "policy": "fixed_t0",
+      "strength": 0.1
+    },
+    {
+      "group_id": "K3_fixed_t0_lambda0.5",
+      "k": 3,
+      "policy": "fixed_t0",
+      "strength": 0.5
+    },
+    {
+      "group_id": "F3",
+      "k": 3,
+      "policy": "fixed_t0",
+      "strength": 0.9
+    },
+    {
+      "group_id": "K3_current_t_lambda0.1",
+      "k": 3,
+      "policy": "current_t",
+      "strength": 0.1
+    },
+    {
+      "group_id": "K3_current_t_lambda0.9",
+      "k": 3,
+      "policy": "current_t",
+      "strength": 0.9
+    },
+    {
+      "group_id": "sfa_fixed_t0_m1_l0.1",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 1,
+      "strength": 0.1,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m1_l0.5",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 1,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m1_l0.9",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 1,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m2_l0.1",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 2,
+      "strength": 0.1,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m2_l0.5",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 2,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m2_l0.9",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 2,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m2_l1.0",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 2,
+      "strength": 1.0,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m1_l0.1",
+      "policy": "current_t",
+      "k": 2,
+      "m": 1,
+      "strength": 0.1,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m1_l0.5",
+      "policy": "current_t",
+      "k": 2,
+      "m": 1,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m1_l1.0",
+      "policy": "current_t",
+      "k": 2,
+      "m": 1,
+      "strength": 1.0,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m2_l0.1",
+      "policy": "current_t",
+      "k": 2,
+      "m": 2,
+      "strength": 0.1,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m2_l0.5",
+      "policy": "current_t",
+      "k": 2,
+      "m": 2,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m2_l0.9",
+      "policy": "current_t",
+      "k": 2,
+      "m": 2,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m2_l1.0",
+      "policy": "current_t",
+      "k": 2,
+      "m": 2,
+      "strength": 1.0,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_all_m1_l0.1",
+      "policy": "fixed_t0_all",
+      "k": 2,
+      "m": 1,
+      "strength": 0.1,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_all_m1_l0.5",
+      "policy": "fixed_t0_all",
+      "k": 2,
+      "m": 1,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_all_m1_l0.9",
+      "policy": "fixed_t0_all",
+      "k": 2,
+      "m": 1,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_all_m2_l0.1",
+      "policy": "fixed_t0_all",
+      "k": 2,
+      "m": 2,
+      "strength": 0.1,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_all_m2_l0.5",
+      "policy": "fixed_t0_all",
+      "k": 2,
+      "m": 2,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_all_m2_l0.9",
+      "policy": "fixed_t0_all",
+      "k": 2,
+      "m": 2,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_all_m2_l1.0",
+      "policy": "fixed_t0_all",
+      "k": 2,
+      "m": 2,
+      "strength": 1.0,
+      "direction_estimator": "sfa_power"
+    }
+  ],
+  "missing_only": false,
+  "max_new_tokens": 8192,
+  "base_seed": 20261118,
+  "model_seed": 20261104,
+  "model_source": "existing_phase13_oss",
+  "model_dir": "/data/oss_bucket_0/deltalake/other_sample/users/270228/huggingface/Qwen/Qwen3-4B-Instruct-2507",
+  "window_zero_based_inclusive": [
+    18,
+    21
+  ],
+  "iteration_mode": "block",
+  "cache_strategy": "first",
+  "decode_mode": "full",
+  "target_gold_loaded": false
+}

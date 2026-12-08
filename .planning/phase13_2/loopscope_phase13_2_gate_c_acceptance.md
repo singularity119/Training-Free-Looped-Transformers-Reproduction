@@ -1,0 +1,9 @@
+# Gate C 验收：PASS
+
+2026-11-17，planning=01a1e477-3590-7042-ae01-13cb36a554ea，executor=01a1e59a-9e0f-76b0-84c4-5cdba42fac22。审阅终态包及validator代码，直接读取RECORD_INDEX对应1464份原始记录，独立计数确认四组各366、identity闭合及input_ids四组相同。Panswer依次native_eager351/fused_eager358/native_sdpa355/fused_sdpa356，四组交集345；采集无基础设施缺失，科学missing保留。未执行模型、评分或重算历史预测。
+
+直接回读四份long_shape_replay：cache10105、late projection及native replay max_abs均0、argmax一致、无OOM；两份SDPA preflight实际operator含aten::_scaled_dot_product_flash_attention且forced_kernel=null，不外推所有长度同底层kernel。直接读取四份terminal_status均COMPLETED（4503979/4503982/4504100/4504101）。原记录和报告资源量约40.60GPUh为平台training区间×申请卡数，不等于账单。
+
+检查179ce157..ac4c464f变更列表仅9个phase13_2采集/验证/监控专属文件，无旧wrapper/cache/config修改。C生产代码ac4c464f87d0c28abda9cbc479787006b33ea44e；eager生产11aba9973337317f818084bd05355d82140ecbaa保留。executor已完成针对性测试及监控闭环，planning不重复全套测试。
+
+结论：PASS采集。C执行权关闭，聊天保留。准入独立D本地CPU选窗/绘图/四组比较；无GPU推理、正式gold/outcome或正式矩阵执行权限。GPQA Panswer缺失集中，D必须同时呈现覆盖及共同集合分析，不能将样本组成差异归因于位置或backend。

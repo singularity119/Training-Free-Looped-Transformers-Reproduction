@@ -1,0 +1,12 @@
+{
+  "cloud_root": "/jindofs_temp/users/557030/tflt/phase13/gpqa_full/expand_20261103T024500Z/repair8_r3",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase13/gpqa_full/expand_20261103T024500Z/repair8_r3",
+  "source_commit": "014cb577e387fde976bf9b649d066f3577686c9b",
+  "allocated_gpus": 8,
+  "active_gpus": 8,
+  "packing": 6,
+  "workers": 48,
+  "expected_pairs": 55,
+  "retained_new_pairs": 1865,
+  "retained_original_pairs": 768
+}

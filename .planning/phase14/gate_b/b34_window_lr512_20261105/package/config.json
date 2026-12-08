@@ -1,0 +1,33 @@
+{
+  "run_id": "b34_window_lr512_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 8,
+  "compute_timeout_seconds": 21600,
+  "scopes": [
+    "WINDOW"
+  ],
+  "description": "LoopScope第14阶段B WINDOW有限CE学习率比较：Phase13只读OSS Qwen3-4B，16路DP每卡32总batch512；同train前8192条与seed1401，5e-6和1e-5各fresh模型16更新，完整dev1500 token加权CE，不进入正式C。",
+  "mode": "distributed",
+  "job_alias": "ms8192_qwen4b_v1_dp16lr_window",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "window_ce_lr5e6",
+      "mode": "distributed_lr",
+      "scope": "WINDOW",
+      "loss": "CE",
+      "lr": 5e-06,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "window_ce_lr1e5",
+      "mode": "distributed_lr",
+      "scope": "WINDOW",
+      "loss": "CE",
+      "lr": 1e-05,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    }
+  ]
+}

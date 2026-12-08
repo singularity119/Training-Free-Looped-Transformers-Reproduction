@@ -1,0 +1,13 @@
+# Gate B CPU执行验证验收
+Decision=PASS_CLOSED
+Date=2026-10-28
+Executor=01a1776a-bde8-7bb3-b04d-fbab73fb132e
+Run=job4421534/task4989973
+Runtime_commit=76cc25e0117e5e10d37bbfcc593bf3a0e3d55473
+Documentation_commit=fab40241843042acad0119cfe2dfe96fac51e822
+
+planning直接读取executor_final_readback/validation下完整synthetic_cases.jsonl、private_schema.jsonl和isolation_probe.json，并独立脚本复算：15/15预期分支、13真实执行；167唯一identity与A最终LCB输入逐条同序相等；105stdin/62functional；441public+6099private=6540 cases；全部schema有效，全部真实执行/解码cleanup人口为0。直接查看两runtime实测uid65534、namespace、只读根/runtime/app、禁网、无凭据路径、cap0/NoNewPrivs及kernel资源限额/入组证据。外层超时探针杀3自有进程后为空。读回Python3.12.14/3.11.14及固定依赖与1CPU、1/4GiB、pids64限制，与冻结要求一致。
+
+结论仅为AutoLogi/LCB隔离合成执行及167private完整结构审核通过，不是167模型解答或6540模型测试通过，不产生模型成绩。实际验证后端linux_namespace_v1；默认Docker路径仍未实测，不冒称通过。历次失败、旧opaque errno限制与修复原样保留；当前证据满足本Gate要求，无需重跑成功工作。换节点部署时应保留最小真实隔离probe。
+
+证据根=.planning/phase12/gate_b_cpu_bundle_v4_20261028T075256Z/executor_final_readback/。原monitor已删除，B本轮执行权关闭，聊天保持可见。C_FIVE_BENCH按现有handoff独立继续；后续正式评分另行授权，不能让B自行进入C或下一Gate。

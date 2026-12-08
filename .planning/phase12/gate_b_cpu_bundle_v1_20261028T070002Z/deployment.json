@@ -1,0 +1,182 @@
+[
+  {
+    "file": "start.py",
+    "bytes": 3869,
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v1_20261028T070002Z/start.py",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v1_20261028T070002Z/start.py",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nTotal 1 objects,3.778 KiB, Upload... done:(0 objects), 0.000%\nTotal 1 objects,3.778 KiB, Upload... done:(0 objects), 0.000%\n                                                              \nSuccess: Total 1 file, size 3869 B, Upload done:(1 objects, 3869 B), avg 2.757 KiB/s\n\n1.373451(s) elapsed\n"
+  },
+  {
+    "file": "payload.tar.gz",
+    "bytes": 34298,
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v1_20261028T070002Z/payload.tar.gz",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v1_20261028T070002Z/payload.tar.gz",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nTotal 1 objects,33.494 KiB, Upload... done:(0 objects), 0.000%\nTotal 1 objects,33.494 KiB, Upload... done:(0 objects), 0.000%\n                                                               \nSuccess: Total 1 file, size 34298 B, Upload done:(1 objects, 34298 B), avg 23.341 KiB/s\n\n1.438281(s) elapsed\n"
+  },
+  {
+    "file": "submission.json",
+    "bytes": 828,
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v1_20261028T070002Z/submission.json",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v1_20261028T070002Z/submission.json",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nTotal 1 objects,828 B, Upload... done:(0 objects), 0.000%\nTotal 1 objects,828 B, Upload... done:(0 objects), 0.000%\n                                                          \nSuccess: Total 1 file, size 828 B, Upload done:(1 objects, 828 B), avg 604 B/s\n\n1.373451(s) elapsed\n"
+  },
+  {
+    "file": "runtime_sources.json",
+    "bytes": 381,
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v1_20261028T070002Z/runtime_sources.json",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v1_20261028T070002Z/runtime_sources.json",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nSuccess: Total 1 file, size 381 B, Upload done:(1 objects, 381 B), avg 970 B/s\n\n0.393527(s) elapsed\n"
+  },
+  {
+    "file": "wheel_sources.json",
+    "bytes": 490,
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v1_20261028T070002Z/wheel_sources.json",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v1_20261028T070002Z/wheel_sources.json",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nSuccess: Total 1 file, size 490 B, Upload done:(1 objects, 490 B), avg 1.131 KiB/s\n\n0.423737(s) elapsed\n"
+  },
+  {
+    "file": "vendor/numpy-2.2.5-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "bytes": 16430306,
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v1_20261028T070002Z/vendor/numpy-2.2.5-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v1_20261028T070002Z/vendor/numpy-2.2.5-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 1.197%\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 16.553%\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 17.750%\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 17.949%\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 20.741%, avg 1.529 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 31.511%, avg 1.897 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 36.896%, avg 1.861 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 42.879%, avg 1.862 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 42.879%, avg 1.630 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 48.064%, avg 1.629 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 48.662%, avg 1.485 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 51.654%, avg 1.435 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 54.446%, avg 1.388 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 56.440%, avg 1.329 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 59.631%, avg 1.306 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 61.825%, avg 1.265 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 64.218%, avg 1.232 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 67.210%, avg 1.215 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 69.404%, avg 1.185 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 73.193%, avg 1.185 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 76.185%, avg 1.173 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 78.977%, avg 1.159 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 81.171%, avg 1.137 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 85.159%, avg 1.142 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 88.350%, avg 1.136 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 92.339%, avg 1.141 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 95.131%, avg 1.130 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 98.522%, avg 1.128 MiB/s\nTotal 1 objects,15.669 MiB, Upload... done:(0 objects), 99.519%, avg 1.099 MiB/s\n                                                                                 \nSuccess: Total 1 file, size 16430306 B, Upload done:(1 objects, 16430306 B), avg 1.056 MiB/s\n\n14.842492(s) elapsed\n"
+  },
+  {
+    "file": "vendor/python-autologi.tar.gz",
+    "bytes": 34143739,
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v1_20261028T070002Z/vendor/python-autologi.tar.gz",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v1_20261028T070002Z/vendor/python-autologi.tar.gz",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 0.384%\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 0.480%\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 0.960%\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 2.879%\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 3.263%, avg 479.383 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 3.263%, avg 383.444 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 3.263%, avg 319.493 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 4.607%, avg 401.610 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 5.278%, avg 407.288 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 6.526%, avg 454.289 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 7.198%, avg 453.552 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 8.253%, avg 476.246 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 8.541%, avg 452.527 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 10.173%, avg 501.240 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 11.325%, avg 520.181 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 11.996%, avg 515.300 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 13.532%, avg 546.954 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 14.779%, avg 563.670 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 16.315%, avg 589.166 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 17.659%, avg 605.220 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 19.002%, avg 619.705 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 20.058%, avg 623.647 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 21.785%, avg 647.543 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 22.937%, avg 652.693 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 24.281%, avg 662.753 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 26.104%, avg 684.781 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 27.544%, avg 695.328 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 28.503%, avg 693.225 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 29.847%, avg 700.436 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 31.190%, avg 707.112 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 32.054%, avg 702.696 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 33.398%, avg 708.916 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 34.741%, avg 714.648 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 36.853%, avg 735.607 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 38.772%, avg 751.541 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 41.747%, avg 786.641 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 43.763%, avg 802.052 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 45.874%, avg 818.381 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 47.697%, avg 828.799 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 50.001%, avg 846.873 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 52.112%, avg 860.852 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 53.840%, avg 867.892 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 56.143%, avg 883.728 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 57.966%, avg 891.425 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 58.734%, avg 882.771 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 59.694%, avg 877.380 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 61.229%, avg 880.521 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 62.285%, avg 876.731 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 63.245%, avg 871.805 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 64.300%, avg 868.346 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 64.876%, avg 858.640 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 65.740%, avg 853.070 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 66.988%, avg 852.630 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 67.947%, avg 848.606 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 69.291%, avg 849.448 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 70.538%, avg 849.117 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 71.594%, avg 846.498 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 72.170%, avg 838.391 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 73.897%, avg 843.752 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 75.049%, avg 842.438 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 76.201%, avg 867.013 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 77.160%, avg 863.011 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 78.984%, avg 869.026 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 79.752%, avg 862.976 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 80.423%, avg 893.279 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 82.151%, avg 897.775 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 82.151%, avg 882.307 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 82.919%, avg 876.007 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 83.974%, avg 896.716 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 83.974%, avg 880.984 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 85.318%, avg 881.210 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 86.758%, avg 882.517 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 87.621%, avg 880.765 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 89.925%, avg 892.228 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 91.172%, avg 891.152 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 92.612%, avg 892.281 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 94.915%, avg 902.390 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 97.122%, avg 912.349 KiB/s\nTotal 1 objects,32.562 MiB, Upload... done:(0 objects), 99.522%, avg 924.168 KiB/s\n                                                                                   \nSuccess: Total 1 file, size 34143739 B, Upload done:(1 objects, 34143739 B), avg 832.669 KiB/s\n\n40.045170(s) elapsed\n"
+  },
+  {
+    "file": "vendor/python-lcb.tar.gz",
+    "bytes": 30045958,
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v1_20261028T070002Z/vendor/python-lcb.tar.gz",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v1_20261028T070002Z/vendor/python-lcb.tar.gz",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 0.436%\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 0.545%\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 0.872%\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 2.945%\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 3.490%, avg 447.265 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 3.490%, avg 357.778 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 3.490%, avg 298.123 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 4.799%, avg 365.121 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 6.107%, avg 415.296 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 7.198%, avg 440.115 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 8.289%, avg 459.963 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 9.270%, avg 470.401 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 9.815%, avg 457.851 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 11.451%, avg 496.329 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 12.869%, avg 520.185 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 13.632%, avg 515.307 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 15.268%, avg 543.018 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 16.686%, avg 559.916 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 18.322%, avg 582.086 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 19.740%, avg 595.152 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 21.267%, avg 610.101 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 22.466%, avg 614.500 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 24.320%, avg 635.949 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 25.520%, avg 638.834 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 27.374%, avg 657.504 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 29.010%, avg 669.572 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 30.537%, avg 678.234 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 31.736%, avg 679.137 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 32.936%, avg 680.014 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 34.463%, avg 687.431 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 35.335%, avg 681.542 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 36.753%, avg 686.378 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 38.171%, avg 690.875 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 40.352%, avg 708.651 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 42.097%, avg 717.865 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 45.260%, avg 750.280 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 47.114%, avg 759.600 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 49.295%, avg 773.598 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 51.258%, avg 783.494 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 53.548%, avg 797.798 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 55.620%, avg 808.189 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 57.693%, avg 818.093 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 60.746%, avg 841.219 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 63.473%, avg 858.818 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 64.672%, avg 855.302 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 66.090%, avg 854.742 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 66.963%, avg 847.265 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 68.926%, avg 853.697 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 70.671%, avg 857.231 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 71.543%, avg 850.161 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 72.307%, avg 842.107 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 73.397%, avg 838.116 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 75.142%, avg 841.650 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 76.669%, avg 842.640 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 78.305%, avg 844.774 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 79.504%, avg 842.184 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 80.922%, avg 841.986 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 82.449%, avg 842.913 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 84.521%, avg 849.279 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 85.830%, avg 847.873 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 87.575%, avg 879.591 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 88.884%, avg 877.604 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 91.174%, avg 885.599 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 92.373%, avg 882.494 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 94.337%, avg 922.925 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 96.518%, avg 929.142 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 96.518%, avg 913.133 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 98.045%, avg 912.809 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 100.000%, avg 943.374 KiB/s\nTotal 1 objects,28.654 MiB, Upload... done:(0 objects), 100.000%, avg 926.837 KiB/s\n                                                                                    \nSuccess: Total 1 file, size 30045958 B, Upload done:(1 objects, 30045958 B), avg 829.526 KiB/s\n\n35.372324(s) elapsed\n"
+  },
+  {
+    "file": "vendor/tqdm-4.67.1-py3-none-any.whl",
+    "bytes": 78540,
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_v1_20261028T070002Z/vendor/tqdm-4.67.1-py3-none-any.whl",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/v1_20261028T070002Z/vendor/tqdm-4.67.1-py3-none-any.whl",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nTotal 1 objects,76.699 KiB, Upload... done:(0 objects), 0.000%\nTotal 1 objects,76.699 KiB, Upload... done:(0 objects), 100.000%\n                                                                 \nSuccess: Total 1 file, size 78540 B, Upload done:(1 objects, 78540 B), avg 51.365 KiB/s\n\n1.494153(s) elapsed\n"
+  }
+]

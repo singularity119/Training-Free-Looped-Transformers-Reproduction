@@ -1,0 +1,37 @@
+{
+  "run_id": "b13_lora_ce_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 1,
+  "compute_timeout_seconds": 21600,
+  "scopes": [
+    "LORA"
+  ],
+  "description": "LoopScope第14阶段B LORA两档CE学习率pilot：同一用户指定OSS初始模型、共同1M监督token前缀、seed1401、独立75步短日程；每档fresh初始化，完整dev1500加权CE选LR，输出checkpoint和聚合诊断；非C正式训练。",
+  "mode": "train",
+  "job_alias": "ms1m_qwen4b_v1_ce_lora",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "lora_ce_lr1",
+      "mode": "pilot",
+      "scope": "LORA",
+      "loss": "CE",
+      "lr": 5e-05,
+      "beta": 0,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "lora_ce_lr2",
+      "mode": "pilot",
+      "scope": "LORA",
+      "loss": "CE",
+      "lr": 0.0001,
+      "beta": 0,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    }
+  ]
+}

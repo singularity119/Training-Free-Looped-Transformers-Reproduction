@@ -1,0 +1,1 @@
+预检1在串行/并行完整决定一致性检查处失败，未提交formal。独立本地复现AutoLogi前100条在不同PYTHONHASHSEED下14条repr不同，但literal值相同。r2仅固定所有spawn解析进程PYTHONHASHSEED=0，保留同一冻结literal提取函数；并在断言前持久化串行/并行完整决定用于定位。r1所有产物保留。

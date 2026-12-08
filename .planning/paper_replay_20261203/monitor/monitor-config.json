@@ -1,0 +1,10 @@
+{
+  "thread_id": "01a23b42-7ee5-7a13-837f-3cc515bbd195",
+  "codex": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+  "checker": ["/usr/bin/python3", "/Users/singularity/Desktop/tflt_digai/tflt/.planning/paper_replay_20261203/monitor/check.py"],
+  "interval_seconds": 300,
+  "check_timeout_seconds": 6600,
+  "query_error_threshold": 3,
+  "completion": "validate",
+  "notify_completion": false
+}

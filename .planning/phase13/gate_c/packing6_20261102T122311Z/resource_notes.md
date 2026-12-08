@@ -1,0 +1,5 @@
+# Submission resource evidence
+
+Read current FBI dashboard https://fbi.alibaba-inc.com/dashboard/view/page.htm?id=1523696 in iab during preparation: displayed time20:18 Asia/Shanghai on2026-11-02. Visible guarantees table a100_agi_large total16/free0, a100_agi_large_16 total32/free8, a100_agi_large_32 total32/free24. SmallA100 poolfree6. Selected a100_agi_large_32,4cards A100-4x-400G, allactive, allowed prefix. Subsequent refresh showed chart loading rather than a conflicting value; snapshot is a preparation observation, not a dispatch guarantee. Submit once, independently verify actual resource/job.
+
+User resource steering explicitly asks maximize memory withoutOOM. Six independent models perGPU,24workers total, mainRAM400GB. Conservative prior reserved6×10.92GB=65.52GB plus CUDA context/allocator transient leaves practical headroom on85.09GB A100. Seven is not yet justified. No science or producer change. Estimated2–3GPUh, programcap6GPUh plus platform overhead; output24formal pairs is retained. Model source remainsUNVERIFIED_OSS_COPY.

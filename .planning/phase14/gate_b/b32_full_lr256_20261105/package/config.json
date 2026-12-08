@@ -1,0 +1,37 @@
+{
+  "run_id": "b32_full_lr256_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 8,
+  "compute_timeout_seconds": 21600,
+  "scopes": [
+    "FULL"
+  ],
+  "description": "LoopScope Gate B FULL CE LR comparison: user-authorized DP16 microbatch16 accumulation1 global256. Same fixed8192 samples,32 optimizer updates,1 peak warmup+31 cosine,5e-6 versus1e-5; full dev1500 token-weighted CE; no C/D.",
+  "mode": "distributed",
+  "job_alias": "ms8192_qwen4b_v1_dp16mb16lr_full",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "full_ce_lr5e6",
+      "mode": "distributed_lr",
+      "scope": "FULL",
+      "loss": "CE",
+      "lr": 5e-06,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    },
+    {
+      "name": "full_ce_lr1e5",
+      "mode": "distributed_lr",
+      "scope": "FULL",
+      "loss": "CE",
+      "lr": 1e-05,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "source_task": 5102554,
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/q4w18g39_neb_20261123103121/",
+  "window": [
+    18,
+    22
+  ],
+  "groups": 39,
+  "rows": 2163,
+  "expected_pairs": 84357
+}

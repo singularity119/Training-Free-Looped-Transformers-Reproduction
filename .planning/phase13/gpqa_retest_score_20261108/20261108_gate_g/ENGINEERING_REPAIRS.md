@@ -1,0 +1,10 @@
+# Local scoring implementation repairs
+
+All predictions sealed at 2026-11-07T16:40:21.751099+00:00 (2026-11-08 00:40:21 Beijing), before any gold read. No predictions or scientific rules changed after sealing.
+
+1. Direct `python3 .../score.py` twice returned exit 1 with a non-UTF-8 source diagnostic, despite file UTF-8 decoding and py_compile succeeding. Added explicit UTF-8 coding declaration; direct execution then reached main. These syntax failures occurred before any gold access.
+2. First gold-reading invocation returned exit 1 at the check equating `displayed_choice_indices` to original shuffle indices. This was an implementation assumption error: `phase13_gpqa_retest.prepare_row` explicitly sets `displayed_choice_indices=list(range(4))` after loading already-shuffled choices. Source inspection and direct first-row evidence show original replay [3,1,0,2] equals sealed gold option_source_indices; displayed [0,1,2,3] indexes the shuffled choices. Repaired the verifier to replay original full448 shuffle against gold, and compare all actual choices/question/labels/source_index against the existing restored original pool. No mapping or gold was changed, no scores had been calculated, and no predictions were revised.
+
+The exact timestamp of that failed first gold read was not persisted. It is bounded by the saved seal time and successful gold association timestamp, with the tool-call order preserving the information boundary. The successful join receipt does not falsely label its timestamp as the first read.
+
+3. First export after mapping verification exited 1 because CSV fieldnames were taken only from the first automatic row, omitting manual-only review_reason. Preserved partial scored_rows.jsonl and the incomplete outer gpqa_retest_score_20261108_gate_g export. Fixed CSV columns to the union of row fields; complete rerun writes fresh scoring_r2 and outer gpqa_retest_score_20261108_gate_g_r2. This changes serialization only; identical sealed predictions are reused.

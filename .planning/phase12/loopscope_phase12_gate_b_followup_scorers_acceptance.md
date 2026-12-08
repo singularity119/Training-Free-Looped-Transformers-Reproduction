@@ -1,0 +1,10 @@
+# B followup scoring decision
+Decision=BLOCK_ENVIRONMENT_FOR_ISOLATED_EXECUTION
+Executor=01a1776a-bde8-7bb3-b04d-fbab73fb132e
+Audited_commit=92f7677fdd029d6ae73edeb8ca91bd1f592ad95f
+Date=2026-10-27
+planning直接读取final audit、audit_summary、sandbox_validation_v2及tests_delivery.log：29CPU测试通过、30184 schema闭合；接受已交付实现与纯CPU验证，整体Gate不能PASS。Auto/LCB实际执行0，private167解码审核未完成，exit3环境缺失被正确报告。Docker等CLI/daemon缺失；最小Dockerfile与sandbox-check方案已具体可执行。需要可用本地隔离runtime后由同一B执行实际合成验证及private schema审计；不重复准备、不启动正式推理、不操作旧任务。不授权全局系统安装或云调度；待用户指定环境方案。聊天保持可见。
+
+## 2026-10-28用户决定：两套执行验证延后至灵境CPU
+用户明确不安装本机Docker；AutoLogi与LiveCodeBench的真实隔离执行验证延后至后续推理测完后，在灵境CPU完成。覆盖此前本地runtime安装待确认方案。当前已接入代码及29项CPU测试保留；两套真实执行和LCB167私有测试解码/schema仍为DEFERRED_UNVERIFIED，不称PASS。
+本轮B准备责任以IMPLEMENTATION_ACCEPTED_EXECUTION_VALIDATION_DEFERRED收尾，聊天可见；禁止本地容器安装、不为验证自行提交灵境任务。用户指定了后续验证平台与时序，不等于现在启动正式推理或资源调度；当前正式推理未授权状态保持。后续推理完成后，灵境CPU先用合成正负/超时案例验证真实评分路径及private schema，再对模型输出正式评分；不得在验证前把两套成绩当有效结果。后续CPU部署需明确资源/镜像/隔离执行边界，不能将普通CPU进程自动视为已验证sandbox。

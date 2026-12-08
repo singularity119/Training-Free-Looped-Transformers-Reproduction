@@ -1,0 +1,23 @@
+{
+  "thread_id": "01a1a6b2-475f-7731-a005-b285732e5e9d",
+  "planning_thread_id": "01a1a694-bf18-72c1-b457-800c1c80cf38",
+  "gate": "Phase14/GateA",
+  "job_id": 4452343,
+  "run_id": "a5_jinja_20261104T165600Z",
+  "run_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase14/data/a5_jinja_20261104T165600Z",
+  "codex": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+  "checker": [
+    "/usr/bin/python3",
+    "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase14/gate_a/a1_20261104T132500Z/monitor/check.py"
+  ],
+  "interval_seconds": 600,
+  "startup_recovery_interval_seconds": 600,
+  "full_processing_interval_seconds": 3600,
+  "interval_transition": "After downloads_complete and real inspect/build evidence, atomically switch this same observer to 3600 seconds; RUNNING alone is insufficient.",
+  "check_timeout_seconds": 100,
+  "query_error_threshold": 3,
+  "completion": "stop_pending",
+  "notify_completion": true,
+  "continuation": "Exact executor acknowledges event and stops observer, independently rereads aggregate products, diagnoses/fresh-repairs within Gate A or sends final audit. No automatic resubmission.",
+  "fallback": "If queue/resume is unconfirmed retain notification_attention.json and route AUTOMATION_RELAY_REQUIRED to exact planning; never claim delivery from CLI exit alone."
+}

@@ -1,0 +1,41 @@
+{
+  "run_id": "c9_epoch_frob_adam8",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 8,
+  "compute_timeout_seconds": 86400,
+  "scopes": [
+    "FULL"
+  ],
+  "description": "FULL FROB沿用Gate B所选系数与C8数据顺序和GPU分片AdamW。先验满批、尾批及独立重载，再从初始模型全量训练1轮，每100步保存。",
+  "mode": "distributed",
+  "job_alias": "ms124619_qwen4b_v1_frob_adam8_epoch",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "preflight_full_frob",
+      "mode": "epoch_preflight",
+      "scope": "FULL",
+      "loss": "FROB",
+      "lr": 1e-05,
+      "beta": 0.013247337533401583,
+      "microbatch": 8,
+      "accumulation": 2,
+      "s_ref": 846.3500939524337,
+      "optimizer": "sharded_gpu_adamw"
+    },
+    {
+      "name": "formal_full_frob_epoch1",
+      "mode": "full_epoch",
+      "scope": "FULL",
+      "loss": "FROB",
+      "lr": 1e-05,
+      "beta": 0.013247337533401583,
+      "microbatch": 8,
+      "accumulation": 2,
+      "s_ref": 846.3500939524337,
+      "optimizer": "sharded_gpu_adamw",
+      "save_steps": 100
+    }
+  ],
+  "gate": "c"
+}

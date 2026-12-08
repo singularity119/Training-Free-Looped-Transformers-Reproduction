@@ -1,0 +1,14 @@
+{
+  "thread_id": "01a178d6-056c-7992-9675-45cd06c8d6d0",
+  "codex": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+  "checker": [
+    "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase12/gate_c_cpu_repair_20261101T0258/check_status.py",
+    "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase12/gate_c_cpu_repair_20261101T0258/formal"
+  ],
+  "interval_seconds": 600,
+  "check_timeout_seconds": 150,
+  "query_error_threshold": 3,
+  "completion": "stop_pending",
+  "notify_completion": false
+}

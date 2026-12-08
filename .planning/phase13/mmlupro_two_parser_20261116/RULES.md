@@ -1,0 +1,6 @@
+# MMLU-Pro two-parser reanalysis 2026-11-16
+Scope: original 8192-budget 1203 questions x 18 groups, no inference rerun.
+A: GPQA Gate G RULES and extract.py copied alongside. Only A-D expanded to actual legal option range; no MMLU broad parser or S2. All truncated and automatic-uncertain cases require anonymous gold-free semantic review. Last completed unretracted explicit commitment accepted; unresolved alternatives, label/text conflicts, withdrawal, incomplete commitments remain U. Review must not solve questions.
+B: raw_completion.rstrip(), then last newline-delimited line, re.fullmatch(r'Final answer: \(([A-Z])\)', last_line), actual legal option range. No other normalization. Truncation does not veto matching final line. No semantic fallback.
+Exact-full-text + exact-options historical semantic reviews may be reused after support substring and label-consistency checks, with provenance. Historical automatic labels are not review evidence.
+Seal both predictions before reading gold or prior per-question correctness. Known historical aggregates mean post-hoc reparse, not an independent blind experiment. N=1203, ACC=C/N with U included. Explicit current request for prediction hashes governs this task.

@@ -1,0 +1,67 @@
+{
+  "run_id": "b31_window_dp16_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 8,
+  "compute_timeout_seconds": 14400,
+  "scopes": [
+    "WINDOW"
+  ],
+  "description": "LoopScope第14阶段B WINDOW星云训练预检：Phase13只读OSS Qwen3-4B副本，16路DP每卡32累积1总batch512；最长4352的SP两步及CE/FROB完整更新，自然固定前3584条2暖机5计时；LR5e-6，仅资源验证不进入C。",
+  "mode": "distributed",
+  "job_alias": "ms_qwen4b_v1_dp16mb32_window",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "window_sp_capacity",
+      "mode": "distributed_resource",
+      "scope": "WINDOW",
+      "shape": "capacity",
+      "loss": "SP",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0.192626053176773,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "window_ce_capacity",
+      "mode": "distributed_resource",
+      "scope": "WINDOW",
+      "shape": "capacity",
+      "loss": "CE",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "window_frob_capacity",
+      "mode": "distributed_resource",
+      "scope": "WINDOW",
+      "shape": "capacity",
+      "loss": "FROB",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0.08152016373942426,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "window_sp_natural",
+      "mode": "distributed_resource",
+      "scope": "WINDOW",
+      "shape": "natural",
+      "loss": "SP",
+      "lr": 5e-06,
+      "s_ref": 846.3500939524337,
+      "beta": 0.192626053176773,
+      "beta_source": "existing_scope_calibration_r0.10_engineering_only",
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    }
+  ]
+}

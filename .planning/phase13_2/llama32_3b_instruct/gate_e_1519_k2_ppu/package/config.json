@@ -1,0 +1,19 @@
+{
+  "mode": "formal",
+  "cards": 8,
+  "packing": 1,
+  "root": "/jindofs_temp/users/557030/tflt/ll32k2p01",
+  "output": "/jindofs_temp/users/557030/tflt/ll32k2p01/output",
+  "model_dir": "/jindofs_temp/users/557030/tflt/frozen_ckpts/meta-llama/Llama-3.2-3B-Instruct",
+  "window": [
+    15,
+    19
+  ],
+  "cells": [
+    {
+      "group_id": "Loop_K2",
+      "policy": "loop",
+      "k": 2
+    }
+  ]
+}

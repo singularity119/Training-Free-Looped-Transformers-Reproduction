@@ -1,0 +1,9 @@
+{
+  "mount_root": "/jindofs_temp/users/557030/tflt/phase11/d9/source-prepare-20261021T112650Z",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase11/d9/source-prepare-20261021T112650Z/",
+  "zero_gpu": true,
+  "reference_success_task": 4950731,
+  "CPU32_instance_count": 1,
+  "quota": "default",
+  "source_commit": "44c0748626b9f3138b25d0bdb940ecfab8177284"
+}

@@ -1,0 +1,11 @@
+# Phase12 C 五基准 CPU 盲封存迁移
+
+用户明确执行：停止原6卡A100作业，并新提交CPU任务收尾。原job4426207/task4995999已通过平台API独立确认STOPPED。
+
+提交CPU-8单节点，6个CPU解析worker；无模型加载、GPU请求、gold/private/verifier读取或评分。解析器源自原runtime.tar.gz，source eedccbc92a4a4836909b7117c67828494cb52b5a；只新增CPU并行、分块持久化与完整回读入口。五基准各一条的串行/并行完整解析决定逐项相等。
+
+本地安全备份raw_backup.jsonl：跨原17035主面板H20根与A1006根，独立下载34个完整聚合文件后逐条冻结validate_raw，17035成功唯一身份，missing=0，复用4165/新12870。旧H2016条ENGINEERING_FAILED原样保留在cpu_migration原下载文件，不纳入成功集。此前更早archive不混入主面板。
+
+输出fresh cpu_seal_20261031T165755Z，旧GPU根不再写。新任务先在本地临时盘校验所有raw及冻结population重建，再CPU盲提取；每100条写闭合chunk与progress，最后完整JSONL在本地和Jindo分别回读，再写blind_seal.json和formal_complete.json。格式失败保留分母，不重推。调度成功不等于planning PASS，完整独立OSS回读及Gate审查仍待执行。
+
+实际CPU输入通过raw_sources.json白名单读取同挂载34个已验证原始records.jsonl；本地大文件上传超时后未采用该上传对象。旧ENGINEERING_FAILED仅跳过16条，重新校验全部17035成功身份后才解析。新任务job4435776/task5006886受理NEW。脚本每600秒检查，异常去重通知原executor；调度成功后静默停止并标记待独立验收。

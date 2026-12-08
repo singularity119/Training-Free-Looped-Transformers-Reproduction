@@ -1,0 +1,1 @@
+Fused vendor interface checks passed, all weights loaded; same set serialization failure in old bundle_v7 before GPU inference. Reuse tested bundle_v8 repair aeda737; fixed versions/dispatch/tolerances unchanged. No fused execution conclusion yet. Fresh fused retry authorized under DEBUG_POLICY, preserve failed evidence.

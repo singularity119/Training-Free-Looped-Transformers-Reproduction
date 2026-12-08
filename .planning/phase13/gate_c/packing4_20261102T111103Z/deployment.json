@@ -1,0 +1,15 @@
+{
+  "attempt": "packing4_20261102T111103Z",
+  "local_root": "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase13/gate_c/packing4_20261102T111103Z",
+  "cloud_root": "/jindofs_temp/users/557030/tflt/phase13/gate_c/packing4_20261102T111103Z",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase13/gate_c/packing4_20261102T111103Z",
+  "source_commit": "bf308cecf7551a66615523d5b446416d57549d9b",
+  "source_preflight_job": 4442941,
+  "source_capacity_job": 4443659,
+  "expected_pairs": 4,
+  "estimated_minutes": 25,
+  "estimated_gpu_hours": 0.4166666666666667,
+  "program_gpu_hours_cap": 1,
+  "latest_small_pool_sample": "2026-11-02 19:10:07 Asia/Shanghai: 0 free; queue permitted",
+  "selection_rule": "global longest input panel88, four remaining arms; no repeat successful pairs"
+}

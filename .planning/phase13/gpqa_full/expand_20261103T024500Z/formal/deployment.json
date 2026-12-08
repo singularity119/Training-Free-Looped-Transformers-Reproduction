@@ -1,0 +1,13 @@
+{
+  "cloud_root": "/jindofs_temp/users/557030/tflt/phase13/gpqa_full/expand_20261103T024500Z/formal",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase13/gpqa_full/expand_20261103T024500Z/formal",
+  "source_commit": "fbe7f044db79d8c0861405a864ab34ac0378d720",
+  "allocated_gpus": 16,
+  "active_gpus": 16,
+  "expected_pairs": 1920,
+  "formal_runtime_estimate_hours": [
+    1,
+    2
+  ],
+  "preflight_program_gpu_hours_upper_bound": 7.733333333333333
+}

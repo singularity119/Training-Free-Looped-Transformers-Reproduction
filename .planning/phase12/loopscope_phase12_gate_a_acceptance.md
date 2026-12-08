@@ -1,0 +1,7 @@
+# GATE_A_AUDIT_DECISION
+Decision=PASS
+Executor=01a1774f-378d-71b2-94bf-2e20e43cd776
+Audited_commit=71ba4b519efe7eac119f5fc71bcc9003fb674a05
+2026-10-26 planning轻量验收：直接检查9文件commit范围、control、合同、数据实现及合成证据；独立遍历三套发布输入，确认1572/500/6511、8583唯一identity、gold一一有序join、输入无target/answer/solution、27 BBH原生文件与完整任务规模；比较本地OSS回读与输入；fresh从OSS读取metadata并与package直接相等（外层报告phase12/gate_a_acceptance_56xcckbx/）。未重复完整测试套件或全部远端对象下载；全8对象远端回读采用executor日志及本地直接证据。此前直接回读三条BBH源缺陷。
+接受原生重复、原生标签冲突及UNVERIFIED_OSS_COPY限制，未修题/删题。评分helper为提案，不冒称正式评分器；B负责运行路径接入。实际tokenizer投影、GPU/内存/拓扑留B，不阻碍A数据准备完成。用户已指定formal h20_agi_large总16H20；随后指定短预检可不传quota_project走小卡池。无HPC/浏览器UI权限。
+Gate A执行权关闭，不再实现或提交后续Gate。立即创建Gate B独立executor；完整合同v1冻结科学参数，B完成工程闭合。阶段未完成。

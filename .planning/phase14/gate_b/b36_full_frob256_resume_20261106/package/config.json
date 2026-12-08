@@ -1,0 +1,41 @@
+{
+  "run_id": "b36_full_frob256_resume_20261106",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 8,
+  "compute_timeout_seconds": 21600,
+  "scopes": [
+    "FULL"
+  ],
+  "description": "用户暂停后条件恢复：外部依赖任务已FINISHED，b35保留KILLED中断；本次fresh重跑FULL FROB两档，Phase13只读OSS Qwen3-4B、16卡每卡16累积1总batch256、LR1e-5、原两beta，各8192条32更新、完整dev1500。不同于b35：新运行目录从初始模型重起，不复用中断状态。",
+  "mode": "distributed",
+  "job_alias": "ms8192_qwen4b_v1_frob2_full",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "full_frob_beta1_gb256",
+      "mode": "distributed_lr",
+      "scope": "FULL",
+      "loss": "FROB",
+      "lr": 1e-05,
+      "beta": 0.013247337533401583,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    },
+    {
+      "name": "full_frob_beta2_gb256",
+      "mode": "distributed_lr",
+      "scope": "FULL",
+      "loss": "FROB",
+      "lr": 1e-05,
+      "beta": 0.13247337533401585,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64,
+      "microbatch": 16,
+      "accumulation": 1
+    }
+  ]
+}

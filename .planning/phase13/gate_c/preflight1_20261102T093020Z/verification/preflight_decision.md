@@ -1,0 +1,9 @@
+# Gate C internal preflight closure
+
+Job4442941 independently COMPLETED. Program470.7585s (<1800), scheduler17:39:37–17:48:19 (522s, 0.145 allocated GPU-hours), 1 allocated/used A100-SXM4-80GB. Six shortest-input pairs at panel123 (89 tokens) complete; all640 input render/token projections valid, 48 flagged identities, longest2819 tokens. Six records independently read from OSS; phase13_coverage reports6valid/0missing/0invalid, frozen extraction replay6/6, no truncation/OOM. Cache/prefill/decode/layer call and all loop scalar diagnostics closed. Detailed48 diagnostic path remains to be exercised by formal canary.
+
+Actual cloud Python3.12.13, Torch2.10.0+cu128, CUDA12.8, transformers4.51.3, tokenizer0.21.4, jinja2 3.1.6, BF16, original EOS/pad and model architecture. Model source remains UNVERIFIED_OSS_COPY. Runtime revision bf308cecf7551a66615523d5b446416d57549d9b; immutable archive excludes old dirty. Total successful generation105.3877s/2544tokens; peak reserved8.338GB. Short-input peak does not justify full packing.
+
+Monitor completion notification reached exact executor (queue reported resume-unconfirmed; received event now acknowledged). ack-completion_job-4442941 created; original PID29752 verified and stopped, lock released. One final cached-snapshot --once marked agent_acknowledged and inactive without another cloud query. This demonstrates real end-to-end notification+ack, not just queue exit0.
+
+Next authorized formal canary: global longest panel88 and longest detailed panel450, B/B-MN each, selected solely by input length with panel-index tie. 4 pairs retained if valid; same code/model/image/runtime and8192. One small-pool A100, packing1, estimated20min/0.333GPUh, hard1h program deadline. Latest A100 small-pool18:27:05 sample7 available. No scores/gold read, no Gate PASS self-declaration.

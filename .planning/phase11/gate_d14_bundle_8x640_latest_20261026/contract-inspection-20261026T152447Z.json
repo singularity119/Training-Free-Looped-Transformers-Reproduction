@@ -1,0 +1,29 @@
+{
+  "timestamp_utc": "2026-10-26T15:24:47.898486+00:00",
+  "task_id": 4983357,
+  "model_training_job_id": 4415678,
+  "fission_job_id": 21233562,
+  "contract_url": "https://aispace.alibaba-inc.com/#/fission/contractDetail/21233562",
+  "api_job_status": "WAITING",
+  "trainingStartTime": null,
+  "contract_status": "运行中",
+  "component_diagnostic_code": 138801,
+  "component_diagnostic": "资源等待中(超时时间内pending)",
+  "pool": "public_train_h20_na175_03",
+  "pod": "tj20261026230218-31769d4ap-master-0",
+  "pod_status": "Pending",
+  "pod_ready": 0,
+  "pod_total": 1,
+  "host_assigned": false,
+  "ip_assigned": false,
+  "requested": {
+    "gpu_count": 8,
+    "gpu_model": "H20",
+    "cpu_cores": 96,
+    "memory_Gi": 640,
+    "disk_Gi": 128
+  },
+  "detailed_unschedulable_reason": "NOT_EXPOSED_IN_CONTRACT_VIEW",
+  "browser": "Codex in-app",
+  "job_mutated": false
+}

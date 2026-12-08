@@ -1,0 +1,10 @@
+{
+  "run_id": "b3_window_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 1,
+  "compute_timeout_seconds": 1800,
+  "scopes": [
+    "WINDOW"
+  ],
+  "description": "LoopScope第14阶段B星云单卡短预检：按用户指定改用Phase13只读OSS Qwen3-4B副本（revision未核），停止外网下载；核验A tokenizer兼容、K2缓存/梯度和重载，不运行正式训练或GPQA。"
+}

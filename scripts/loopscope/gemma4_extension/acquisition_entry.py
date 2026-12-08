@@ -222,6 +222,13 @@ def run(args, root, supervisor, node):
     env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(deps), str(root / "src"))),
                TOKENIZERS_PARALLELISM="false", PYTHONUNBUFFERED="1",
                OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+    if args.model == "12b":
+        staged = deps / args.checkpoint.name
+        stage_command = [sys.executable, str(root / "stage_checkpoint.py"), str(args.checkpoint),
+                         str(staged), str(args.deadline_unix - 5)]
+        supervisor.wait_one(supervisor.launch("stage_checkpoint", stage_command, env), 1440)
+        args.checkpoint = staged
+        admission_end = time.monotonic() + 3600
     admission_dir = admission_root(args)
     if node == 0:
         command = worker_command(root, args, mode="admission", index=0, output_dir=admission_dir)
@@ -230,8 +237,9 @@ def run(args, root, supervisor, node):
             raise TimeoutError("installation consumed the long-shape admission budget")
         supervisor.wait_one(supervisor.launch("admission", command,
             worker_environment(env, devices[0], args.allocated_gpus, node)), admission_remaining)
+    barrier_deadline = min(args.deadline_unix, time.time() + 120) if node == 0 else args.deadline_unix
     wait_for_admission(admission_dir / "admission.json", admission_dir.parent / "status.json",
-                       args.deadline_unix)
+                       barrier_deadline)
     write_json(supervisor.root / "admission_barrier.json", {
         "status": "SHARED_ADMISSION_OBSERVED", "source": str(admission_dir / "admission.json"),
         "node_index": node, "observed_unix": time.time()})
@@ -249,7 +257,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--attempt-dir", type=Path, required=True)
-    parser.add_argument("--model", choices=["e4b"], required=True)
+    parser.add_argument("--model", choices=["e4b", "12b"], required=True)
     parser.add_argument("--deadline-unix", type=float, required=True)
     parser.add_argument("--allocated-gpus", type=int, choices=[8, 16], default=16)
     parser.add_argument("--prior-root", type=Path, action="append", default=[])

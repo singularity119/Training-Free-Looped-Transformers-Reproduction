@@ -1,0 +1,73 @@
+[
+  {
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_p1_20261028T054903Z/start.py",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/p1_20261028T054903Z/start.py",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nSuccess: Total 1 file, size 4429 B, Upload done:(1 objects, 4429 B), avg 17.958 KiB/s\n\n0.241891(s) elapsed\n"
+  },
+  {
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_p1_20261028T054903Z/submission.json",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/p1_20261028T054903Z/submission.json",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nSuccess: Total 1 file, size 727 B, Upload done:(1 objects, 727 B), avg 2.791 KiB/s\n\n0.254964(s) elapsed\n"
+  },
+  {
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      ".planning/phase12/gate_b_cpu_bundle_p1_20261028T054903Z/scope.json",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/p1_20261028T054903Z/scope.json",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0,
+    "output": "\nSuccess: Total 1 file, size 295 B, Upload done:(1 objects, 295 B), avg 1.021 KiB/s\n\n0.282851(s) elapsed\n"
+  },
+  {
+    "command": [
+      "/Users/singularity/.local/bin/ossutil",
+      "cp",
+      "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase12/gate_b/p1_20261028T054903Z/start.py",
+      ".planning/phase12/gate_b_cpu_bundle_p1_20261028T054903Z/readback_start.py",
+      "--endpoint",
+      "oss-cn-zhangjiakou.aliyuncs.com",
+      "--retry-times",
+      "0",
+      "--connect-timeout",
+      "5",
+      "--read-timeout",
+      "30"
+    ],
+    "exit_code": 0
+  }
+]

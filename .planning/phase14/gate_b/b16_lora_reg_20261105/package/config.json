@@ -1,0 +1,59 @@
+{
+  "run_id": "b16_lora_reg_20261105",
+  "oss_mount": "/data/oss_bucket_0",
+  "gpus_per_worker": 1,
+  "compute_timeout_seconds": 21600,
+  "scopes": [
+    "LORA"
+  ],
+  "description": "LoopScope第14阶段B LORA固定四个正则pilot：使用完整dev CE选择的学习率0.0001，SP/FROB各两档标定beta；每项从同一OSS初始模型fresh开始，共同1M前缀、seed1401及75步短日程，输出dev及checkpoint和尺度诊断。",
+  "mode": "train",
+  "job_alias": "ms1m_qwen4b_v1_reg_lora",
+  "format_relative": "gate_b/b_cpu1_20261104T182500Z/format",
+  "workloads": [
+    {
+      "name": "lora_sp_beta1",
+      "mode": "pilot",
+      "scope": "LORA",
+      "loss": "SP",
+      "lr": 0.0001,
+      "beta": 0.02014379058946796,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "lora_sp_beta2",
+      "mode": "pilot",
+      "scope": "LORA",
+      "loss": "SP",
+      "lr": 0.0001,
+      "beta": 0.20143790589467958,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "lora_frob_beta1",
+      "mode": "pilot",
+      "scope": "LORA",
+      "loss": "FROB",
+      "lr": 0.0001,
+      "beta": 0.00794553364984684,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    },
+    {
+      "name": "lora_frob_beta2",
+      "mode": "pilot",
+      "scope": "LORA",
+      "loss": "FROB",
+      "lr": 0.0001,
+      "beta": 0.07945533649846839,
+      "s_ref": 846.3500939524337,
+      "checkpoint_layers": true,
+      "ce_chunk_size": 64
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "mode": "formal",
+  "cards": 8,
+  "packing": 5,
+  "root": "/jindofs_temp/users/557030/tflt/ll32r913g5a16",
+  "output": "/jindofs_temp/users/557030/tflt/ll32r913g5a16/output",
+  "model_dir": "/jindofs_temp/users/557030/tflt/frozen_ckpts/meta-llama/Llama-3.2-3B-Instruct",
+  "cells": [
+    {
+      "group_id": "Loop_K2",
+      "policy": "loop",
+      "k": 2
+    },
+    {
+      "group_id": "Loop_K3",
+      "policy": "loop",
+      "k": 3
+    },
+    {
+      "group_id": "sfa_fixed_t0_m1_l0.5",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 1,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_current_t_m1_l0.5",
+      "policy": "current_t",
+      "k": 2,
+      "m": 1,
+      "strength": 0.5,
+      "direction_estimator": "sfa_power"
+    },
+    {
+      "group_id": "sfa_fixed_t0_m1_l0.9",
+      "policy": "fixed_t0",
+      "k": 2,
+      "m": 1,
+      "strength": 0.9,
+      "direction_estimator": "sfa_power"
+    }
+  ],
+  "windows": [
+    [
+      9,
+      13
+    ]
+  ],
+  "batch_size": 2,
+  "model_seed": 20261104,
+  "sfa_base_seed": 20261118
+}

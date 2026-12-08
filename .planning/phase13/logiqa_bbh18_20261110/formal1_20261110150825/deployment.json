@@ -1,0 +1,7 @@
+{
+  "package": "/Users/singularity/Desktop/tflt_digai/tflt/.planning/phase13/logiqa_bbh18_20261110/formal1_20261110150825/package",
+  "mount_root": "/jindofs_temp/users/557030/tflt/phase13/logiqa_bbh18_20261110/formal1_20261110150825",
+  "oss_root": "oss://sampool-bucket/deltalake/other_sample/users/557030/tflt/phase13/logiqa_bbh18_20261110/formal1_20261110150825",
+  "new_pairs": 9216,
+  "reused_pairs": 0
+}
